@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="管理您的樂知學個人檔案、就學資訊與學習設定。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>個人設定與檔案｜樂知學</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 個人檔案中心 (承襲簽到卡 DNA：微漸層 + 幾何光暈 + 呼吸感)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+        }
+
+        .page-container {
+            max-width: 720px;
+            margin: 20px auto 100px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* --- 1. 個人核心概覽卡 (注入簽到卡雙光暈與 145° 空氣感微漸層) --- */
+        .profile-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            padding: 34px 30px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .profile-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(11, 118, 209, 0.055);
+            pointer-events: none;
+        }
+
+        .profile-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -80px;
+            left: -60px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035);
+            pointer-events: none;
+        }
+
+        .avatar-wrap {
+            position: relative;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            border: 3.5px solid #fff;
+            box-shadow: 0 6px 18px rgba(11, 118, 209, 0.12);
+            background: #fff;
+            flex-shrink: 0;
+            overflow: hidden;
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter var(--transition-fast);
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+        .avatar-wrap:hover .avatar-overlay { opacity: 1; }
+        .avatar-overlay svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+
+        .hero-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: var(--subject-light);
+            color: var(--color-primary);
+            font-size: 11.5px;
+            font-weight: 750;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .hero-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .hero-display-name {
+            font-size: 24px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        .hero-custom-id {
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-primary);
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--subject-border);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+        }
+
+        .hero-school-tag {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            font-weight: 600;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .hero-school-tag svg {
+            width: 15px; height: 15px;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        /* --- 2. 成果數據三聯卡 --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-medium);
+            padding: 20px 18px;
+            text-align: center;
+            box-shadow: var(--shadow-small);
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: -30px;
+            right: -25px;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .stat-checkin {
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f3 100%);
+            border: 1px solid #fed7aa;
+        }
+        .stat-checkin::before { background: rgba(234, 88, 12, 0.06); }
+        .stat-checkin .stat-value { color: #ea580c; }
+
+        .stat-favs {
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--subject-border);
+        }
+        .stat-favs::before { background: rgba(11, 118, 209, 0.06); }
+        .stat-favs .stat-value { color: var(--color-primary); }
+
+        .stat-downloads {
+            background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+            border: 1px solid #bbf7d0;
+        }
+        .stat-downloads::before { background: rgba(22, 163, 74, 0.06); }
+        .stat-downloads .stat-value { color: #166534; }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 5px;
+            font-family: monospace;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            letter-spacing: 0.03em;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- 3. 設定表單卡片 --- */
+        .settings-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 30px 28px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .card-heading {
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 14px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-heading svg {
+            width: 19px; height: 19px;
+            stroke: var(--color-primary);
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            box-sizing: border-box;
+            transition: all var(--transition-fast);
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12);
+        }
+
+        .form-input:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+            border-color: #e2e8f0;
+        }
+
+        /* --- 4. 摺疊面板 (變更密碼) --- */
+        .collapsible-box {
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #fcfcfd;
+            overflow: hidden;
+            transition: var(--transition-fast);
+        }
+
+        .collapsible-trigger {
+            width: 100%;
+            padding: 14px 18px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+        .collapsible-trigger:hover { background: #f8fafc; }
+
+        .collapsible-icon {
+            width: 16px;
+            height: 16px;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            transition: transform var(--transition-fast);
+        }
+        .collapsible-box.open .collapsible-icon { transform: rotate(180deg); }
+
+        .collapsible-content {
+            padding: 0 18px 18px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .collapsible-box.open .collapsible-content { display: flex; }
+
+        .action-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--color-border);
+        }
+
+        .btn-save {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: var(--subject-color);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 14px rgba(11, 118, 209, 0.25);
+        }
+        .btn-save:hover {
+            background: var(--subject-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(11, 118, 209, 0.35);
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            border: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        .btn-logout:hover { background: #fee2e2; color: #dc2626; }
+
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 20px;
+            color: var(--color-text-muted);
+            font-weight: 700;
+            gap: 14px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- 自訂懸浮視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-logic-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--color-primary); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+        .btn-logic-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        .btn-logic-confirm.danger:hover { background: #dc2626; }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .profile-hero-card { flex-direction: column; text-align: center; padding: 26px 20px; gap: 16px; }
+            .hero-info { align-items: center; }
+            .hero-name-row { justify-content: center; }
+            .hero-school-tag { justify-content: center; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding: 16px 10px; }
+            .stat-value { font-size: 22px; }
+            .form-row { grid-template-columns: 1fr; }
+            .action-footer { flex-direction: column-reverse; }
+            .btn-save, .btn-logout { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="個人檔案與設定" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 載入中狀態 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在同步您的個人資料與學習進度...</div>
+        </div>
+
+        <!-- 主體面板 -->
+        <div class="page-container" id="profile-main" style="display: none; padding: 0; margin: 0 auto;">
+            
+            <!-- 1. 核心個人概覽卡片 -->
+            <section class="profile-hero-card">
+                <div class="avatar-wrap" onclick="triggerAvatarUpload()" title="更換頭像">
+                    <img id="avatar-img" class="avatar-img" src="" alt="頭像">
+                    <div class="avatar-overlay">
+                        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    </div>
+                    <input type="file" id="avatar-file-input" style="display:none;" accept="image/*" onchange="uploadAvatar(event)">
+                </div>
+
+                <div class="hero-info">
+                    <span class="hero-label">個人學習中心</span>
+                    <div class="hero-name-row">
+                        <h1 class="hero-display-name" id="hero-display-name">--</h1>
+                        <span class="hero-custom-id" id="hero-custom-id">@--</span>
+                    </div>
+                    <div class="hero-school-tag">
+                        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                        <span id="hero-school-text">尚未設定就讀學校</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 學習成果數據 -->
+            <section class="stats-grid">
+                <div class="stat-card stat-checkin">
+                    <div class="stat-value" id="stat-checkin">0</div>
+                    <div class="stat-label">累積簽到天數</div>
+                </div>
+                <div class="stat-card stat-favs">
+                    <div class="stat-value" id="stat-favs">0</div>
+                    <div class="stat-label">收藏重點單字</div>
+                </div>
+                <div class="stat-card stat-downloads">
+                    <div class="stat-value" id="stat-downloads">0</div>
+                    <div class="stat-label">已收錄教材課次</div>
+                </div>
+            </section>
+
+            <!-- 3. 基本就學資料設定卡 -->
+            <section class="settings-card">
+                <h2 class="card-heading">
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    個人資料與就學設定
+                </h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="prof-username">公開顯示名稱</label>
+                        <input type="text" id="prof-username" class="form-input" placeholder="例如：快樂學習者" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prof-custom-id">專屬帳號 ID</label>
+                        <input type="text" id="prof-custom-id" class="form-input" disabled>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="prof-county">就讀縣市</label>
+                        <select id="prof-county" class="form-select" onchange="handleCountyChange()">
+                            <option value="">選擇縣市...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prof-stage">學習階段</label>
+                        <select id="prof-stage" class="form-select" onchange="handleStageChange()" disabled>
+                            <option value="">選擇階段...</option>
+                            <option value="國中">國中</option>
+                            <option value="高中">高中</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="prof-school">學校名稱</label>
+                    <select id="prof-school" class="form-select" disabled>
+                        <option value="">選擇學校...</option>
+                    </select>
+                </div>
+
+                <!-- 4. 收合式：帳號安全性與密碼更新 -->
+                <div class="collapsible-box" id="password-collapse">
+                    <button type="button" class="collapsible-trigger" onclick="toggleCollapse('password-collapse')">
+                        <span style="display:flex; align-items:center; gap:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            帳號安全性與變更密碼
+                        </span>
+                        <svg class="collapsible-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="collapsible-content">
+                        <div class="form-group">
+                            <label class="form-label" for="prof-new-password">設定新密碼</label>
+                            <input type="password" id="prof-new-password" class="form-input" placeholder="若不修改密碼請留空 (需至少 6 位數)" autocomplete="new-password">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 動作按鈕列 -->
+                <div class="action-footer">
+                    <button type="button" class="btn-logout" onclick="handleLogout()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        登出帳號
+                    </button>
+                    <button type="button" class="btn-save" id="btn-save-profile" onclick="saveProfileChanges()">
+                        儲存個人設定
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/components.js"></script>
+
+    <script>
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-logic-confirm danger';
+                } else if (options.type === 'success') {
+                    icon.style.background = '#eaf8f0';
+                    icon.style.color = '#166534';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                } else {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) options.onConfirm();
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+            }
+        };
+
+        let currentUser = null;
+        let allSchools = [];
+        let initialProfile = {};
+
+        document.addEventListener('DOMContentLoaded', initProfile);
+
+        async function initProfile() {
+            if (!window.supabaseClient) return;
+
+            try {
+                // 1. 取得登入用戶資訊
+                const { data: { user } } = await window.supabaseClient.auth.getUser();
+                if (!user) {
+                    window.location.href = 'auth/login.html';
+                    return;
+                }
+                currentUser = user;
+
+                // 2. 平行讀取：學校清單、使用者檔案表、學習進度
+                const [schoolsRes, profileRes, progressRes] = await Promise.all([
+                    window.supabaseClient.from('schools').select('school_code, county, stage, name'),
+                    window.supabaseClient.from('profiles').select('*').eq('id', user.id).single(),
+                    window.supabaseClient.from('user_progress').select('*').eq('user_id', user.id).maybeSingle()
+                ]);
+
+                allSchools = schoolsRes.data || [];
+                initialProfile = profileRes.data || {};
+                const progressData = progressRes.data || {};
+
+                // 3. 填充縣市選項
+                populateCounties();
+
+                // 4. 渲染卡片與數據
+                renderHeroCard(initialProfile, user);
+                renderStats(initialProfile, progressData);
+                fillFormFields(initialProfile);
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('profile-main').style.display = 'flex';
+
+            } catch (err) {
+                console.error("載入個人檔案失敗:", err);
+                LogicModal.show({
+                    type: 'danger',
+                    title: '連線異常',
+                    desc: '載入個人資料失敗，請檢查網路連線。',
+                    showCancel: false,
+                    confirmText: '我知道了'
+                });
+            }
+        }
+
+        function populateCounties() {
+            const countySelect = document.getElementById('prof-county');
+            countySelect.innerHTML = '<option value="">選擇縣市...</option>';
+            const counties = [...new Set(allSchools.map(s => s.county))].sort();
+            counties.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c; opt.textContent = c;
+                countySelect.appendChild(opt);
+            });
+        }
+
+        function renderHeroCard(p, user) {
+            const displayName = p.username || '學習者';
+            const customId = p.custom_id || user.email.split('@')[0];
+            const avatarUrl = p.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.id}`;
+
+            document.getElementById('hero-display-name').innerText = displayName;
+            document.getElementById('hero-custom-id').innerText = `@${customId}`;
+            document.getElementById('avatar-img').src = avatarUrl;
+
+            // 依據 school_code 反查學校完整資訊
+            let schoolName = '';
+            if (p.school_code) {
+                const school = allSchools.find(s => s.school_code === p.school_code);
+                if (school) schoolName = `${school.county} · ${school.name}`;
+            }
+
+            document.getElementById('hero-school-text').innerText = schoolName || '尚未設定就讀學校';
+        }
+
+        function renderStats(profile, progress) {
+            // 簽到天數依據新架構直接從 profiles.checkin_count 讀取
+            const checkins = profile.checkin_count || 0;
+            const favs = Array.isArray(progress.my_favs) ? progress.my_favs.length : 0;
+            const downloads = Array.isArray(progress.english_downloads) ? progress.english_downloads.length : 0;
+
+            document.getElementById('stat-checkin').innerText = checkins;
+            document.getElementById('stat-favs').innerText = favs;
+            document.getElementById('stat-downloads').innerText = downloads;
+        }
+
+        function fillFormFields(p) {
+            document.getElementById('prof-username').value = p.username || '';
+            document.getElementById('prof-custom-id').value = p.custom_id || '';
+
+            // 若有綁定學校，反查出縣市與階段自動帶入下拉選單
+            if (p.school_code) {
+                const school = allSchools.find(s => s.school_code === p.school_code);
+                if (school) {
+                    document.getElementById('prof-county').value = school.county;
+                    handleCountyChange(school.stage, school.school_code);
+                }
+            }
+        }
+
+        function handleCountyChange(prefillStage = null, prefillSchoolCode = null) {
+            const county = document.getElementById('prof-county').value;
+            const stageSelect = document.getElementById('prof-stage');
+            const schoolSelect = document.getElementById('prof-school');
+
+            stageSelect.value = '';
+            schoolSelect.value = '';
+            schoolSelect.innerHTML = '<option value="">選擇學校...</option>';
+            stageSelect.disabled = !county;
+            schoolSelect.disabled = true;
+
+            if (county) {
+                if (prefillStage) {
+                    stageSelect.value = prefillStage;
+                    handleStageChange(prefillSchoolCode);
+                }
+            }
+        }
+
+        function handleStageChange(prefillSchoolCode = null) {
+            const county = document.getElementById('prof-county').value;
+            const stage = document.getElementById('prof-stage').value;
+            const schoolSelect = document.getElementById('prof-school');
+
+            schoolSelect.innerHTML = '<option value="">選擇學校...</option>';
+
+            if (county && stage) {
+                const filtered = allSchools.filter(s => s.county === county && s.stage === stage);
+                filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+                filtered.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.school_code;
+                    opt.textContent = s.name;
+                    schoolSelect.appendChild(opt);
+                });
+                schoolSelect.disabled = false;
+                if (prefillSchoolCode) schoolSelect.value = prefillSchoolCode;
+            } else {
+                schoolSelect.disabled = true;
+            }
+        }
+
+        function toggleCollapse(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('open');
+        }
+
+        async function saveProfileChanges() {
+            const username = document.getElementById('prof-username').value.trim();
+            const schoolCode = document.getElementById('prof-school').value;
+            const newPassword = document.getElementById('prof-new-password').value;
+            const btn = document.getElementById('btn-save-profile');
+
+            if (!username) {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '格式錯誤',
+                    desc: '公開顯示名稱不可為空白。',
+                    showCancel: false,
+                    confirmText: '我知道了'
+                });
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = '儲存中...';
+
+            try {
+                if (newPassword) {
+                    if (newPassword.length < 6) throw new Error("密碼長度需至少 6 位數！");
+                    const { error: pwdErr } = await window.supabaseClient.auth.updateUser({ password: newPassword });
+                    if (pwdErr) throw pwdErr;
+                }
+
+                // 嚴格對齊全新 profiles 結構：只更新 username 與 school_code
+                const updatePayload = {
+                    username: username || '學習者',
+                    school_code: schoolCode || null
+                };
+
+                const { error: profErr } = await window.supabaseClient
+                    .from('profiles')
+                    .update(updatePayload)
+                    .eq('id', currentUser.id);
+
+                if (profErr) throw profErr;
+
+                // 更新本機快照預覽
+                const cachedUser = JSON.parse(localStorage.getItem('logic_learn_user_preview') || '{}');
+                cachedUser.username = username;
+                localStorage.setItem('logic_learn_user_preview', JSON.stringify(cachedUser));
+
+                LogicModal.show({
+                    type: 'success',
+                    title: '儲存成功',
+                    desc: '個人檔案與就學資料已成功更新！',
+                    showCancel: false,
+                    confirmText: '確定',
+                    onConfirm: () => location.reload()
+                });
+
+            } catch (err) {
+                console.error("儲存失敗:", err);
+                LogicModal.show({
+                    type: 'danger',
+                    title: '儲存失敗',
+                    desc: err.message || '更新失敗，請檢查輸入內容後再試。',
+                    showCancel: false,
+                    confirmText: '重新輸入'
+                });
+                btn.disabled = false;
+                btn.innerText = '儲存個人設定';
+            }
+        }
+
+        function triggerAvatarUpload() {
+            document.getElementById('avatar-file-input').click();
+        }
+
+        async function uploadAvatar(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '檔案過大',
+                    desc: '圖片大小不能超過 2MB，請壓縮後重試。',
+                    showCancel: false,
+                    confirmText: '我知道了'
+                });
+                return;
+            }
+
+            try {
+                const fileExt = file.name.split('.').pop();
+                const filePath = `${currentUser.id}/avatar.${fileExt}`;
+
+                const { error: uploadErr } = await window.supabaseClient.storage
+                    .from('avatars')
+                    .upload(filePath, file, { upsert: true });
+
+                if (uploadErr) throw uploadErr;
+
+                const { data: { publicUrl } } = window.supabaseClient.storage
+                    .from('avatars')
+                    .getPublicUrl(filePath);
+
+                await window.supabaseClient
+                    .from('profiles')
+                    .update({ avatar_url: publicUrl })
+                    .eq('id', currentUser.id);
+
+                document.getElementById('avatar-img').src = `${publicUrl}?t=${Date.now()}`;
+
+                LogicModal.show({
+                    type: 'success',
+                    title: '頭像更換成功',
+                    desc: '您的大頭貼已成功更新完畢！',
+                    showCancel: false,
+                    confirmText: '太棒了'
+                });
+
+            } catch (err) {
+                console.error("頭像上傳異常:", err);
+                LogicModal.show({
+                    type: 'danger',
+                    title: '上傳失敗',
+                    desc: '頭像上傳失敗，請確認 Storage 儲存桶權限。',
+                    showCancel: false,
+                    confirmText: '我知道了'
+                });
+            }
+        }
+
+        function handleLogout() {
+            LogicModal.show({
+                type: 'danger',
+                title: '登出帳號',
+                desc: '確定要登出樂知學帳號嗎？',
+                confirmText: '確定登出',
+                cancelText: '取消',
+                onConfirm: async () => {
+                    await window.supabaseClient.auth.signOut();
+                    sessionStorage.clear();
+                    localStorage.removeItem('logic_learn_user_preview');
+                    window.location.href = 'auth/login.html';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

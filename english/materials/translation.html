@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="課文重要翻譯對句精讀與即時測驗，支援多種答案替換、語音發音與直覺比對。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>翻譯學習與測驗｜樂知學</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
+    <style>
+        .page-container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px 20px 140px;
+        }
+
+        /* 頂部常駐導覽列 */
+        .toolbar-sticky {
+            position: sticky;
+            top: 80px;
+            z-index: 100;
+            background: rgba(245, 247, 250, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 10px 0 16px;
+            margin-bottom: 16px;
+        }
+
+        .toolbar-inner {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 10px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .lesson-info-box {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .lesson-info-unit {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .lesson-info-title {
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mode-segmented-bar {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 4px;
+        }
+
+        .mode-seg-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mode-seg-btn svg {
+            width: 15px !important;
+            height: 15px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        .mode-seg-btn.active {
+            background: #fff;
+            color: var(--color-primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        /* 視圖一：研讀列表 */
+        .study-view {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .study-actions-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 4px;
+        }
+
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 750;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .tool-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .tool-btn svg {
+            width: 14px !important;
+            height: 14px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        .pair-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 18px 22px;
+            box-shadow: var(--shadow-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .pair-card:hover {
+            border-color: #cbdce9;
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+
+        .pair-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .pair-index-badge {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-primary);
+            background: var(--color-primary-light);
+            padding: 2px 7px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .pair-ch-text {
+            font-size: 16.5px;
+            font-weight: 800;
+            color: var(--color-text);
+            line-height: 1.45;
+            flex: 1;
+        }
+
+        .btn-speak-inline {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-speak-inline:hover {
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+        }
+
+        .btn-speak-inline svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        .pair-en-section {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--color-border);
+            display: none;
+            animation: slideDown 0.25s ease-out forwards;
+        }
+
+        .pair-en-section.show { display: block; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pair-en-text {
+            font-size: 15.5px;
+            font-weight: 650;
+            color: var(--color-primary-dark);
+            line-height: 1.6;
+        }
+
+        .pair-en-text strong {
+            color: var(--color-primary);
+            background: var(--color-primary-light);
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 800;
+        }
+
+        /* 視圖二：測驗舞台 */
+        .quiz-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quiz-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 32px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .quiz-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .quiz-step-badge {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--color-primary);
+            background: var(--color-primary-light);
+            padding: 4px 12px;
+            border-radius: 8px;
+        }
+
+        .quiz-ch-prompt {
+            font-size: 22px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0 0 20px;
+            line-height: 1.4;
+            letter-spacing: -0.01em;
+        }
+
+        .translation-input {
+            width: 100%;
+            height: 105px;
+            padding: 16px 18px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--color-text);
+            background: #f8fafc;
+            border: 2px solid var(--color-border);
+            border-radius: 14px;
+            outline: none;
+            resize: none;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: all var(--transition-fast);
+        }
+
+        .translation-input:focus {
+            border-color: var(--color-primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(11, 118, 209, 0.1);
+        }
+
+        .translation-input:disabled {
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            cursor: not-allowed;
+        }
+
+        /* =========================================================
+           老師紅筆原地批改卡片 (Teacher's Red Pen Sheet)
+           水平基準線完全錨定，字串不上下跳動
+           ========================================================= */
+        .grading-sheet {
+            display: none;
+            margin-top: 24px;
+            border: 1px solid var(--color-border);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: var(--shadow-medium);
+            overflow: hidden;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .grading-banner {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 850;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .grading-banner.perfect {
+            background: #eaf8f0;
+            color: #166534;
+            border-bottom: 1px solid #bbf7d0;
+        }
+        .grading-banner.fix {
+            background: #fef2f2;
+            color: #991b1b;
+            border-bottom: 1px solid #fecaca;
+        }
+
+        /* 考卷白底與清晰行距 */
+        .grading-paper {
+            padding: 34px 24px 28px;
+            background: #ffffff;
+        }
+
+        .red-pen-markup {
+            font-size: 19px;
+            line-height: 2.9;
+            color: #1e293b;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        /* 原地批改核心 1：利用原生 ruby 讓正解自然懸浮在錯字上方，水平基線完全對齊 */
+        .pen-ruby {
+            ruby-position: over;
+            font-size: inherit;
+            margin: 0 4px;
+        }
+        .pen-ruby rt {
+            font-size: 13px;
+            font-weight: 850;
+            color: #dc2626;
+            line-height: 1;
+            padding: 0 2px;
+            user-select: none;
+        }
+        .pen-ruby s.pen-err {
+            color: #94a3b8;
+            text-decoration: line-through;
+            text-decoration-color: #dc2626;
+            text-decoration-thickness: 2.5px;
+        }
+
+        /* 原地批改核心 2：漏字插入（單一 ^ 記號，緊跟整串漏寫的字詞，不重複畫箭頭） */
+        .pen-insert-group {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 3px;
+            margin: 0 4px;
+            vertical-align: baseline;
+        }
+        .pen-caret {
+            font-weight: 900;
+            font-size: 16px;
+            color: #dc2626;
+            line-height: 1;
+            user-select: none;
+        }
+        .pen-insert-text {
+            font-size: 15px;
+            font-weight: 800;
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 1px 7px;
+            border-radius: 6px;
+            border-bottom: 2px solid #ef4444;
+            line-height: 1.4;
+        }
+
+        /* 原地批改核心 3：多餘的字直接紅線劃除 */
+        .pen-del {
+            color: #94a3b8;
+            text-decoration: line-through;
+            text-decoration-color: #dc2626;
+            text-decoration-thickness: 2.5px;
+            margin: 0 4px;
+        }
+
+        .pen-match {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        /* 底部備註區 */
+        .grading-footer-notes {
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ref-clean-text {
+            font-size: 13.5px;
+            color: #475569;
+            line-height: 1.5;
+        }
+        .ref-clean-text strong {
+            color: #0b76d1;
+        }
+
+        .alts-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .alt-badge {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0b76d1;
+            background: #eaf5ff;
+            border: 1px solid #bfdbfe;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* 測驗結果畫面 */
+        .quiz-result-card {
+            display: none;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 40px 30px;
+            box-shadow: var(--shadow-small);
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .result-icon-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--color-success-light, #eaf8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: var(--color-success, #2e9b62);
+        }
+
+        .result-icon-circle svg {
+            width: 36px;
+            height: 36px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5px;
+        }
+
+        .quiz-result-card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 850; color: var(--color-text); }
+        .quiz-result-card p { margin: 0 0 24px; font-size: 14px; color: var(--color-text-secondary); }
+
+        .result-actions { display: flex; gap: 10px; justify-content: center; }
+
+        /* 底部操作列 */
+        .quiz-action-dock {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(calc(100% - 32px), 760px);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--color-border);
+            border-radius: 18px;
+            padding: 12px 22px;
+            z-index: 1000;
+            box-shadow: 0 16px 40px rgba(28, 45, 64, 0.12);
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .dock-status-info { display: flex; flex-direction: column; gap: 2px; }
+        .dock-status-title { font-size: 14.5px; font-weight: 800; color: var(--color-text); }
+        .dock-status-sub { font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+
+        .dock-btn-group { display: flex; gap: 8px; }
+
+        .btn-dock-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--color-primary);
+            color: #fff;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+
+        .btn-dock-main:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-dock-main svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+
+        .btn-dock-sec {
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            border: none;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        .btn-dock-sec:hover { background: #e2e8f0; color: var(--color-text); }
+
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 20px; color: var(--color-text-muted); font-weight: 700; gap: 16px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .empty-prompt-state {
+            background: var(--color-surface); border: 2px dashed var(--color-border);
+            border-radius: var(--radius-large); padding: 80px 20px;
+            text-align: center; display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            box-shadow: var(--shadow-small); margin: 40px auto 0; max-width: 580px;
+        }
+        .empty-prompt-state svg { color: var(--color-text-muted); margin-bottom: 16px; stroke-width: 1.5; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); }
+        .btn-return-shelf {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--color-primary); color: #fff; padding: 10px 22px;
+            border-radius: 10px; font-size: 14px; font-weight: 750; text-decoration: none;
+            transition: var(--transition-fast);
+        }
+        .btn-return-shelf:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 12px 14px 120px; }
+            .toolbar-inner { padding: 8px 12px; }
+            .pair-card { padding: 16px; }
+            .pair-ch-text { font-size: 15px; }
+            .quiz-card { padding: 22px 16px; }
+            .quiz-ch-prompt { font-size: 18px; }
+            .translation-input { height: 95px; font-size: 15px; }
+            .grading-paper { padding: 24px 16px 18px; }
+            .red-pen-markup { font-size: 16.5px; line-height: 2.7; }
+            .quiz-action-dock {
+                bottom: 0; width: 100%; border-radius: 18px 18px 0 0;
+                padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="翻譯學習與測驗" data-back-url="../materials.html"></header>
+
+    <main class="page-container">
+        <!-- 未選課提示 -->
+        <div id="no-selection-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="9" y1="9" x2="15" y2="9"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <h3 id="empty-title">尚未選取學習課程</h3>
+            <p id="empty-desc">請先返回書架勾選您想要研讀翻譯的單元課次。</p>
+            <a href="../materials.html" class="btn-return-shelf">返回書架選課</a>
+        </div>
+
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在檢索重要翻譯題庫...</div>
+        </div>
+
+        <!-- 主內容區域 -->
+        <div id="main-area" style="display: none;">
+            <!-- 頂部精簡工具列 -->
+            <div class="toolbar-sticky">
+                <div class="toolbar-inner">
+                    <div class="lesson-info-box">
+                        <span class="lesson-info-unit" id="lesson-info-unit">LESSON --</span>
+                        <h2 class="lesson-info-title" id="lesson-info-title">--</h2>
+                    </div>
+
+                    <div class="mode-segmented-bar">
+                        <button type="button" class="mode-seg-btn active" id="tab-study" onclick="switchMode('study')">
+                            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            <span>研讀列表</span>
+                        </button>
+                        <button type="button" class="mode-seg-btn" id="tab-quiz" onclick="switchMode('quiz')">
+                            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span>自我測驗</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 視圖一：對句研讀列表 -->
+            <section class="study-view" id="study-view">
+                <div class="study-actions-row">
+                    <button type="button" class="tool-btn" id="btn-toggle-all" onclick="toggleAllEnglish()">
+                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <span id="text-toggle-all">展開全部英文</span>
+                    </button>
+                </div>
+                <div id="pairs-container" style="display: flex; flex-direction: column; gap: 12px;"></div>
+            </section>
+
+            <!-- 視圖二：即時測驗舞台 -->
+            <section class="quiz-view" id="quiz-view">
+                <div class="quiz-card" id="quiz-card">
+                    <div class="quiz-card-header">
+                        <span class="quiz-step-badge" id="quiz-step-badge">Q 1 / --</span>
+                    </div>
+
+                    <h1 class="quiz-ch-prompt" id="quiz-ch-prompt">--</h1>
+
+                    <textarea id="quiz-input" class="translation-input" placeholder="請在此輸入英文翻譯句子..." spellcheck="false"></textarea>
+
+                    <!-- 老師紅筆原地批改卡片 -->
+                    <div class="grading-sheet" id="grading-sheet">
+                        <div class="grading-banner" id="grading-banner">
+                            <span id="grading-badge-text">--</span>
+                        </div>
+                        <div class="grading-paper">
+                            <div class="red-pen-markup" id="red-pen-markup"></div>
+                        </div>
+                        <div class="grading-footer-notes">
+                            <div class="ref-clean-text" id="ref-clean-text"></div>
+                            <div class="alts-wrapper" id="alts-wrapper" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 測驗完成結果儀表板 -->
+                <div class="quiz-result-card" id="quiz-result-card">
+                    <div class="result-icon-circle">
+                        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                    <h2>測驗完成！</h2>
+                    <p>您已完成本課所有重要句型的翻譯練習。</p>
+                    <div class="result-actions">
+                        <button type="button" class="btn-dock-sec" onclick="restartQuiz()">再測一次</button>
+                        <button type="button" class="btn-dock-main" onclick="switchMode('study')">返回研讀列表</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 底部懸浮測驗操作列 -->
+    <div class="quiz-action-dock" id="quiz-action-dock">
+        <div class="dock-status-info">
+            <div class="dock-status-title" id="dock-title">作答中</div>
+            <div class="dock-status-sub" id="dock-sub">輸入翻譯後點擊核對</div>
+        </div>
+        <div class="dock-btn-group">
+            <button type="button" class="btn-dock-sec" id="btn-skip" onclick="skipQuestion()">略過</button>
+            <button type="button" class="btn-dock-main" id="btn-check" onclick="checkCurrentAnswer()">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                核對答案
+            </button>
+            <button type="button" class="btn-dock-main" id="btn-next" onclick="nextQuestion()" style="display: none;">
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                下一題
+            </button>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/supabase-config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/components.js"></script>
+
+    <script>
+        const state = {
+            pairs: [],
+            isAllExpanded: false,
+            currentMode: 'study',
+
+            quizPool: [],
+            quizIndex: 0,
+            isChecked: false
+        };
+
+        const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
+            let selLessons = [];
+            try { selLessons = sessionRaw ? JSON.parse(sessionRaw) : []; } catch (e) {}
+
+            if (!Array.isArray(selLessons) || selLessons.length === 0) {
+                showEmptyPrompt("尚未選取學習課程", "請先返回書架勾選您想要研讀翻譯的單元課次。");
+                return;
+            }
+
+            try {
+                if (!window.supabaseClient) throw new Error("資料庫連線尚未就緒。");
+
+                const target = selLessons[0];
+                const lessonId = typeof target === 'string' ? target : (target.id || target.lesson);
+                if (!lessonId) throw new Error("課程識別碼遺失，請返回書架重新選取。");
+
+                const { data: lessonData, error } = await window.supabaseClient
+                    .from('english_lessons')
+                    .select('id, source_id, unit_name, title, translations')
+                    .eq('id', lessonId)
+                    .eq('is_published', true)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (!lessonData || !Array.isArray(lessonData.translations) || lessonData.translations.length === 0) {
+                    showEmptyPrompt("本課目前無翻譯題目", "此課程單元尚未收錄翻譯對句，請返回書架選擇其他課程。");
+                    return;
+                }
+
+                document.getElementById('lesson-info-unit').innerText = `${typeof target === 'string' ? lessonData.source_id : (target.source || lessonData.source_id)} · ${lessonData.unit_name || ''}`;
+                document.getElementById('lesson-info-title').innerText = lessonData.title || lessonData.unit_name || '';
+
+                state.pairs = lessonData.translations;
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('main-area').style.display = 'block';
+
+                renderStudyPairs();
+
+                document.getElementById('quiz-input').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        if (state.isChecked) nextQuestion();
+                        else checkCurrentAnswer();
+                    }
+                });
+
+            } catch (err) {
+                console.error("載入翻譯失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${err.message || "載入失敗。"}</span>`;
+            }
+        }
+
+        function showEmptyPrompt(title, desc) {
+            document.getElementById('loading-state').style.display = 'none';
+            const promptEl = document.getElementById('no-selection-state');
+            document.getElementById('empty-title').innerText = title;
+            document.getElementById('empty-desc').innerText = desc;
+            promptEl.style.display = 'flex';
+        }
+
+        function switchMode(mode) {
+            state.currentMode = mode;
+            document.getElementById('tab-study').classList.toggle('active', mode === 'study');
+            document.getElementById('tab-quiz').classList.toggle('active', mode === 'quiz');
+
+            if (mode === 'study') {
+                document.getElementById('study-view').style.display = 'flex';
+                document.getElementById('quiz-view').style.display = 'none';
+                document.getElementById('quiz-action-dock').style.display = 'none';
+            } else {
+                document.getElementById('study-view').style.display = 'none';
+                document.getElementById('quiz-view').style.display = 'block';
+                startQuizMode();
+            }
+        }
+
+        /* =========================================================
+           一、對句研讀列表
+           ========================================================= */
+
+        function renderStudyPairs() {
+            const container = document.getElementById('pairs-container');
+            container.innerHTML = '';
+
+            state.pairs.forEach((p, idx) => {
+                const card = document.createElement('div');
+                card.className = 'pair-card';
+                card.id = `pair-card-${idx}`;
+
+                let formattedEn = escapeHtml(p.en)
+                    .replace(/\(([^)]+)\)/g, '<strong>($1)</strong>')
+                    .replace(/\[([^\]]+)\]/g, '<strong>[$1]</strong>');
+
+                card.onclick = (e) => {
+                    if (e.target.closest('.btn-speak-inline')) return;
+                    toggleSingleCard(idx);
+                };
+
+                card.innerHTML = `
+                    <div class="pair-header">
+                        <span class="pair-index-badge">#${idx + 1}</span>
+                        <div class="pair-ch-text">${escapeHtml(p.ch)}</div>
+                        <button type="button" class="btn-speak-inline" onclick="speakText('${p.en.replace(/'/g, "\\'")}', event)" title="發音">
+                            ${SVG_SPEAKER}
+                        </button>
+                    </div>
+                    <div class="pair-en-section" id="pair-en-${idx}">
+                        <div class="pair-en-text">${formattedEn}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSingleCard(idx) {
+            const enSection = document.getElementById(`pair-en-${idx}`);
+            if (enSection) enSection.classList.toggle('show');
+        }
+
+        function toggleAllEnglish() {
+            state.isAllExpanded = !state.isAllExpanded;
+            document.querySelectorAll('.pair-en-section').forEach(s => {
+                s.classList.toggle('show', state.isAllExpanded);
+            });
+            document.getElementById('btn-toggle-all').classList.toggle('active', state.isAllExpanded);
+            document.getElementById('text-toggle-all').innerText = state.isAllExpanded ? "隱藏全部英文" : "展開全部英文";
+        }
+
+        /* =========================================================
+           二、自我測驗模式（多重替換展開 + 真正考卷行內紅筆批改）
+           ========================================================= */
+
+        function startQuizMode() {
+            state.quizPool = shuffle([...state.pairs]);
+            state.quizIndex = 0;
+            document.getElementById('quiz-card').style.display = 'block';
+            document.getElementById('quiz-result-card').style.display = 'none';
+            document.getElementById('quiz-action-dock').style.display = 'flex';
+            renderQuizQuestion();
+        }
+
+        function restartQuiz() {
+            startQuizMode();
+        }
+
+        function renderQuizQuestion() {
+            state.isChecked = false;
+            const q = state.quizPool[state.quizIndex];
+
+            document.getElementById('quiz-step-badge').innerText = `Q ${state.quizIndex + 1} / ${state.quizPool.length}`;
+            document.getElementById('quiz-ch-prompt').innerText = q.ch;
+
+            const inputEl = document.getElementById('quiz-input');
+            inputEl.value = '';
+            inputEl.disabled = false;
+
+            document.getElementById('grading-sheet').style.display = 'none';
+
+            document.getElementById('btn-check').style.display = 'inline-flex';
+            document.getElementById('btn-skip').style.display = 'inline-flex';
+            document.getElementById('btn-next').style.display = 'none';
+
+            document.getElementById('dock-title').innerText = '作答中';
+            document.getElementById('dock-sub').innerText = '輸入翻譯後點擊核對';
+
+            setTimeout(() => inputEl.focus(), 60);
+        }
+
+        // --- 多重答案排列組合展開引擎 ---
+        function generateAllValidSentences(rawText) {
+            let list = [rawText];
+
+            // 1. 展開中括號選填詞 [word] (包含 vs 省略)
+            let hasBrackets = true;
+            while (hasBrackets) {
+                hasBrackets = false;
+                let nextList = [];
+                for (let s of list) {
+                    let match = s.match(/\[([^\]]+)\]/);
+                    if (match) {
+                        hasBrackets = true;
+                        nextList.push(s.replace(match[0], match[1]));
+                        nextList.push(s.replace(match[0], '').replace(/\s{2,}/g, ' '));
+                    } else {
+                        nextList.push(s);
+                    }
+                }
+                list = nextList;
+                if (list.length > 50) break;
+            }
+
+            // 2. 展開圓括號替換詞 (opt1/opt2/opt3)
+            let hasParens = true;
+            while (hasParens) {
+                hasParens = false;
+                let nextList = [];
+                for (let s of list) {
+                    let match = s.match(/\(([^)]+)\)/);
+                    if (match) {
+                        hasParens = true;
+                        let options = match[1].split('/').map(o => o.trim());
+                        options.forEach(opt => {
+                            nextList.push(s.replace(match[0], opt));
+                        });
+                    } else {
+                        nextList.push(s);
+                    }
+                }
+                list = nextList;
+                if (list.length > 100) break;
+            }
+
+            // 3. 處理整句直接以 / 分隔的備選句型
+            let finalList = [];
+            list.forEach(s => {
+                if (s.includes(' / ') && !s.includes('(')) {
+                    s.split(' / ').forEach(part => finalList.push(part.trim()));
+                } else {
+                    finalList.push(s.trim());
+                }
+            });
+
+            return Array.from(new Set(finalList));
+        }
+
+        function extractAlternativesHints(rawText) {
+            const hints = [];
+            const parenMatches = [...rawText.matchAll(/\(([^)]+)\)/g)];
+            parenMatches.forEach(m => {
+                if (m[1].includes('/')) {
+                    hints.push(`可替換：${m[1].split('/').map(w=>w.trim()).join(' ↔ ')}`);
+                }
+            });
+            const bracketMatches = [...rawText.matchAll(/\[([^\]]+)\]/g)];
+            bracketMatches.forEach(m => {
+                hints.push(`可省略：[${m[1].trim()}]`);
+            });
+            return hints;
+        }
+
+        // 標點分離與切詞
+        function tokenizeWithPunctuation(text) {
+            return (text || '')
+                .replace(/[’‘`]/g, "'")
+                .replace(/([.,!?;:])/g, ' $1 ')
+                .trim()
+                .split(/\s+/)
+                .filter(t => t.length > 0);
+        }
+
+        function cleanToken(t) {
+            return t.toLowerCase().trim();
+        }
+
+        // 把分離的標點重新自然接回前方的單字（如 ['us', '.'] => "us."）
+        function joinTokensNatural(tokens) {
+            let res = '';
+            tokens.forEach((t, idx) => {
+                if (idx > 0 && !/^[.,!?;:]$/.test(t)) {
+                    res += ' ';
+                }
+                res += t;
+            });
+            return res;
+        }
+
+        // 尋找學生最接近的目標句子
+        function findBestMatchedCandidate(userTokens, validSentences) {
+            const userSet = new Set(userTokens.map(cleanToken));
+            let bestSentence = validSentences[0];
+            let maxScore = -9999;
+
+            validSentences.forEach(sentence => {
+                const targetTokens = tokenizeWithPunctuation(sentence);
+                let matches = 0;
+                targetTokens.forEach(t => {
+                    if (userSet.has(cleanToken(t))) matches++;
+                });
+
+                const lengthDiff = Math.abs(userTokens.length - targetTokens.length);
+                const score = matches * 10 - lengthDiff * 2;
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestSentence = sentence;
+                }
+            });
+
+            return bestSentence;
+        }
+
+        // =========================================================
+        // 核心修正：仿人類老師「行內紅筆原地批改」演算法
+        // =========================================================
+
+        function generateRedPenCorrection(userTokens, targetTokens) {
+            const m = userTokens.length;
+            const n = targetTokens.length;
+
+            // 1. LCS 矩陣
+            const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    if (cleanToken(userTokens[i - 1]) === cleanToken(targetTokens[j - 1])) {
+                        dp[i][j] = dp[i - 1][j - 1] + 1;
+                    } else {
+                        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    }
+                }
+            }
+
+            // 2. 回溯原始操作
+            let i = m, j = n;
+            const rawOps = [];
+            while (i > 0 || j > 0) {
+                if (i > 0 && j > 0 && cleanToken(userTokens[i - 1]) === cleanToken(targetTokens[j - 1])) {
+                    rawOps.unshift({ type: 'match', text: userTokens[i - 1] });
+                    i--; j--;
+                } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+                    rawOps.unshift({ type: 'insert', target: targetTokens[j - 1] });
+                    j--;
+                } else {
+                    rawOps.unshift({ type: 'delete', user: userTokens[i - 1] });
+                    i--;
+                }
+            }
+
+            // 3. 仿老師改考卷：將相鄰的 delete + insert 合併成原地訂正 (Replace)，連續的 insert 彙整成一個插入記號
+            const structuredSegments = [];
+            let k = 0;
+
+            while (k < rawOps.length) {
+                const op = rawOps[k];
+
+                if (op.type === 'match') {
+                    structuredSegments.push(op);
+                    k++;
+                } else {
+                    // 收集當前連續的錯誤操作區塊
+                    const deletes = [];
+                    const inserts = [];
+
+                    while (k < rawOps.length && rawOps[k].type !== 'match') {
+                        if (rawOps[k].type === 'delete') deletes.push(rawOps[k].user);
+                        if (rawOps[k].type === 'insert') inserts.push(rawOps[k].target);
+                        k++;
+                    }
+
+                    // 依據字數匹配：先進行 1 對 1 劃線訂正，多出的再變成漏字或贅字
+                    const minLen = Math.min(deletes.length, inserts.length);
+
+                    for (let idx = 0; idx < minLen; idx++) {
+                        structuredSegments.push({
+                            type: 'replace',
+                            err: deletes[idx],
+                            fix: inserts[idx]
+                        });
+                    }
+
+                    // 剩餘的連續漏字 ➔ 彙整為一個插入標籤
+                    if (inserts.length > minLen) {
+                        const remainingInserts = inserts.slice(minLen);
+                        structuredSegments.push({
+                            type: 'insert_group',
+                            text: joinTokensNatural(remainingInserts)
+                        });
+                    }
+
+                    // 剩餘的多寫贅字 ➔ 直接紅筆刪除線
+                    if (deletes.length > minLen) {
+                        const remainingDeletes = deletes.slice(minLen);
+                        structuredSegments.push({
+                            type: 'delete_group',
+                            text: joinTokensNatural(remainingDeletes)
+                        });
+                    }
+                }
+            }
+
+            // 4. 輸出成乾淨、基準線完全水平的 HTML
+            let html = '';
+            let errorCount = 0;
+
+            structuredSegments.forEach((seg, sIdx) => {
+                const isFirst = (sIdx === 0);
+                const prevSeg = structuredSegments[sIdx - 1];
+                const needSpace = !isFirst && !/^[.,!?;:]$/.test(seg.text || seg.fix || seg.err || '');
+
+                const space = needSpace ? ' ' : '';
+
+                if (seg.type === 'match') {
+                    html += `${space}<span class="pen-match">${escapeHtml(seg.text)}</span>`;
+                } else if (seg.type === 'replace') {
+                    errorCount++;
+                    // 原生 ruby 標註：錯字在下畫紅線，正解在上，水平基準線絕不位移
+                    html += `${space}<ruby class="pen-ruby"><s class="pen-err">${escapeHtml(seg.err)}</s><rt class="pen-fix">${escapeHtml(seg.fix)}</rt></ruby>`;
+                } else if (seg.type === 'insert_group') {
+                    errorCount++;
+                    // 單一 ^ 箭頭 + 漏掉的整段完整片語
+                    html += `${space}<span class="pen-insert-group"><span class="pen-caret">^</span><span class="pen-insert-text">${escapeHtml(seg.text)}</span></span>`;
+                } else if (seg.type === 'delete_group') {
+                    errorCount++;
+                    html += `${space}<s class="pen-del">${escapeHtml(seg.text)}</s>`;
+                }
+            });
+
+            return { html, errorCount, totalTarget: n };
+        }
+
+        function checkCurrentAnswer() {
+            if (state.isChecked) return;
+            state.isChecked = true;
+
+            const userIn = document.getElementById('quiz-input').value.trim();
+            const rawAns = state.quizPool[state.quizIndex].en;
+
+            // 1. 展開所有可能被認可的句子
+            const validSentences = generateAllValidSentences(rawAns);
+
+            // 2. 切詞
+            const userTokens = tokenizeWithPunctuation(userIn);
+
+            // 3. 找出最相近的標準句
+            const bestTarget = findBestMatchedCandidate(userTokens, validSentences);
+            const targetTokens = tokenizeWithPunctuation(bestTarget);
+
+            // 4. 原地紅筆批改渲染
+            const sheet = document.getElementById('grading-sheet');
+            const banner = document.getElementById('grading-banner');
+            const badgeText = document.getElementById('grading-badge-text');
+            const markupDisplay = document.getElementById('red-pen-markup');
+            const cleanRefText = document.getElementById('ref-clean-text');
+            const altsWrapper = document.getElementById('alts-wrapper');
+
+            if (!userIn) {
+                // 完全未輸入：一個 ^ 插入記號帶出全句正解
+                banner.className = 'grading-banner fix';
+                badgeText.innerText = "✍️ 未輸入內容，老師為您填寫完整標準句：";
+                markupDisplay.innerHTML = `<span class="pen-insert-group"><span class="pen-caret">^</span><span class="pen-insert-text">${escapeHtml(bestTarget)}</span></span>`;
+            } else {
+                const { html, errorCount } = generateRedPenCorrection(userTokens, targetTokens);
+                markupDisplay.innerHTML = html;
+
+                if (errorCount === 0) {
+                    banner.className = 'grading-banner perfect';
+                    badgeText.innerText = "🎯 滿分！句型用字精準完全無誤";
+                } else {
+                    banner.className = 'grading-banner fix';
+                    badgeText.innerText = "✍️ 老師紅筆訂正完畢，請對照上方標記處：";
+                }
+            }
+
+            // 附上乾淨標準參考句
+            let cleanRefHtml = escapeHtml(rawAns)
+                .replace(/\(([^)]+)\)/g, '<strong>($1)</strong>')
+                .replace(/\[([^\]]+)\]/g, '<strong>[$1]</strong>');
+            cleanRefText.innerHTML = `標準句參考：${cleanRefHtml}`;
+
+            // 提示認可的替換寫法
+            const hints = extractAlternativesHints(rawAns);
+            if (hints.length > 0) {
+                altsWrapper.style.display = 'flex';
+                altsWrapper.innerHTML = hints.map(h => `<span class="alt-badge">${escapeHtml(h)}</span>`).join('');
+            } else {
+                altsWrapper.style.display = 'none';
+            }
+
+            sheet.style.display = 'block';
+            document.getElementById('quiz-input').disabled = true;
+
+            document.getElementById('btn-check').style.display = 'none';
+            document.getElementById('btn-skip').style.display = 'none';
+            document.getElementById('btn-next').style.display = 'inline-flex';
+
+            document.getElementById('dock-title').innerText = '批改完成';
+            document.getElementById('dock-sub').innerText = '點擊下一題或按 Enter 繼續';
+        }
+
+        function skipQuestion() {
+            document.getElementById('quiz-input').value = '';
+            checkCurrentAnswer();
+        }
+
+        function nextQuestion() {
+            state.quizIndex++;
+            if (state.quizIndex >= state.quizPool.length) {
+                concludeQuiz();
+            } else {
+                renderQuizQuestion();
+            }
+        }
+
+        function concludeQuiz() {
+            document.getElementById('quiz-card').style.display = 'none';
+            document.getElementById('quiz-action-dock').style.display = 'none';
+            document.getElementById('quiz-result-card').style.display = 'block';
+        }
+
+        function speakText(text, e) {
+            if (e) e.stopPropagation();
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const cleanText = text.replace(/[\[\]\(\)]/g, '');
+            const u = new SpeechSynthesisUtterance(cleanText);
+            u.lang = 'en-US';
+            u.rate = 1.0;
+            window.speechSynthesis.speak(u);
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

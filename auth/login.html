@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="登入或註冊樂知學，解鎖您的個人化智慧學習書架。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>帳號登入與註冊｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 安全登入與智慧註冊 (auth/login.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+        }
+
+        .auth-container {
+            max-width: 480px;
+            margin: 30px auto 100px;
+            padding: 0 20px;
+        }
+
+        .auth-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 32px;
+            box-shadow: var(--shadow-medium);
+        }
+
+        /* 標籤切換列 */
+        .auth-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+            margin-bottom: 28px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 0;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .auth-tab.active {
+            background: #fff;
+            color: var(--color-text);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .auth-form {
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .auth-form.active {
+            display: flex;
+        }
+
+        /* 表單群組 */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+        }
+        .required { color: var(--color-danger); margin-left: 2px; }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            box-sizing: border-box;
+            transition: all var(--transition-fast);
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12);
+        }
+
+        .form-input:disabled, .form-select:disabled {
+            background: #e2e8f0;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* 密碼輸入包裝 */
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrap input {
+            padding-right: 42px;
+        }
+        .btn-toggle-pwd {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-toggle-pwd:hover { color: var(--color-text); }
+        .btn-toggle-pwd svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        /* 就學資訊區塊 */
+        .school-fieldset {
+            border: 1px dashed var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            background: #fdfdfd;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .fieldset-legend {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--subject-color);
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 14px rgba(11, 118, 209, 0.25);
+            margin-top: 6px;
+        }
+        .btn-submit:hover {
+            background: var(--subject-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(11, 118, 209, 0.35);
+        }
+        .btn-submit:disabled {
+            background: #cbd5e1;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-logic-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--color-primary); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+        .btn-logic-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        .btn-logic-confirm.danger:hover { background: #dc2626; }
+
+        @media (max-width: 500px) {
+            .auth-container { margin: 16px auto 80px; padding: 0 14px; }
+            .auth-card { padding: 24px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="帳號安全驗證" data-back-url="../index.html"></header>
+
+    <main class="page-container auth-container">
+        <div class="auth-card">
+            <!-- 標籤切換列 -->
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tab-login" onclick="switchTab('login')">用戶登入</button>
+                <button type="button" class="auth-tab" id="tab-register" onclick="switchTab('register')">註冊帳號</button>
+            </div>
+
+            <!-- 1. 登入表單 -->
+            <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="login-username">帳號 ID <span class="required">*</span></label>
+                    <input type="text" id="login-username" class="form-input" placeholder="請輸入您的帳號 ID" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="login-password">密碼 <span class="required">*</span></label>
+                    <div class="password-wrap">
+                        <input type="password" id="login-password" class="form-input" placeholder="請輸入密碼" required autocomplete="current-password">
+                        <button type="button" class="btn-toggle-pwd" onclick="togglePassword('login-password', this)" title="切換顯示密碼">
+                            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="btn-submit">登入</button>
+            </form>
+
+            <!-- 2. 註冊表單 -->
+            <form id="form-register" class="auth-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label" for="reg-customid">專屬帳號 ID <span class="required">*</span></label>
+                    <input type="text" id="reg-customid" class="form-input" placeholder="3~20 字元，僅限小寫英文、數字與底線" required minlength="3" maxlength="20" pattern="^[a-z0-9._]{3,20}$" autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-username">顯示名稱 (公開稱呼) <span class="required">*</span></label>
+                    <input type="text" id="reg-username" class="form-input" placeholder="請輸入顯示名稱" required maxlength="20" autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-password">密碼 <span class="required">*</span></label>
+                    <div class="password-wrap">
+                        <input type="password" id="reg-password" class="form-input" placeholder="密碼需至少 6 位數" required minlength="6" autocomplete="new-password">
+                        <button type="button" class="btn-toggle-pwd" onclick="togglePassword('reg-password', this)" title="切換顯示密碼">
+                            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 智慧就學資訊欄位 -->
+                <div class="school-fieldset">
+                    <span class="fieldset-legend">就學資訊設定 (選填)</span>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reg-county">就讀縣市</label>
+                        <select id="reg-county" class="form-select" onchange="handleCountyChange()">
+                            <option value="">選擇縣市...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="reg-stage">學習階段</label>
+                        <select id="reg-stage" class="form-select" onchange="handleStageChange()" disabled>
+                            <option value="">選擇階段...</option>
+                            <option value="國中">國中</option>
+                            <option value="高中">高中</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="reg-school">學校名稱</label>
+                        <select id="reg-school" class="form-select" disabled>
+                            <option value="">選擇學校...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-reg-submit" class="btn-submit">完成註冊</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 載入 Supabase SDK 與設定檔 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+
+    <script>
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-logic-confirm danger';
+                } else if (options.type === 'success') {
+                    icon.style.background = '#eaf8f0';
+                    icon.style.color = '#166534';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                } else {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) options.onConfirm();
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+            }
+        };
+
+        let allSchools = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.supabaseClient) {
+                window.supabaseClient.auth.getUser().then(({ data: { user } }) => {
+                    if (user) window.location.href = '../index.html';
+                });
+            }
+        });
+
+        function switchTab(mode) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+
+            if (mode === 'login') {
+                document.getElementById('tab-login').classList.add('active');
+                document.getElementById('form-login').classList.add('active');
+            } else {
+                document.getElementById('tab-register').classList.add('active');
+                document.getElementById('form-register').classList.add('active');
+                loadSchoolsData();
+            }
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            
+            const iconSvg = isPassword ? 
+                `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>` :
+                `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+            
+            btn.querySelector('svg').innerHTML = iconSvg;
+        }
+
+        async function loadSchoolsData() {
+            if (allSchools.length > 0) return;
+            try {
+                if (!window.supabaseClient) return;
+                const { data, error } = await window.supabaseClient
+                    .from('schools')
+                    .select('school_code, county, stage, name');
+                
+                if (!error && data) {
+                    allSchools = data;
+                    const counties = [...new Set(allSchools.map(s => s.county))].sort();
+                    const countySelect = document.getElementById('reg-county');
+                    counties.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c; opt.textContent = c;
+                        countySelect.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                console.warn("無法載入學校清單", e);
+            }
+        }
+
+        function handleCountyChange() {
+            const county = document.getElementById('reg-county').value;
+            const stageSelect = document.getElementById('reg-stage');
+            const schoolSelect = document.getElementById('reg-school');
+
+            stageSelect.value = '';
+            schoolSelect.value = '';
+            schoolSelect.innerHTML = '<option value="">選擇學校...</option>';
+            stageSelect.disabled = !county;
+            schoolSelect.disabled = true;
+        }
+
+        function handleStageChange() {
+            const county = document.getElementById('reg-county').value;
+            const stage = document.getElementById('reg-stage').value;
+            const schoolSelect = document.getElementById('reg-school');
+
+            schoolSelect.value = '';
+            schoolSelect.innerHTML = '<option value="">選擇學校...</option>';
+
+            if (county && stage) {
+                const filtered = allSchools.filter(s => s.county === county && s.stage === stage);
+                filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+                filtered.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.school_code; // 採用 school_code
+                    opt.textContent = s.name;
+                    schoolSelect.appendChild(opt);
+                });
+                schoolSelect.disabled = false;
+            } else {
+                schoolSelect.disabled = true;
+            }
+        }
+
+        // 帳號 ID 登入
+        async function handleLogin(e) {
+            e.preventDefault();
+            const customId = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login-submit');
+
+            const virtualEmail = `${customId}@logiclearn.tw`;
+
+            btn.disabled = true;
+            btn.textContent = '驗證中...';
+
+            try {
+                const { error } = await window.supabaseClient.auth.signInWithPassword({
+                    email: virtualEmail,
+                    password: password
+                });
+
+                if (error) throw error;
+
+                LogicModal.show({
+                    type: 'success',
+                    title: '登入成功',
+                    desc: '歡迎回來！正在為您跳轉至首頁...',
+                    showCancel: false,
+                    confirmText: '進入',
+                    onConfirm: () => {
+                        window.location.href = '../index.html';
+                    }
+                });
+                setTimeout(() => { window.location.href = '../index.html'; }, 1000);
+
+            } catch (err) {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '登入失敗',
+                    desc: '帳號 ID 或密碼輸入錯誤，請重新確認。',
+                    showCancel: false,
+                    confirmText: '重新輸入'
+                });
+                btn.disabled = false;
+                btn.textContent = '登入';
+            }
+        }
+
+        // 帳號註冊
+        async function handleRegister(e) {
+            e.preventDefault();
+            const customId = document.getElementById('reg-customid').value.trim().toLowerCase();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const schoolCode = document.getElementById('reg-school').value;
+            const btn = document.getElementById('btn-reg-submit');
+
+            if (customId.length < 3 || customId.length > 20 || !/^[a-z0-9._]{3,20}$/.test(customId)) {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '格式錯誤',
+                    desc: '帳號 ID 長度需介於 3 至 20 字元，僅限小寫英文、數字、點與底線。',
+                    showCancel: false,
+                    confirmText: '返回修改'
+                });
+                return;
+            }
+
+            if (username.length === 0 || username.length > 20) {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '格式錯誤',
+                    desc: '顯示名稱需介於 1 至 20 字元。',
+                    showCancel: false,
+                    confirmText: '返回修改'
+                });
+                return;
+            }
+
+            const virtualEmail = `${customId}@logiclearn.tw`;
+
+            btn.disabled = true;
+            btn.textContent = '建立帳號中...';
+
+            try {
+                const { error } = await window.supabaseClient.auth.signUp({
+                    email: virtualEmail,
+                    password: password,
+                    options: {
+                        data: {
+                            username: username,
+                            custom_id: customId,
+                            school_code: schoolCode || null
+                        }
+                    }
+                });
+
+                if (error) throw error;
+
+                LogicModal.show({
+                    type: 'success',
+                    title: '註冊成功',
+                    desc: '帳號已建立完成！正在為您自動登入...',
+                    showCancel: false,
+                    confirmText: '開始學習',
+                    onConfirm: () => {
+                        window.location.href = '../index.html';
+                    }
+                });
+                setTimeout(() => { window.location.href = '../index.html'; }, 1200);
+
+            } catch (err) {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '註冊失敗',
+                    desc: '此專屬帳號 ID 已被他人使用，請嘗試其他名稱。',
+                    showCancel: false,
+                    confirmText: '重新輸入'
+                });
+                btn.disabled = false;
+                btn.textContent = '完成註冊';
+            }
+        }
+    </script>
+</body>
+</html>

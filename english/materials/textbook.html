@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b76d1">
+    <title>課文精讀｜樂知學</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 課文精讀與雙層劃記註記系統 (textbook.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+            --hl-yellow: #fef08a;
+            --hl-green: #bbf7d0;
+            --note-orange: #fef3c7;
+            --note-border: #fde68a;
+            --note-text: #92400e;
+        }
+
+        .page-container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px 20px 140px;
+        }
+
+        /* --- 頂部精簡閱讀工具列 --- */
+        .toolbar-sticky {
+            position: sticky;
+            top: 80px;
+            z-index: 100;
+            background: rgba(245, 247, 250, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 10px 0 16px;
+            margin-bottom: 16px;
+        }
+
+        .toolbar-inner {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 10px 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .lesson-info-box {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .lesson-info-unit {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .lesson-info-title {
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tool-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-tool-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-tool-icon svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .btn-tool-icon:hover {
+            background: var(--color-background);
+            color: var(--color-text);
+            border-color: var(--color-border);
+        }
+
+        .btn-tool-icon.active {
+            background: var(--subject-light);
+            color: var(--subject-color);
+            border-color: var(--subject-border);
+        }
+
+        /* 字級控制器 */
+        .font-sizer {
+            display: flex;
+            background: #f1f5f9;
+            padding: 2px;
+            border-radius: 8px;
+            gap: 2px;
+        }
+
+        .btn-font {
+            border: none;
+            background: transparent;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+        }
+        .btn-font.active {
+            background: #fff;
+            color: var(--subject-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        /* --- 課文主容器 (沉浸式篇章排版) --- */
+        .article-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 32px;
+            box-shadow: var(--shadow-small);
+            line-height: 2.1;
+        }
+
+        .article-card.font-sm .sent-en { font-size: 16px; }
+        .article-card.font-md .sent-en { font-size: 18px; }
+        .article-card.font-lg .sent-en { font-size: 21px; }
+
+        .sentence-row {
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            transition: background var(--transition-fast);
+            position: relative;
+        }
+
+        .sentence-row:hover {
+            background: #f8fafc;
+        }
+
+        .sentence-row.playing {
+            background: #f0f7ff !important;
+            border-left: 3px solid var(--subject-color);
+        }
+
+        .sent-en {
+            color: #1e293b;
+            font-weight: 500;
+            user-select: text;
+        }
+
+        /* 單句翻譯區 */
+        .sent-ch {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--color-border);
+            display: none;
+        }
+        .sent-ch.revealed { display: block; }
+        .article-card.show-all-ch .sent-ch { display: block !important; }
+
+        /* --- 劃記樣式 (Highlights) --- */
+        mark.user-hl-yellow {
+            background-color: var(--hl-yellow);
+            color: inherit;
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        mark.user-hl-green {
+            background-color: var(--hl-green);
+            color: inherit;
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* --- 1. 局部字詞註記樣式 (Word Note Marker) --- */
+        mark.user-word-note {
+            background-color: var(--note-orange);
+            color: inherit;
+            border-bottom: 2px dashed #d97706;
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+        }
+        mark.user-word-note::after {
+            content: "✎";
+            font-size: 10px;
+            color: #d97706;
+            margin-left: 3px;
+            vertical-align: super;
+            font-weight: 800;
+        }
+
+        /* --- 2. 整句註記便籤 (Sentence Note Banner) --- */
+        .sentence-note-card {
+            margin-top: 8px;
+            padding: 10px 14px;
+            background: var(--note-orange);
+            border: 1px solid var(--note-border);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .sentence-note-text {
+            flex: 1;
+            font-size: 13px;
+            color: var(--note-text);
+            line-height: 1.5;
+            font-weight: 600;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .sentence-note-del {
+            background: none;
+            border: none;
+            color: #b45309;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            padding: 2px;
+            opacity: 0.6;
+        }
+        .sentence-note-del:hover { opacity: 1; }
+
+        /* 全域隱藏所有自訂劃記與註記 (盲讀測試模式) */
+        .article-card.hide-user-annotations mark {
+            background-color: transparent !important;
+            border-bottom: none !important;
+        }
+        .article-card.hide-user-annotations mark.user-word-note::after {
+            display: none !important;
+        }
+        .article-card.hide-user-annotations .sentence-note-card {
+            display: none !important;
+        }
+
+        /* --- 反白選字浮動工具列 (Selection Popover) --- */
+        .selection-popover {
+            position: absolute;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            background: #0f172a;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transform: translate(-50%, -100%);
+            margin-top: -10px;
+            user-select: none;
+        }
+        .selection-popover::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px;
+            border-style: solid;
+            border-color: #0f172a transparent transparent transparent;
+        }
+
+        .pop-btn {
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 750;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+        }
+        .pop-btn:hover { background: rgba(255,255,255,0.15); }
+        .pop-btn svg { width: 14px !important; height: 14px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+
+        .hl-color-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .pop-btn.btn-eraser {
+            color: #fca5a5;
+        }
+        .pop-btn.btn-eraser:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fff;
+        }
+
+        /* --- 局部字詞註解微型查看氣泡 (Word Note Tooltip) --- */
+        .word-note-bubble {
+            position: absolute;
+            z-index: 1050;
+            display: none;
+            background: #fff;
+            border: 1px solid var(--note-border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            box-shadow: var(--shadow-large);
+            max-width: 260px;
+            transform: translate(-50%, -100%);
+            margin-top: -8px;
+            animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .word-note-bubble::after {
+            content: ""; position: absolute; top: 100%; left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px; border-style: solid;
+            border-color: #fff transparent transparent transparent;
+        }
+        @keyframes popIn { from { opacity:0; transform: translate(-50%, -90%); } to { opacity:1; transform: translate(-50%, -100%); } }
+
+        .bubble-text { font-size: 13px; color: var(--note-text); font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+        .bubble-actions { display: flex; justify-content: flex-end; gap: 6px; }
+        .bubble-btn { background: none; border: none; font-size: 11px; font-weight: 750; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+        .bubble-btn-del { color: var(--color-danger); }
+        .bubble-btn-del:hover { background: #fee2e2; }
+
+        /* --- 筆記輸入 Modal (支援字詞與整句兩種標題) --- */
+        .note-modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(6px);
+            z-index: 2000; display: none;
+            align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .note-modal-overlay.show { display: flex; }
+        .note-modal-box {
+            background: #fff; width: 100%; max-width: 420px;
+            border-radius: var(--radius-large); padding: 22px;
+            box-shadow: var(--shadow-large);
+        }
+        .note-modal-box h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--color-text); }
+        .note-target-snippet { font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .note-textarea {
+            width: 100%; height: 95px;
+            padding: 10px 12px; border-radius: 8px;
+            border: 1.5px solid var(--color-border);
+            font-size: 14px; font-family: inherit;
+            outline: none; resize: none; box-sizing: border-box;
+            background: #f8fafc;
+        }
+        .note-textarea:focus { border-color: var(--subject-color); background: #fff; }
+        .note-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+        .btn-note-cancel { background: #f1f5f9; color: var(--color-text-secondary); border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 750; cursor: pointer; }
+        .btn-note-save { background: var(--subject-color); color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 750; cursor: pointer; }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+        
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-logic-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--color-primary); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+        .btn-logic-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        .btn-logic-confirm.danger:hover { background: #dc2626; }
+
+        /* --- 底部懸浮音訊播放列 (三欄式絕對置中) --- */
+        .audio-dock {
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%);
+            width: min(calc(100% - 32px), 620px);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 10px 18px;
+            z-index: 1000;
+            box-shadow: 0 12px 36px rgba(28, 45, 64, 0.12);
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dock-left-slot { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+        .dock-center-slot { display: flex; align-items: center; justify-content: center; }
+        .dock-right-slot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+        .btn-dock-action {
+            background: transparent; border: 1px solid transparent;
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 12px; font-weight: 750; color: var(--color-text-muted);
+            cursor: pointer; padding: 6px 10px; border-radius: 8px;
+            transition: var(--transition-fast);
+        }
+        .btn-dock-action:hover { color: var(--subject-color); background: var(--subject-light); }
+        .btn-dock-action.active { color: var(--subject-color); background: var(--subject-light); border-color: var(--subject-border); }
+        .btn-dock-action svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+        .btn-dock-stop:hover { color: var(--color-danger); background: #fef2f2; }
+
+        .btn-play-trigger {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--subject-color); color: #fff;
+            border: none; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(11, 118, 209, 0.3);
+            transition: var(--transition-fast);
+        }
+        .btn-play-trigger:hover { background: var(--subject-dark); transform: scale(1.05); }
+        .btn-play-trigger svg { width: 18px !important; height: 18px !important; stroke: currentColor; fill: currentColor; stroke-width: 0; }
+
+        .dock-select {
+            padding: 5px 8px; border-radius: 7px;
+            border: 1px solid var(--color-border); background: #f8fafc;
+            font-size: 12px; font-weight: 750; color: var(--color-text);
+            outline: none; cursor: pointer;
+        }
+
+        /* 未選課提示 */
+        .empty-prompt-state {
+            background: var(--color-surface); border: 2px dashed var(--color-border);
+            border-radius: var(--radius-large); padding: 80px 20px;
+            text-align: center; display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            box-shadow: var(--shadow-small); margin: 40px auto 0; max-width: 580px;
+        }
+        .empty-prompt-state svg { color: var(--color-text-muted); margin-bottom: 16px; stroke-width: 1.5; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); }
+        .btn-return-shelf {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--subject-color); color: #fff; padding: 10px 22px;
+            border-radius: 10px; font-size: 14px; font-weight: 750; text-decoration: none;
+            transition: var(--transition-fast);
+        }
+        .btn-return-shelf:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 12px 14px 120px; }
+            .article-card { padding: 22px 16px; }
+            .audio-dock {
+                bottom: 0; width: 100%; border-radius: 18px 18px 0 0;
+                padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+            }
+            .btn-dock-action span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="課文精讀" data-back-url="../materials.html"></header>
+
+    <main class="page-container">
+        <!-- 未選課提示 -->
+        <div id="no-selection-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <h3>尚未選取研讀課程</h3>
+            <p>請先返回書架勾選您想要閱讀課文的單元課次。</p>
+            <a href="../materials.html" class="btn-return-shelf">返回書架選課</a>
+        </div>
+
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在組裝課文文章與註解資料...</div>
+        </div>
+
+        <!-- 頂部精簡閱讀工具列 -->
+        <div class="toolbar-sticky" id="toolbar-sticky" style="display: none;">
+            <div class="toolbar-inner">
+                <div class="lesson-info-box">
+                    <span class="lesson-info-unit" id="lesson-info-unit">LESSON --</span>
+                    <h2 class="lesson-info-title" id="lesson-info-title">--</h2>
+                </div>
+
+                <div class="tool-actions">
+                    <!-- 字級大小 -->
+                    <div class="font-sizer">
+                        <button type="button" class="btn-font" onclick="setFontSize('sm')">小</button>
+                        <button type="button" class="btn-font active" id="font-md-btn" onclick="setFontSize('md')">中</button>
+                        <button type="button" class="btn-font" onclick="setFontSize('lg')">大</button>
+                    </div>
+
+                    <!-- 筆記與劃記顯隱開關 -->
+                    <button type="button" class="btn-tool-icon active" id="btn-toggle-notes" onclick="toggleUserAnnotations()" title="顯示/隱藏自訂劃記與筆記">
+                        <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"></path></svg>
+                    </button>
+
+                    <!-- 全文中文對照切換 -->
+                    <button type="button" class="btn-tool-icon" id="btn-toggle-all-ch" onclick="toggleAllChinese()" title="顯示/隱藏全文中文翻譯">
+                        <svg viewBox="0 0 24 24"><path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 課文文章容器 -->
+        <article class="article-card font-md" id="article-card" style="display: none;">
+            <div id="sentences-wrapper"></div>
+        </article>
+    </main>
+
+    <!-- 反白選字浮動工具列 (具備劃記、字詞註記、整句註記與清除) -->
+    <div id="selection-popover" class="selection-popover">
+        <!-- 正常劃記選項 -->
+        <button type="button" class="pop-btn" id="btn-pop-hl-yellow" onclick="applyHighlight('yellow')">
+            <span class="hl-color-dot" style="background:var(--hl-yellow);"></span>
+            重點
+        </button>
+        <button type="button" class="pop-btn" id="btn-pop-hl-green" onclick="applyHighlight('green')">
+            <span class="hl-color-dot" style="background:var(--hl-green);"></span>
+            文法
+        </button>
+        <button type="button" class="pop-btn" id="btn-pop-word-note" onclick="openNoteModal('word')">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            字詞註記
+        </button>
+        <button type="button" class="pop-btn" id="btn-pop-sent-note" onclick="openNoteModal('sentence')">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            整句註記
+        </button>
+        <button type="button" class="pop-btn" id="btn-pop-speak" onclick="speakSelectedText()">
+            <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            朗讀
+        </button>
+
+        <!-- 核心功能：清除劃記按鈕 (只有在點擊/反白已劃記文字時出現) -->
+        <button type="button" class="pop-btn btn-eraser" id="btn-pop-erase" onclick="eraseActiveHighlight()" style="display:none;">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            清除劃記
+        </button>
+    </div>
+
+    <!-- 局部字詞註解氣泡 (點選帶註解單字時浮現) -->
+    <div id="word-note-bubble" class="word-note-bubble">
+        <div class="bubble-text" id="bubble-text">--</div>
+        <div class="bubble-actions">
+            <button type="button" class="bubble-btn bubble-btn-del" onclick="deleteActiveWordNote()">刪除註解</button>
+        </div>
+    </div>
+
+    <!-- 註記輸入 Modal (分流字詞註記 vs 整句註記) -->
+    <div id="note-modal" class="note-modal-overlay" onclick="closeNoteModal(event)">
+        <div class="note-modal-box" onclick="event.stopPropagation()">
+            <h3 id="note-modal-title">新增註記</h3>
+            <div class="note-target-snippet" id="note-target-snippet">--</div>
+            <textarea id="note-input" class="note-textarea" placeholder="請輸入文法解析、重點摘要或片語提示..."></textarea>
+            <div class="note-modal-actions">
+                <button type="button" class="btn-note-cancel" onclick="closeNoteModal()">取消</button>
+                <button type="button" class="btn-note-save" onclick="saveNoteSubmit()">儲存註記</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部懸浮音訊播放列 (三欄式絕對置中) -->
+    <div class="audio-dock" id="audio-dock" style="display: none;">
+        <div class="dock-left-slot">
+            <button type="button" class="btn-dock-action" id="btn-dock-loop" onclick="toggleLoopAll()" title="循環播放">
+                <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                <span>循環</span>
+            </button>
+            <button type="button" class="btn-dock-action btn-dock-stop" onclick="stopAndResetAudio()" title="終止播放並歸零">
+                <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+                <span>終止</span>
+            </button>
+        </div>
+
+        <div class="dock-center-slot">
+            <button type="button" class="btn-play-trigger" id="btn-play-toggle" onclick="togglePlayPause()" title="播放 / 暫停 (Space)">
+                <svg id="icon-play" viewBox="0 0 24 24"><polygon points="6 4 18 12 6 20 6 4"></polygon></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+            </button>
+        </div>
+
+        <div class="dock-right-slot">
+            <select id="select-speed" class="dock-select" title="語音播放速度">
+                <option value="0.8">0.8x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.2">1.2x</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/supabase-config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/components.js"></script>
+
+    <script>
+        // --- Logic Modal 系統 ---
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-logic-confirm danger';
+                } else if (options.type === 'success') {
+                    icon.style.background = '#eaf8f0';
+                    icon.style.color = '#166534';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                } else {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) options.onConfirm();
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth; // trigger reflow
+                overlay.classList.add('show');
+            }
+        };
+
+        const state = {
+            currentLessonKey: '',
+            lessonMeta: {},
+            sentences: [],
+
+            // 本地儲存資料
+            sentenceNotes: {},       // { [sentIndex]: string } 整句文法筆記
+            userSentenceHtml: {},    // { [sentIndex]: string(帶有 mark 的 HTML) }
+
+            // 狀態控制
+            fontSize: 'md',
+            showAllChinese: false,
+            showUserAnnotations: true,
+
+            // 播放引擎狀態機
+            playState: 'stopped',
+            currentIndex: 0,
+            loopAll: false,
+            speed: 1.0,
+            stepTimer: null,
+
+            // 互動暫存
+            activeSentenceIndex: null,
+            activeSelectedText: '',
+            activeSelectionRange: null,
+            activeTargetType: 'word', // 'word' | 'sentence'
+            activeClickedMark: null   // 當前點擊的 <mark> 元素
+        };
+
+        const STORAGE_PREFIX_SENT_NOTES = 'logic_learn_sentnotes_';
+        const STORAGE_PREFIX_HTMLS = 'logic_learn_txthtml_';
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
+            let selLessons = [];
+            try {
+                selLessons = sessionRaw ? JSON.parse(sessionRaw) : [];
+            } catch (e) {
+                selLessons = [];
+            }
+
+            if (!Array.isArray(selLessons) || selLessons.length === 0) {
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('no-selection-state').style.display = 'flex';
+                return;
+            }
+
+            try {
+                if (!window.supabaseClient) throw new Error("資料庫連線尚未就緒。");
+
+                const target = selLessons[0];
+                const lessonId = typeof target === 'string' ? target : (target.id || target.lesson);
+                if (!lessonId) throw new Error("課程識別碼遺失，請返回書架重新選取。");
+                state.currentLessonKey = lessonId;
+
+                const { data: lessonData, error } = await window.supabaseClient
+                    .from('english_lessons')
+                    .select('id, source_id, unit_name, title, textbook_sentences')
+                    .eq('id', lessonId)
+                    .eq('is_published', true)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (!lessonData || !Array.isArray(lessonData.textbook_sentences) || lessonData.textbook_sentences.length === 0) {
+                    document.getElementById('loading-state').style.display = 'none';
+                    const noSel = document.getElementById('no-selection-state');
+                    noSel.querySelector('h3').innerText = "本課目前無課文內容";
+                    noSel.querySelector('p').innerText = "此課程單元尚未收錄課文文本，請返回書架選擇其他課程。";
+                    noSel.style.display = 'flex';
+                    return;
+                }
+
+                state.lessonMeta = lessonData;
+                state.sentences = lessonData.textbook_sentences;
+
+                // 讀取本地劃記與註記
+                loadStoredAnnotations();
+
+                document.getElementById('lesson-info-unit').innerText = `${typeof target === 'string' ? lessonData.source_id : (target.source || lessonData.source_id)} · ${lessonData.unit_name || ''}`;
+                document.getElementById('lesson-info-title').innerText = lessonData.title || lessonData.unit_name || '';
+
+                initInteractionListeners();
+
+                document.getElementById('select-speed').addEventListener('change', (e) => {
+                    state.speed = parseFloat(e.target.value);
+                });
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('toolbar-sticky').style.display = 'block';
+                document.getElementById('article-card').style.display = 'block';
+                document.getElementById('audio-dock').style.display = 'grid';
+
+                renderArticle();
+
+            } catch (err) {
+                console.error("載入課文失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${err.message || "課文載入失敗。"}</span>`;
+            }
+        }
+
+        function loadStoredAnnotations() {
+            const rawSentNotes = localStorage.getItem(STORAGE_PREFIX_SENT_NOTES + state.currentLessonKey);
+            const rawHtmls = localStorage.getItem(STORAGE_PREFIX_HTMLS + state.currentLessonKey);
+            state.sentenceNotes = rawSentNotes ? JSON.parse(rawSentNotes) : {};
+            state.userSentenceHtml = rawHtmls ? JSON.parse(rawHtmls) : {};
+        }
+
+        function persistAnnotations() {
+            localStorage.setItem(STORAGE_PREFIX_SENT_NOTES + state.currentLessonKey, JSON.stringify(state.sentenceNotes));
+            localStorage.setItem(STORAGE_PREFIX_HTMLS + state.currentLessonKey, JSON.stringify(state.userSentenceHtml));
+        }
+
+        function renderArticle() {
+            const wrapper = document.getElementById('sentences-wrapper');
+            wrapper.innerHTML = '';
+
+            state.sentences.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = `sentence-row ${index === state.currentIndex && state.playState !== 'stopped' ? 'playing' : ''}`;
+                row.id = `sent-row-${index}`;
+                row.dataset.index = index;
+
+                // 句子單擊切換翻譯
+                row.onclick = (e) => {
+                    if (e.target.closest('#selection-popover') || 
+                        e.target.closest('#word-note-bubble') || 
+                        e.target.closest('.sentence-note-card') || 
+                        e.target.closest('mark') || 
+                        window.getSelection().toString().trim().length > 0) return;
+                    
+                    const chEl = row.querySelector('.sent-ch');
+                    if (chEl) chEl.classList.toggle('revealed');
+                };
+
+                const enContent = state.userSentenceHtml[index] || escapeHtml(item.en);
+                const sentNote = state.sentenceNotes[index];
+
+                let sentNoteHtml = '';
+                if (sentNote) {
+                    sentNoteHtml = `
+                        <div class="sentence-note-card" onclick="event.stopPropagation()">
+                            <div class="sentence-note-text">${escapeHtml(sentNote)}</div>
+                            <button type="button" class="sentence-note-del" onclick="deleteSentenceNote(${index})" title="刪除此句筆記">&times;</button>
+                        </div>
+                    `;
+                }
+
+                row.innerHTML = `
+                    <div class="sent-en" id="sent-en-${index}">${enContent}</div>
+                    <div class="sent-ch">${escapeHtml(item.ch || '')}</div>
+                    ${sentNoteHtml}
+                `;
+
+                wrapper.appendChild(row);
+            });
+        }
+
+        // =========================================================
+        // 核心選字浮動列、點擊劃記與橡皮擦機制
+        // =========================================================
+
+        function initInteractionListeners() {
+            const popover = document.getElementById('selection-popover');
+            const bubble = document.getElementById('word-note-bubble');
+
+            // 1. 反白選取文字事件
+            document.addEventListener('selectionchange', () => {
+                const sel = window.getSelection();
+                const text = sel.toString().trim();
+
+                if (!text) {
+                    if (!state.activeClickedMark) popover.style.display = 'none';
+                    return;
+                }
+
+                bubble.style.display = 'none';
+                state.activeClickedMark = null;
+
+                const anchor = sel.anchorNode;
+                const row = anchor ? anchor.parentElement.closest('.sentence-row') : null;
+                if (!row) {
+                    popover.style.display = 'none';
+                    return;
+                }
+
+                state.activeSentenceIndex = parseInt(row.dataset.index, 10);
+                state.activeSelectedText = text;
+                state.activeSelectionRange = sel.getRangeAt(0).cloneRange();
+
+                // 正常選字狀態：隱藏清除按鈕，展示劃記選項
+                document.getElementById('btn-pop-hl-yellow').style.display = 'flex';
+                document.getElementById('btn-pop-hl-green').style.display = 'flex';
+                document.getElementById('btn-pop-word-note').style.display = 'flex';
+                document.getElementById('btn-pop-sent-note').style.display = 'flex';
+                document.getElementById('btn-pop-speak').style.display = 'flex';
+                document.getElementById('btn-pop-erase').style.display = 'none';
+
+                const range = sel.getRangeAt(0);
+                const rect = range.getBoundingClientRect();
+                popover.style.left = `${rect.left + rect.width / 2}px`;
+                popover.style.top = `${rect.top + window.scrollY}px`;
+                popover.style.display = 'flex';
+            });
+
+            // 2. 點擊已有 <mark> 劃記事件 (觸發橡皮擦或字詞註解氣泡)
+            document.getElementById('article-card').addEventListener('click', (e) => {
+                const mark = e.target.closest('mark');
+                if (!mark) {
+                    bubble.style.display = 'none';
+                    return;
+                }
+
+                e.stopPropagation();
+                window.getSelection().removeAllRanges();
+
+                const row = mark.closest('.sentence-row');
+                state.activeSentenceIndex = parseInt(row.dataset.index, 10);
+                state.activeClickedMark = mark;
+
+                // 情況 A：如果是局部「字詞註記」➔ 彈出微型查看氣泡
+                if (mark.classList.contains('user-word-note')) {
+                    popover.style.display = 'none';
+                    const rect = mark.getBoundingClientRect();
+                    document.getElementById('bubble-text').innerText = mark.dataset.note || '';
+                    bubble.style.left = `${rect.left + rect.width / 2}px`;
+                    bubble.style.top = `${rect.top + window.scrollY}px`;
+                    bubble.style.display = 'block';
+                    return;
+                }
+
+                // 情況 B：如果是「螢光筆劃記」➔ 彈出帶有【清除劃記 (橡皮擦)】的浮動工具列
+                bubble.style.display = 'none';
+                document.getElementById('btn-pop-hl-yellow').style.display = 'none';
+                document.getElementById('btn-pop-hl-green').style.display = 'none';
+                document.getElementById('btn-pop-word-note').style.display = 'none';
+                document.getElementById('btn-pop-sent-note').style.display = 'none';
+                document.getElementById('btn-pop-speak').style.display = 'none';
+                document.getElementById('btn-pop-erase').style.display = 'flex'; // 顯示清除劃記
+
+                const rect = mark.getBoundingClientRect();
+                popover.style.left = `${rect.left + rect.width / 2}px`;
+                popover.style.top = `${rect.top + window.scrollY}px`;
+                popover.style.display = 'flex';
+            });
+        }
+
+        // 應用螢光筆
+        function applyHighlight(color) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || state.activeSentenceIndex === null) return;
+
+            const range = sel.getRangeAt(0);
+            const mark = document.createElement('mark');
+            mark.className = `user-hl-${color}`;
+            mark.textContent = sel.toString();
+
+            range.deleteContents();
+            range.insertNode(mark);
+
+            syncSentenceHtml(state.activeSentenceIndex);
+            sel.removeAllRanges();
+            document.getElementById('selection-popover').style.display = 'none';
+        }
+
+        // 核心功能：清除劃記 (還原標記文字)
+        function eraseActiveHighlight() {
+            if (!state.activeClickedMark) return;
+            const mark = state.activeClickedMark;
+            const parent = mark.parentNode;
+
+            // 將 <mark> 拆解還原為普通文字節點
+            while (mark.firstChild) {
+                parent.insertBefore(mark.firstChild, mark);
+            }
+            parent.removeChild(mark);
+
+            syncSentenceHtml(state.activeSentenceIndex);
+            document.getElementById('selection-popover').style.display = 'none';
+            state.activeClickedMark = null;
+        }
+
+        // 朗讀反白文字
+        function speakSelectedText() {
+            if (state.activeSelectedText) {
+                playAudio(state.activeSelectedText);
+            }
+            document.getElementById('selection-popover').style.display = 'none';
+        }
+
+        // 開啟註記 Modal (支援 word 局部字詞 vs sentence 整句)
+        function openNoteModal(type) {
+            document.getElementById('selection-popover').style.display = 'none';
+            state.activeTargetType = type;
+
+            const modal = document.getElementById('note-modal');
+            const titleEl = document.getElementById('note-modal-title');
+            const snippetEl = document.getElementById('note-target-snippet');
+            const input = document.getElementById('note-input');
+
+            if (type === 'word') {
+                titleEl.innerText = "新增字詞/片語註記";
+                snippetEl.innerText = `針對文字：「${state.activeSelectedText}」`;
+                input.value = '';
+            } else {
+                titleEl.innerText = "新增整句文法/重點筆記";
+                const sentEn = state.sentences[state.activeSentenceIndex]?.en || '';
+                snippetEl.innerText = `針對句子：「${sentEn}」`;
+                input.value = state.sentenceNotes[state.activeSentenceIndex] || '';
+            }
+
+            modal.classList.add('show');
+            setTimeout(() => input.focus(), 80);
+        }
+
+        function closeNoteModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('note-modal').classList.remove('show');
+        }
+
+        // 提交儲存註記
+        function saveNoteSubmit() {
+            const text = document.getElementById('note-input').value.trim();
+            if (!text) {
+                closeNoteModal();
+                return;
+            }
+
+            if (state.activeTargetType === 'word') {
+                // 1. 局部字詞註記：直接包裹在被選取的單字上
+                const range = state.activeSelectionRange;
+                const sentenceEl = document.getElementById(`sent-en-${state.activeSentenceIndex}`);
+                if (range && sentenceEl && sentenceEl.contains(range.commonAncestorContainer) && state.activeSelectedText) {
+                    const mark = document.createElement('mark');
+                    mark.className = 'user-word-note';
+                    mark.dataset.note = text;
+                    mark.textContent = state.activeSelectedText;
+
+                    range.deleteContents();
+                    range.insertNode(mark);
+
+                    syncSentenceHtml(state.activeSentenceIndex);
+                    state.activeSelectionRange = null;
+                    state.activeSelectedText = '';
+                    window.getSelection().removeAllRanges();
+                } else {
+                    LogicModal.show({
+                        type: 'danger',
+                        title: '無法新增註記',
+                        desc: '找不到原先選取的字詞，請重新選取後再新增註記。',
+                        showCancel: false,
+                        confirmText: '我知道了'
+                    });
+                    return;
+                }
+            } else {
+                // 2. 整句註記：儲存在句子下方展開的便籤
+                state.sentenceNotes[state.activeSentenceIndex] = text;
+                persistAnnotations();
+                renderArticle();
+            }
+
+            closeNoteModal();
+        }
+
+        // 刪除局部字詞註解
+        function deleteActiveWordNote() {
+            if (!state.activeClickedMark) return;
+            const mark = state.activeClickedMark;
+            const parent = mark.parentNode;
+
+            while (mark.firstChild) {
+                parent.insertBefore(mark.firstChild, mark);
+            }
+            parent.removeChild(mark);
+
+            syncSentenceHtml(state.activeSentenceIndex);
+            document.getElementById('word-note-bubble').style.display = 'none';
+            state.activeClickedMark = null;
+        }
+
+        // 刪除整句註解
+        function deleteSentenceNote(sentIndex) {
+            delete state.sentenceNotes[sentIndex];
+            persistAnnotations();
+            renderArticle();
+        }
+
+        function syncSentenceHtml(sentIndex) {
+            const el = document.getElementById(`sent-en-${sentIndex}`);
+            if (el) {
+                state.userSentenceHtml[sentIndex] = el.innerHTML;
+                persistAnnotations();
+            }
+        }
+
+        // =========================================================
+        // 頂部閱讀設定切換
+        // =========================================================
+
+        function setFontSize(size) {
+            state.fontSize = size;
+            const card = document.getElementById('article-card');
+            card.classList.remove('font-sm', 'font-md', 'font-lg');
+            card.classList.add(`font-${size}`);
+
+            document.querySelectorAll('.font-sizer .btn-font').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function toggleAllChinese() {
+            state.showAllChinese = !state.showAllChinese;
+            document.getElementById('article-card').classList.toggle('show-all-ch', state.showAllChinese);
+            document.getElementById('btn-toggle-all-ch').classList.toggle('active', state.showAllChinese);
+        }
+
+        function toggleUserAnnotations() {
+            state.showUserAnnotations = !state.showUserAnnotations;
+            document.getElementById('article-card').classList.toggle('hide-user-annotations', !state.showUserAnnotations);
+            document.getElementById('btn-toggle-notes').classList.toggle('active', state.showUserAnnotations);
+        }
+
+        // =========================================================
+        // 底部語音播放引擎 (三欄式置中)
+        // =========================================================
+
+        function playAudio(text, onEndCb = null) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = state.speed;
+            if (onEndCb) u.onend = onEndCb;
+            window.speechSynthesis.speak(u);
+        }
+
+        function togglePlayPause() {
+            if (state.sentences.length === 0) return;
+
+            if (state.playState === 'playing') {
+                state.playState = 'paused';
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                clearTimeout(state.stepTimer);
+                updateAudioUI();
+            } else if (state.playState === 'paused') {
+                state.playState = 'playing';
+                updateAudioUI();
+                playCurrentSentence();
+            } else {
+                state.playState = 'playing';
+                state.currentIndex = 0;
+                updateAudioUI();
+                playCurrentSentence();
+            }
+        }
+
+        function stopAndResetAudio() {
+            state.playState = 'stopped';
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            clearTimeout(state.stepTimer);
+            state.currentIndex = 0;
+            updateAudioUI();
+            document.querySelectorAll('.sentence-row.playing').forEach(el => el.classList.remove('playing'));
+        }
+
+        function playCurrentSentence() {
+            if (state.playState !== 'playing') return;
+
+            if (state.currentIndex >= state.sentences.length) {
+                if (state.loopAll) {
+                    state.currentIndex = 0;
+                } else {
+                    stopAndResetAudio();
+                    return;
+                }
+            }
+
+            highlightSentence(state.currentIndex);
+            const currentItem = state.sentences[state.currentIndex];
+
+            playAudio(currentItem.en, () => {
+                if (state.playState !== 'playing') return;
+                state.currentIndex++;
+                state.stepTimer = setTimeout(playCurrentSentence, 650);
+            });
+        }
+
+        function toggleLoopAll() {
+            state.loopAll = !state.loopAll;
+            document.getElementById('btn-dock-loop').classList.toggle('active', state.loopAll);
+        }
+
+        function highlightSentence(index) {
+            document.querySelectorAll('.sentence-row.playing').forEach(el => el.classList.remove('playing'));
+            const row = document.getElementById(`sent-row-${index}`);
+            if (row) {
+                row.classList.add('playing');
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function updateAudioUI() {
+            const isPlaying = (state.playState === 'playing');
+            document.getElementById('icon-play').style.display = isPlaying ? 'none' : 'block';
+            document.getElementById('icon-pause').style.display = isPlaying ? 'block' : 'none';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

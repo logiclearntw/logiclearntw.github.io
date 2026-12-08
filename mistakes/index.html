@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學集中式錯題紀錄中心，追蹤各學科答錯弱點，支援單字抽查、發音與智慧消除。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>錯題紀錄中心｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 錯題紀錄中心 (mistakes/index.html)
+           承襲簽到卡 DNA：145° 空氣感微漸層 + 雙幾何光暈 + 純粹線性向量
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+            --danger-border: #fecaca;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 140px;
+        }
+
+        /* --- 1. 頂部總覽卡 (簽到卡 DNA) --- */
+        .mistake-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
+            border: 1px solid #fed7d7;
+            border-radius: var(--radius-large);
+            padding: 30px 28px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .mistake-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -50px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(217, 92, 92, 0.05);
+            pointer-events: none;
+        }
+
+        .mistake-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -70px;
+            left: -50px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(217, 92, 92, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--danger-light);
+            color: var(--danger-color);
+            font-size: 11.5px;
+            font-weight: 750;
+            padding: 3px 10px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .hero-title {
+            font-size: 24px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .hero-desc {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            margin: 0;
+        }
+
+        .hero-stats-wrap {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-stat-box {
+            text-align: center;
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--danger-border);
+            border-radius: 12px;
+            min-width: 90px;
+        }
+
+        .stat-num {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--danger-color);
+            font-family: monospace;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-weight: 750;
+            margin-top: 2px;
+        }
+
+        /* --- 2. 控制中樞 (學科切換、搜尋、檢視模式) --- */
+        .toolbar-sticky {
+            position: sticky;
+            top: 72px;
+            z-index: 100;
+            background: rgba(245, 247, 250, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 8px 0 14px;
+            margin-bottom: 16px;
+        }
+
+        .toolbar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toolbar-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* 學科切換標籤列 */
+        .subject-filter-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .subject-filter-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-subj-tab {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition-fast);
+        }
+
+        .btn-subj-tab:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+        }
+
+        .btn-subj-tab.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(11, 118, 209, 0.2);
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 12px;
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            border-radius: 9px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+            box-sizing: border-box;
+        }
+
+        .search-input:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12);
+        }
+
+        .mode-segmented {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 9px;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .btn-mode {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-mode.active {
+            background: #fff;
+            color: var(--color-text);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .btn-mode svg {
+            width: 14px !important;
+            height: 14px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        /* --- 3. 視圖一：清單模式 (List View) --- */
+        .mistake-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .mistake-card {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-left: 4px solid var(--danger-color);
+            border-radius: var(--radius-medium);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-small);
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mistake-card:hover {
+            border-color: #cbdce9;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .card-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .word-meta-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .word-text {
+            font-size: 18px;
+            font-weight: 850;
+            color: var(--color-text);
+            letter-spacing: -0.01em;
+        }
+
+        .pos-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: var(--color-text-muted);
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-card-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-card-action:hover {
+            background: var(--subject-light);
+            border-color: var(--subject-border);
+            color: var(--subject-color);
+        }
+
+        .btn-card-action.btn-mastered:hover {
+            background: #eaf8f0;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .btn-card-action svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        .word-chinese {
+            font-size: 15px;
+            font-weight: 750;
+            color: var(--subject-color);
+            line-height: 1.4;
+        }
+
+        .example-box {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        .example-en {
+            color: #1e293b;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        /* --- 4. 視圖二：卡片翻牌模式 (Flashcard Mode) --- */
+        .flashcard-view {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 540px;
+            margin: 20px auto 0;
+        }
+
+        .flashcard-stage {
+            width: 100%;
+            height: 280px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: var(--radius-large);
+            transform-style: preserve-3d;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .flashcard-stage.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: var(--radius-large);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-sizing: border-box;
+            border: 1.5px solid var(--color-border);
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+        }
+
+        .card-back {
+            background: #ffffff;
+            transform: rotateY(180deg);
+            border-color: var(--subject-border);
+        }
+
+        .fc-word-title {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--color-text);
+            margin: 0 0 10px;
+            letter-spacing: -0.01em;
+        }
+
+        .fc-pos-badge {
+            font-size: 12px;
+            font-weight: 800;
+            background: #fff;
+            border: 1px solid var(--color-border);
+            padding: 3px 10px;
+            border-radius: 6px;
+            color: var(--color-text-muted);
+        }
+
+        .fc-tap-hint {
+            margin-top: 24px;
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-weight: 700;
+        }
+
+        .fc-chinese {
+            font-size: 24px;
+            font-weight: 850;
+            color: var(--subject-color);
+            margin: 0 0 12px;
+        }
+
+        .fc-example {
+            font-size: 13.5px;
+            color: #64748b;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .flashcard-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .btn-fc-nav {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text);
+            font-size: 13.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-fc-nav:hover { background: #f8fafc; border-color: var(--subject-color); color: var(--subject-color); }
+        .btn-fc-nav svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+
+        .btn-fc-clear {
+            background: #eaf8f0;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+        .btn-fc-clear:hover { background: #dcfce7; border-color: #86efac; color: #15803d; }
+
+        /* --- 5. 空狀態提示 --- */
+        .empty-prompt-state {
+            background: var(--color-surface);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 80px 20px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-small);
+            margin-top: 10px;
+        }
+
+        .empty-prompt-state svg {
+            color: var(--color-success, #2e9b62);
+            margin-bottom: 16px;
+            stroke-width: 1.8;
+        }
+
+        .empty-prompt-state h3 {
+            font-size: 19px;
+            color: var(--color-text);
+            margin: 0 0 8px;
+            font-weight: 800;
+        }
+
+        .empty-prompt-state p {
+            font-size: 14px;
+            margin: 0 0 24px;
+            color: var(--color-text-secondary);
+        }
+
+        .btn-go-learn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--subject-color);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 750;
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+        .btn-go-learn:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-logic-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--color-primary); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+        .btn-logic-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        .btn-logic-confirm.danger:hover { background: #dc2626; }
+
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 12px 14px 100px; }
+            .mistake-hero-card { padding: 22px 18px; }
+            .hero-stats-wrap { width: 100%; justify-content: space-between; }
+            .hero-stat-box { flex: 1; min-width: 0; }
+            .toolbar-card { padding: 10px 14px; }
+            .flashcard-stage { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="錯題紀錄中心" data-back-url="../index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部總覽卡 -->
+        <section class="mistake-hero-card">
+            <div class="hero-left">
+                <span class="hero-pill">弱點強攻專區</span>
+                <h1 class="hero-title">錯題紀錄庫</h1>
+                <p class="hero-desc">彙整您在單字測驗中未掌握的題目，支援卡片翻牌抽考與精通標記。</p>
+            </div>
+            <div class="hero-stats-wrap">
+                <div class="hero-stat-box">
+                    <div class="stat-num" id="stat-total-mistakes">0</div>
+                    <div class="stat-label">待複習錯題</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 工具列中樞 -->
+        <div class="toolbar-sticky">
+            <div class="toolbar-card">
+                <!-- 第一排：學科切換標籤 -->
+                <div class="toolbar-row-top">
+                    <div class="subject-filter-tabs">
+                        <button type="button" class="btn-subj-tab active" data-subject="all" onclick="filterBySubject('all', this)">全部學科</button>
+                        <button type="button" class="btn-subj-tab" data-subject="english" onclick="filterBySubject('english', this)">英文</button>
+                        <button type="button" class="btn-subj-tab" data-subject="chinese" onclick="filterBySubject('chinese', this)">國文</button>
+                        <button type="button" class="btn-subj-tab" data-subject="science" onclick="filterBySubject('science', this)">自然</button>
+                    </div>
+
+                    <div class="mode-segmented">
+                        <button type="button" class="btn-mode active" id="btn-mode-list" onclick="switchViewMode('list')">
+                            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                            清單
+                        </button>
+                        <button type="button" class="btn-mode" id="btn-mode-flashcard" onclick="switchViewMode('flashcard')">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><polyline points="11 3 11 11 14 8 17 11 17 3"></polyline></svg>
+                            翻牌抽查
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 第二排：搜尋框 -->
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="search-input" class="search-input" placeholder="搜尋錯題單字或中文..." oninput="handleSearch(this.value)">
+                </div>
+            </div>
+        </div>
+
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在檢索您的錯題字庫並同步雲端...</div>
+        </div>
+
+        <!-- 空狀態 (完美無錯題 / 智慧動態導向) -->
+        <div id="empty-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <h3 id="empty-state-title">太棒了！目前沒有待複習的錯題</h3>
+            <p id="empty-state-desc">您的所有測驗項目皆已熟練掌握，請繼續保持這份卓越！</p>
+            <a href="../index.html" class="btn-go-learn" id="btn-empty-learn">返回首頁挑選學科</a>
+        </div>
+
+        <!-- 視圖一：錯題清單列表 -->
+        <div id="list-view" class="mistake-list" style="display: none;"></div>
+
+        <!-- 視圖二：卡片翻牌抽查 -->
+        <div id="flashcard-view" class="flashcard-view">
+            <div class="flashcard-stage" id="fc-stage" onclick="flipCard()">
+                <div class="flashcard-inner">
+                    <div class="card-face card-front">
+                        <span class="fc-pos-badge" id="fc-front-pos">--</span>
+                        <h2 class="fc-word-title" id="fc-front-word">--</h2>
+                        <span class="fc-tap-hint">點擊卡片翻面看解答</span>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="fc-chinese" id="fc-back-ch">--</div>
+                        <div class="fc-example" id="fc-back-ex">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flashcard-nav-row">
+                <button type="button" class="btn-fc-nav" onclick="prevCard()">
+                    <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    上一張
+                </button>
+                <button type="button" class="btn-fc-nav btn-fc-clear" onclick="markCurrentCardMastered()">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    已掌握 (移除)
+                </button>
+                <button type="button" class="btn-fc-nav" onclick="nextCard()">
+                    下一張
+                    <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/components.js"></script>
+
+    <script>
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-logic-confirm danger';
+                } else if (options.type === 'success') {
+                    icon.style.background = '#eaf8f0';
+                    icon.style.color = '#166534';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                } else {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) options.onConfirm();
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+            }
+        };
+
+        const state = {
+            activeSubject: 'all',    // 'all' | 'english' | 'chinese' | 'science'
+            mistakeKeys: [],         // 儲存英文單字字串
+            mistakeWordObjs: [],     // 關聯查出的詳細單字物件
+            filteredList: [],
+            viewMode: 'list',        // 'list' | 'flashcard'
+            searchQuery: '',
+            fcIndex: 0,
+            currentUser: null
+        };
+
+        const STORAGE_KEY_MISTAKES = 'english_mistakes';
+        const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+        const SVG_CHECK = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            if (window.supabaseClient) {
+                const { data: { user } } = await window.supabaseClient.auth.getUser();
+                state.currentUser = user;
+            }
+
+            // 雙向無損同步：載入並合併本機與雲端錯題紀錄
+            await loadAndSyncMistakes();
+
+            // 查詢詳細單字資訊
+            await resolveWordDetails();
+
+            document.getElementById('loading-state').style.display = 'none';
+            applyFilter();
+        }
+
+        // =========================================================
+        // 核心修復：雙向無損合併，確保本機進度不被空資料覆蓋，並回寫 Supabase
+        // =========================================================
+        async function loadAndSyncMistakes() {
+            let localKeys = JSON.parse(localStorage.getItem(STORAGE_KEY_MISTAKES) || '[]');
+            
+            if (state.currentUser && window.supabaseClient) {
+                try {
+                    const { data, error } = await window.supabaseClient
+                        .from('user_progress')
+                        .select('english_mistakes')
+                        .eq('user_id', state.currentUser.id)
+                        .maybeSingle();
+
+                    if (!error && data) {
+                        let cloudKeys = [];
+                        if (Array.isArray(data.english_mistakes)) {
+                            cloudKeys = data.english_mistakes;
+                        } else if (typeof data.english_mistakes === 'object' && data.english_mistakes !== null) {
+                            cloudKeys = Object.values(data.english_mistakes);
+                        }
+
+                        // 雙向合併 (Merge)
+                        const merged = Array.from(new Set([...cloudKeys, ...localKeys]));
+
+                        // 若本機有未同步資料，主動補寫回 Supabase
+                        if (merged.length !== cloudKeys.length) {
+                            await window.supabaseClient
+                                .from('user_progress')
+                                .update({ 
+                                    english_mistakes: merged,
+                                    updated_at: new Date().toISOString()
+                                })
+                                .eq('user_id', state.currentUser.id);
+                        }
+
+                        localKeys = merged;
+                    }
+                } catch (e) {
+                    console.warn("雲端進度讀取失敗，保持本機紀錄：", e);
+                }
+            }
+
+            state.mistakeKeys = localKeys;
+            localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(localKeys));
+            document.getElementById('stat-total-mistakes').innerText = state.mistakeKeys.length;
+        }
+
+        async function resolveWordDetails() {
+            if (state.mistakeKeys.length === 0) {
+                state.mistakeWordObjs = [];
+                return;
+            }
+
+            const detailsMap = new Map();
+
+            if (window.supabaseClient) {
+                try {
+                    const { data: lessons } = await window.supabaseClient
+                        .from('english_lessons')
+                        .select('vocabulary')
+                        .eq('is_published', true);
+
+                    if (lessons) {
+                        lessons.forEach(l => {
+                            if (Array.isArray(l.vocabulary)) {
+                                l.vocabulary.forEach(v => {
+                                    if (v.word && !detailsMap.has(v.word.toLowerCase())) {
+                                        detailsMap.set(v.word.toLowerCase(), v);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            state.mistakeWordObjs = state.mistakeKeys.map(k => {
+                const found = detailsMap.get(k.toLowerCase());
+                return found || {
+                    word: k,
+                    pos: '單字',
+                    chinese: '點擊發音或前往教材複習',
+                    sentence_en: ''
+                };
+            });
+        }
+
+        async function persistMistakes() {
+            localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(state.mistakeKeys));
+            document.getElementById('stat-total-mistakes').innerText = state.mistakeKeys.length;
+
+            if (state.currentUser && window.supabaseClient) {
+                try {
+                    const { error } = await window.supabaseClient
+                        .from('user_progress')
+                        .update({ 
+                            english_mistakes: state.mistakeKeys,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq('user_id', state.currentUser.id);
+
+                    if (error) throw error;
+                } catch (e) {
+                    console.error("同步雲端錯題失敗：", e);
+                }
+            }
+        }
+
+        // =========================================================
+        // 方案 2：學科切換與智慧導向按鈕
+        // =========================================================
+        function filterBySubject(subj, btn) {
+            state.activeSubject = subj;
+            document.querySelectorAll('.btn-subj-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            applyFilter();
+        }
+
+        function updateEmptyStateRouting() {
+            const btn = document.getElementById('btn-empty-learn');
+            const titleEl = document.getElementById('empty-state-title');
+            const descEl = document.getElementById('empty-state-desc');
+
+            const routes = {
+                all: {
+                    title: '太棒了！目前沒有待複習的錯題',
+                    desc: '您的所有測驗項目皆已熟練掌握，請繼續保持這份卓越！',
+                    btnText: '返回首頁挑選學科',
+                    href: '../index.html'
+                },
+                english: {
+                    title: '英文科目前沒有待複習的錯題',
+                    desc: '單字掌握度良好，立即前往書架展開新課次的學習吧！',
+                    btnText: '前往英文教材書架',
+                    href: '../english/materials.html'
+                },
+                chinese: {
+                    title: '國文科目前沒有待複習的錯題',
+                    desc: '尚未有課文或註釋的錯題紀錄，立即開始閱讀教材！',
+                    btnText: '前往國文學科',
+                    href: '../chinese/index.html'
+                },
+                science: {
+                    title: '自然科學目前沒有待複習的錯題',
+                    desc: '理化與地科基礎扎實，立即前往科學探索專區！',
+                    btnText: '前往自然科學',
+                    href: '../science/index.html'
+                }
+            };
+
+            const target = routes[state.activeSubject] || routes.all;
+            titleEl.innerText = target.title;
+            descEl.innerText = target.desc;
+            btn.innerText = target.btnText;
+            btn.href = target.href;
+        }
+
+        function applyFilter() {
+            const q = state.searchQuery;
+
+            // 目前國文、自然尚未串接錯題，切換時呈現乾淨空狀態
+            if (state.activeSubject === 'chinese' || state.activeSubject === 'science') {
+                state.filteredList = [];
+            } else {
+                state.filteredList = state.mistakeWordObjs.filter(item => {
+                    if (!q) return true;
+                    return item.word.toLowerCase().includes(q) || (item.chinese && item.chinese.includes(q));
+                });
+            }
+
+            if (state.filteredList.length === 0) {
+                updateEmptyStateRouting();
+                document.getElementById('empty-state').style.display = 'flex';
+                document.getElementById('list-view').style.display = 'none';
+                document.getElementById('flashcard-view').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('empty-state').style.display = 'none';
+            if (state.viewMode === 'list') {
+                renderListView();
+            } else {
+                renderFlashcardView();
+            }
+        }
+
+        // =========================================================
+        // 視圖一：清單模式
+        // =========================================================
+        function renderListView() {
+            const container = document.getElementById('list-view');
+            container.innerHTML = '';
+            container.style.display = 'flex';
+            document.getElementById('flashcard-view').style.display = 'none';
+
+            state.filteredList.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'mistake-card';
+
+                card.innerHTML = `
+                    <div class="card-top-row">
+                        <div class="word-meta-group">
+                            <span class="word-text">${escapeHtml(item.word)}</span>
+                            <span class="pos-pill">${escapeHtml(item.pos || '單字')}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button type="button" class="btn-card-action" onclick="speakWord('${escapeHtml(item.word)}')" title="發音">
+                                ${SVG_SPEAKER}
+                            </button>
+                            <button type="button" class="btn-card-action btn-mastered" onclick="confirmRemoveWord('${escapeHtml(item.word)}')" title="標記為已精通 (移出錯題)">
+                                ${SVG_CHECK}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="word-chinese">${escapeHtml(item.chinese)}</div>
+                    ${item.sentence_en ? `
+                        <div class="example-box">
+                            <div class="example-en">${escapeHtml(item.sentence_en)}</div>
+                            ${item.sentence_ch ? `<div style="font-size:12px; color:#64748b;">${escapeHtml(item.sentence_ch)}</div>` : ''}
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =========================================================
+        // 視圖二：卡片翻牌模式
+        // =========================================================
+        function renderFlashcardView() {
+            document.getElementById('list-view').style.display = 'none';
+            const fcView = document.getElementById('flashcard-view');
+            fcView.style.display = 'flex';
+
+            if (state.filteredList.length === 0) {
+                fcView.style.display = 'none';
+                return;
+            }
+
+            if (state.fcIndex >= state.filteredList.length) state.fcIndex = 0;
+            const current = state.filteredList[state.fcIndex];
+
+            const stage = document.getElementById('fc-stage');
+            stage.classList.remove('flipped');
+
+            document.getElementById('fc-front-pos').innerText = current.pos || '單字';
+            document.getElementById('fc-front-word').innerText = current.word;
+            document.getElementById('fc-back-ch').innerText = current.chinese;
+            document.getElementById('fc-back-ex').innerText = current.sentence_en || '（無例句紀錄）';
+        }
+
+        function flipCard() {
+            document.getElementById('fc-stage').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (state.fcIndex < state.filteredList.length - 1) {
+                state.fcIndex++;
+            } else {
+                state.fcIndex = 0;
+            }
+            renderFlashcardView();
+        }
+
+        function prevCard() {
+            if (state.fcIndex > 0) {
+                state.fcIndex--;
+            } else {
+                state.fcIndex = state.filteredList.length - 1;
+            }
+            renderFlashcardView();
+        }
+
+        function markCurrentCardMastered() {
+            const current = state.filteredList[state.fcIndex];
+            if (current) {
+                confirmRemoveWord(current.word);
+            }
+        }
+
+        // =========================================================
+        // 互動與移除操作 (無原生彈窗)
+        // =========================================================
+        function switchViewMode(mode) {
+            state.viewMode = mode;
+            document.getElementById('btn-mode-list').classList.toggle('active', mode === 'list');
+            document.getElementById('btn-mode-flashcard').classList.toggle('active', mode === 'flashcard');
+            applyFilter();
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val.trim().toLowerCase();
+            applyFilter();
+        }
+
+        function speakWord(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 1.0;
+            window.speechSynthesis.speak(u);
+        }
+
+        function confirmRemoveWord(word) {
+            LogicModal.show({
+                type: 'success',
+                title: '標記為已精通',
+                desc: `確定已掌握 <strong>${escapeHtml(word)}</strong> 並將其從錯題庫中移除嗎？`,
+                confirmText: '確認移除',
+                cancelText: '保留',
+                onConfirm: async () => {
+                    state.mistakeKeys = state.mistakeKeys.filter(k => k.toLowerCase() !== word.toLowerCase());
+                    state.mistakeWordObjs = state.mistakeWordObjs.filter(o => o.word.toLowerCase() !== word.toLowerCase());
+                    await persistMistakes();
+                    applyFilter();
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

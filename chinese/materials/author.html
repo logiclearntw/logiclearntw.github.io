@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="國文科經典作家生平與文學成就介紹，支援結構化履歷與沉浸式導讀。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>作者介紹｜樂知學</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 國文作家介紹專區 (chinese/materials/author.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #d16a5d; /* 國文科紅磚色 */
+            --subject-dark: #b54f43;
+            --subject-light: #fef2f2;
+            --subject-border: #fecaca;
+        }
+
+        .page-container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px 20px 140px;
+        }
+
+        .author-card {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 42px 36px;
+            box-shadow: var(--shadow-small);
+            position: relative;
+        }
+
+        .lesson-tag {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--subject-color);
+            background: var(--subject-light);
+            border: 1px solid var(--subject-border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            display: inline-block;
+            margin-bottom: 16px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .author-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .author-name {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--color-text);
+            margin: 0 0 24px;
+            letter-spacing: 2px;
+            line-height: 1.25;
+        }
+
+        /* 肖像圖片容器 */
+        .author-img-wrapper {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .author-img {
+            max-width: 100%;
+            height: auto;
+            max-height: 320px;
+            object-fit: contain;
+            display: inline-block;
+            transition: var(--transition-fast);
+        }
+
+        .img-border {
+            border: 1px solid var(--color-border);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            padding: 12px;
+            border-radius: 14px;
+        }
+
+        .bg-white { background-color: #ffffff; }
+        .bg-transparent { background-color: transparent; border: none; box-shadow: none; padding: 0; }
+
+        /* --- 結構化履歷網格 (Details Grid) --- */
+        .details-section {
+            background: #f8fafc;
+            border-radius: var(--radius-medium);
+            padding: 24px 28px;
+            margin-bottom: 36px;
+            border: 1px solid var(--color-border);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px 24px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: baseline;
+            padding: 6px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 800;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+            min-width: 5.5em;
+            font-size: 13.5px;
+        }
+
+        .detail-label::after {
+            content: "：";
+        }
+
+        .detail-value {
+            color: var(--color-text);
+            font-weight: 650;
+            flex: 1;
+            line-height: 1.5;
+            font-size: 14.5px;
+        }
+
+        /* --- 生平導讀內文 (Bio Section) --- */
+        .section-title {
+            font-size: 18px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--subject-color);
+            padding-left: 12px;
+            letter-spacing: -0.01em;
+        }
+
+        .body-text {
+            font-size: 15.5px;
+            color: #334155;
+            line-height: 1.85;
+            text-align: justify;
+            word-break: break-all;
+        }
+
+        .body-text p {
+            margin: 0 0 16px 0;
+        }
+        .body-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 空狀態與載入中 */
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .empty-prompt-state {
+            background: var(--color-surface); border: 2px dashed var(--color-border);
+            border-radius: var(--radius-large); padding: 80px 20px;
+            text-align: center; display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            box-shadow: var(--shadow-small); margin: 40px auto 0; max-width: 580px;
+        }
+        .empty-prompt-state svg { color: var(--color-text-muted); margin-bottom: 16px; stroke-width: 1.5; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); }
+        .btn-return-shelf {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--subject-color); color: #fff; padding: 10px 22px;
+            border-radius: 10px; font-size: 14px; font-weight: 750; text-decoration: none;
+            transition: var(--transition-fast);
+        }
+        .btn-return-shelf:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 12px 14px 100px; }
+            .author-card { padding: 28px 20px; }
+            .author-name { font-size: 26px; }
+            .details-grid { grid-template-columns: 1fr; }
+            .details-section { padding: 16px 18px; }
+            .body-text { font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="作者介紹" data-back-url="../materials.html"></header>
+
+    <main class="page-container">
+        <!-- 未選課提示 -->
+        <div id="no-selection-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <h3>尚未選取研讀課程</h3>
+            <p>請先返回書架勾選您想要查看作者介紹的單元課次。</p>
+            <a href="../materials.html" class="btn-return-shelf">返回書架選課</a>
+        </div>
+
+        <!-- 載入中狀態 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在檢索作家生平資料...</div>
+        </div>
+
+        <!-- 作者內容容器 -->
+        <div id="author-container" style="display: none;"></div>
+    </main>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/supabase-config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/components.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
+            let selLessons = [];
+            try {
+                selLessons = sessionRaw ? JSON.parse(sessionRaw) : [];
+            } catch (e) {
+                selLessons = [];
+            }
+
+            if (!Array.isArray(selLessons) || selLessons.length === 0) {
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('no-selection-state').style.display = 'flex';
+                return;
+            }
+
+            try {
+                if (!window.supabaseClient) throw new Error("資料庫連線尚未就緒。");
+
+                const target = selLessons[0];
+                const lessonId = typeof target === 'string' ? target : target.id;
+                if (!lessonId) throw new Error("課程識別碼遺失，請返回書架重新選取。");
+
+                const { data: lesson, error } = await window.supabaseClient
+                    .from('chinese_lessons')
+                    .select('id, source_id, unit_name, title, author_data')
+                    .eq('id', lessonId)
+                    .eq('is_published', true)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                const author = lesson?.author_data && typeof lesson.author_data === 'object'
+                    ? lesson.author_data
+                    : {};
+                const lessonData = lesson ? {
+                    ...lesson,
+                    source: typeof target === 'string' ? lesson.source_id : (target.source || lesson.source_id),
+                    author_name: author.author_name || author.name || author.author || '',
+                    author_intro: author.author_intro || author.intro || author.biography || author.bio || author.life || '',
+                    author_img: author.author_img || author.image_url || author.avatar_url || author.image || author.portrait || '',
+                    author_img_border: author.author_img_border,
+                    author_img_bg: author.author_img_bg,
+                    author_details: author.author_details || author.details || []
+                } : null;
+                const hasAuthor = lessonData && (lessonData.author_name || lessonData.author_intro);
+
+                if (!hasAuthor) {
+                    document.getElementById('loading-state').style.display = 'none';
+                    const noSel = document.getElementById('no-selection-state');
+                    noSel.querySelector('h3').innerText = "本課無作者介紹資料";
+                    noSel.querySelector('p').innerText = "此課程單元尚未收錄作家生平，請返回書架選擇其他課程。";
+                    noSel.style.display = 'flex';
+                    return;
+                }
+
+                renderAuthor(lessonData);
+
+            } catch (err) {
+                console.error("載入作者失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${err.message || "載入失敗。"}</span>`;
+            }
+        }
+
+        function renderAuthor(l) {
+            const container = document.getElementById('author-container');
+            container.style.display = 'block';
+            document.getElementById('loading-state').style.display = 'none';
+
+            let imgHtml = '';
+            if (l.author_img) {
+                const borderClass = l.author_img_border !== false ? 'img-border' : '';
+                const bgClass = l.author_img_bg === 'transparent' ? 'bg-transparent' : 'bg-white';
+                imgHtml = `
+                    <div class="author-img-wrapper">
+                        <img src="${escapeHtml(l.author_img)}" class="author-img ${borderClass} ${bgClass}" alt="${escapeHtml(l.author_name || '')}" loading="lazy">
+                    </div>
+                `;
+            }
+
+            let detailsHtml = '';
+            if (Array.isArray(l.author_details) && l.author_details.length > 0) {
+                const items = l.author_details.map(d => `
+                    <div class="detail-item">
+                        <span class="detail-label">${escapeHtml(d.title || '')}</span>
+                        <span class="detail-value">${parseMarkdown(d.content || '')}</span>
+                    </div>
+                `).join('');
+                detailsHtml = `
+                    <div class="details-section">
+                        <div class="details-grid">${items}</div>
+                    </div>
+                `;
+            }
+
+            const rawIntro = l.author_intro || '';
+            const parsedIntro = typeof parseMarkdown === 'function' ? parseMarkdown(rawIntro) : escapeHtml(rawIntro);
+
+            container.innerHTML = `
+                <div class="author-card">
+                    <span class="lesson-tag">${escapeHtml(l.source || '')} · ${escapeHtml(l.unit_name || '')}</span>
+                    
+                    <div class="author-header">
+                        <h1 class="author-name">${escapeHtml(l.author_name || l.title || '')}</h1>
+                        ${imgHtml}
+                    </div>
+
+                    ${detailsHtml}
+
+                    <div class="bio-section">
+                        <div class="section-title">作家生平與文學成就</div>
+                        <div class="body-text">${parsedIntro}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

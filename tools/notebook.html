@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學專業 A4 自由筆記本，具備標準 A4 比例、精確換行、純淨版面與圖片排版。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>自由筆記工作台｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* =========================================================
+           樂知學 - A4 自由筆記本 (無原生彈窗版)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+            --paper-border: #dce7f0;
+            --hl-color: #fef08a;
+
+            --ruled-h: 32px;
+            --a4-width: 794px;
+            --a4-height: 1123px;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 16px 20px 140px;
+        }
+
+        /* =========================================================
+           一、筆記總覽儀表板 (Dashboard)
+           ========================================================= */
+        #view-dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .nb-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            padding: 30px 28px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nb-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(11, 118, 209, 0.055);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--subject-light);
+            color: var(--color-primary);
+            font-size: 11.5px;
+            font-weight: 750;
+            padding: 3px 10px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .hero-title {
+            font-size: 24px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .hero-desc {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            margin: 0;
+        }
+
+        .btn-create-note-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--subject-color);
+            color: #fff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 14px rgba(11, 118, 209, 0.25);
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-create-note-hero:hover {
+            background: var(--subject-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(11, 118, 209, 0.35);
+        }
+
+        .btn-create-note-hero svg {
+            width: 17px !important;
+            height: 17px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .dashboard-filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .subject-filter-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .subject-filter-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-subj-tab {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition-fast);
+        }
+
+        .btn-subj-tab:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+        }
+
+        .btn-subj-tab.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(11, 118, 209, 0.2);
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .note-card {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 20px;
+            box-shadow: var(--shadow-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 165px;
+            position: relative;
+        }
+
+        .note-card:hover {
+            border-color: #cbdce9;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .card-top {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 24px;
+        }
+
+        .subj-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--subject-light);
+            color: var(--color-primary);
+        }
+
+        .btn-card-del {
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transition: all var(--transition-fast);
+        }
+        .note-card:hover .btn-card-del { opacity: 1; }
+        .btn-card-del:hover { background: #fee2e2; color: var(--color-danger); }
+        .btn-card-del svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2px; }
+
+        .card-note-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.35;
+            word-break: break-all;
+        }
+
+        .card-snippet {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.55;
+            margin: 2px 0 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--color-text-muted);
+            font-weight: 650;
+        }
+
+        .card-img-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: #f1f5f9;
+            color: var(--color-primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 800;
+        }
+        .card-img-tag svg { width: 11px !important; height: 11px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+
+        /* =========================================================
+           二、專業編輯器 (Editor View)
+           ========================================================= */
+        #view-editor {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .editor-top-dock {
+            position: sticky;
+            top: 72px;
+            z-index: 100;
+            width: min(100%, 860px);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 8px 12px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* 第一排：標題與元數據列 */
+        .dock-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .dock-cluster-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toolbar-title-input {
+            border: none;
+            background: transparent;
+            font-size: 15.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            outline: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            flex: 1;
+            min-width: 80px;
+            transition: background var(--transition-fast);
+        }
+        .toolbar-title-input:hover, .toolbar-title-input:focus { background: #f1f5f9; }
+
+        .toolbar-subject-select {
+            padding: 5px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text);
+            outline: none;
+            flex-shrink: 0;
+        }
+
+        /* 第二排：操作按鈕帶 (手機端單列滑動帶) */
+        .dock-tools-ribbon {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            padding: 4px 2px;
+            border-top: 1px dashed var(--color-border);
+        }
+        .dock-tools-ribbon::-webkit-scrollbar { display: none; }
+
+        .ribbon-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .dock-divider {
+            width: 1px;
+            height: 18px;
+            background: var(--color-border);
+            margin: 0 2px;
+            flex-shrink: 0;
+        }
+
+        .t-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--color-text);
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .t-btn:hover {
+            background: var(--color-background);
+            border-color: var(--color-border);
+            color: var(--color-primary);
+        }
+
+        .t-btn.active {
+            background: var(--subject-light);
+            border-color: var(--subject-border);
+            color: var(--color-primary);
+        }
+
+        .t-btn svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .select-style-ui {
+            padding: 5px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text);
+            outline: none;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .sync-pulse-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            padding: 2px 4px;
+            flex-shrink: 0;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            transition: background 0.3s;
+        }
+        .pulse-dot.saving { background: #f59e0b; animation: pulse 0.8s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* =========================================================
+           三、固定 A4 比例畫布與橫線精準對齊
+           ========================================================= */
+        .pages-viewport {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+            padding-bottom: 80px;
+        }
+
+        /* A4 紙張本體 */
+        .a4-page-card {
+            width: var(--a4-width);
+            height: var(--a4-height);
+            background: #ffffff;
+            border: 1px solid var(--paper-border);
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(28, 45, 64, 0.08);
+            padding: 48px 56px 54px;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .a4-page-card.paper-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent calc(var(--ruled-h) - 1px),
+                #e2e8f0 calc(var(--ruled-h) - 1px),
+                #e2e8f0 var(--ruled-h)
+            );
+            background-size: 100% var(--ruled-h);
+            background-position: 0 48px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .a4-page-card.paper-dots {
+            background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: var(--ruled-h) var(--ruled-h);
+            background-position: 56px 48px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* A4 可編輯區段落歸零，標準 16px 文字完全坐在 32px 橫線上 */
+        .a4-page-body {
+            width: 100%;
+            height: 1021px;
+            outline: none;
+            font-size: 16px;
+            line-height: var(--ruled-h);
+            color: #1e293b;
+            word-break: break-word;
+            overflow: hidden;
+        }
+
+        .a4-page-body p {
+            margin: 0;
+            line-height: var(--ruled-h);
+            min-height: var(--ruled-h);
+        }
+
+        .a4-page-body h1 {
+            font-size: 24px;
+            font-weight: 900;
+            margin: 0;
+            line-height: calc(var(--ruled-h) * 2);
+            color: #0f172a;
+        }
+
+        .a4-page-body h2 {
+            font-size: 19px;
+            font-weight: 850;
+            margin: 0;
+            line-height: calc(var(--ruled-h) * 1.5);
+            color: var(--color-primary);
+        }
+
+        .a4-page-body blockquote {
+            border-left: 4px solid var(--subject-color);
+            padding: 0 16px;
+            margin: 0;
+            line-height: var(--ruled-h);
+            color: #475569;
+            background: var(--subject-light);
+            border-radius: 0 6px 6px 0;
+        }
+
+        .a4-page-footer {
+            position: absolute;
+            bottom: 16px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+            font-family: monospace;
+            font-weight: 700;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        mark.note-hl {
+            background-color: var(--hl-color);
+            color: inherit;
+            padding: 2px 0;
+            border-radius: 2px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        mark.note-hl:empty { display: none !important; }
+
+        /* =========================================================
+           四、圖片功能與操作
+           ========================================================= */
+        .note-image-widget {
+            position: relative;
+            display: inline-block;
+            margin: 16px 0;
+            user-select: none;
+            max-width: 100%;
+            vertical-align: top;
+        }
+
+        .note-image-widget.align-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px auto;
+        }
+
+        .note-image-widget.align-left {
+            float: left;
+            margin: 10px 20px 10px 0;
+        }
+
+        .note-image-widget.align-right {
+            float: right;
+            margin: 10px 0 10px 20px;
+        }
+
+        .note-image-widget.selected {
+            outline: 2px solid var(--subject-color);
+            box-shadow: 0 8px 24px rgba(11, 118, 209, 0.2);
+            border-radius: 8px;
+        }
+
+        .note-image-widget img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .resize-handle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffffff;
+            border: 2px solid var(--subject-color);
+            border-radius: 50%;
+            display: none;
+            z-index: 10;
+        }
+        .note-image-widget.selected .resize-handle { display: block; }
+
+        .handle-nw { top: -5px; left: -5px; cursor: nw-resize; }
+        .handle-ne { top: -5px; right: -5px; cursor: ne-resize; }
+        .handle-sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+        .handle-se { bottom: -5px; right: -5px; cursor: se-resize; }
+        .handle-e  { top: calc(50% - 5px); right: -5px; cursor: e-resize; }
+        .handle-w  { top: calc(50% - 5px); left: -5px; cursor: w-resize; }
+
+        .image-quick-bar {
+            position: absolute;
+            top: -42px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #fff;
+            border-radius: 8px;
+            padding: 4px 8px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            z-index: 20;
+        }
+        .note-image-widget.selected .image-quick-bar { display: flex; }
+
+        .btn-img-action {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-img-action:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .btn-img-action.danger:hover { background: #ef4444; }
+
+        .image-caption-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-top: 6px;
+            outline: none;
+            display: block;
+        }
+
+        /* 錦囊與清單樣式 */
+        .note-callout-card {
+            position: relative;
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-left: 5px solid #d97706;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .callout-icon { color: #d97706; flex-shrink: 0; margin-top: 2px; }
+        .callout-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        
+        .callout-text {
+            flex: 1;
+            font-size: 14.5px;
+            color: #92400e;
+            outline: none;
+            line-height: 1.6;
+            min-height: 1.5em;
+        }
+
+        .btn-block-remove {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            border: none;
+            background: transparent;
+            color: #b45309;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 800;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+        .note-callout-card:hover .btn-block-remove,
+        .note-todo-row:hover .btn-block-remove { opacity: 0.7; }
+        .btn-block-remove:hover { opacity: 1 !important; background: rgba(0,0,0,0.06); }
+
+        .note-todo-row {
+            position: relative;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin: 4px 0;
+            padding-right: 24px;
+        }
+        .todo-check-ui { width: 16px; height: 16px; accent-color: var(--subject-color); cursor: pointer; margin-top: 2px; }
+        .todo-text-body { flex: 1; outline: none; line-height: 1.6; min-height: 1.4em; }
+        .note-todo-row.done .todo-text-body { text-decoration: line-through; color: var(--color-text-muted); }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-input-wrap { width: 100%; margin-bottom: 24px; }
+        .logic-modal-input {
+            width: 100%; padding: 12px 16px; border-radius: 10px;
+            border: 1.5px solid var(--color-border); font-size: 15px; font-weight: 600;
+            color: var(--color-text); background: #f8fafc; outline: none;
+            transition: var(--transition-fast); box-sizing: border-box; text-align: center;
+        }
+        .logic-modal-input:focus { border-color: var(--color-primary); background: #fff; box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12); }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-modal-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-modal-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-modal-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--color-primary); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+        .btn-modal-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-modal-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        .btn-modal-confirm.danger:hover { background: #dc2626; }
+
+        /* =========================================================
+           五、手機版極簡響應優化
+           ========================================================= */
+        @media (max-width: 700px) {
+            .page-container { padding: 8px 12px 100px; }
+            .editor-top-dock {
+                top: 60px;
+                padding: 6px 10px;
+                gap: 6px;
+            }
+
+            .t-btn span,
+            .btn-create-note-hero span {
+                display: none !important;
+            }
+
+            .t-btn {
+                padding: 6px 8px;
+                min-width: 32px;
+            }
+
+            .toolbar-title-input {
+                font-size: 14.5px;
+                max-width: 120px;
+            }
+
+            .toolbar-subject-select {
+                padding: 4px 6px;
+                font-size: 11px;
+            }
+        }
+
+        /* =========================================================
+           六、列印模式修復
+           ========================================================= */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            header,
+            .site-header,
+            .editor-top-dock,
+            #view-dashboard,
+            .toast-badge,
+            .image-quick-bar,
+            .resize-handle,
+            .btn-block-remove,
+            .dashboard-filter-bar,
+            .nb-hero-card {
+                display: none !important;
+            }
+
+            .page-container {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+
+            #view-editor,
+            .pages-viewport {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                gap: 0 !important;
+            }
+
+            .a4-page-card {
+                width: 210mm !important;
+                height: 297mm !important;
+                max-height: 297mm !important;
+                margin: 0 auto !important;
+                padding: 48px 56px 54px !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                transform: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                box-sizing: border-box !important;
+
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .a4-page-card:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="自由筆記工作台" data-back-url="../index.html"></header>
+
+    <main class="page-container">
+        <!-- 1. 筆記總覽儀表板 -->
+        <section id="view-dashboard">
+            <div class="nb-hero-card">
+                <div class="hero-left">
+                    <span class="hero-pill">數位手帳與知識庫</span>
+                    <h1 class="hero-title">自由學習筆記本</h1>
+                    <p class="hero-desc">支援固定 A4 比例、自然換行、八向圖片自由縮放與剪貼上傳。</p>
+                </div>
+                <button type="button" class="btn-create-note-hero" onclick="createNewNote()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>新增自由筆記</span>
+                </button>
+            </div>
+
+            <div class="dashboard-filter-bar">
+                <div class="subject-filter-tabs">
+                    <button type="button" class="btn-subj-tab active" onclick="filterBySubject('all', this)">全部</button>
+                    <button type="button" class="btn-subj-tab" onclick="filterBySubject('english', this)">英文</button>
+                    <button type="button" class="btn-subj-tab" onclick="filterBySubject('chinese', this)">國文</button>
+                    <button type="button" class="btn-subj-tab" onclick="filterBySubject('science', this)">自然</button>
+                    <button type="button" class="btn-subj-tab" onclick="filterBySubject('math', this)">數學</button>
+                    <button type="button" class="btn-subj-tab" onclick="filterBySubject('general', this)">綜合</button>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <input type="text" id="input-search-notes" class="select-style-ui" placeholder="搜尋筆記..." oninput="handleSearch(this.value)" style="padding:7px 12px;">
+                </div>
+            </div>
+
+            <div class="notes-grid" id="notes-grid"></div>
+        </section>
+
+        <!-- 2. 全新 A4 自由編輯器視圖 -->
+        <section id="view-editor">
+            <div class="editor-top-dock">
+                <!-- 第一排：返回、標題、分類、存檔狀態 -->
+                <div class="dock-meta-row">
+                    <div class="dock-cluster-meta">
+                        <button type="button" class="t-btn" onclick="backToDashboard()" title="返回列表">
+                            <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                            <span>列表</span>
+                        </button>
+                        <div class="dock-divider"></div>
+                        <input type="text" id="doc-title" class="toolbar-title-input" placeholder="未命名筆記..." oninput="autoSave()">
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <select id="doc-subject" class="toolbar-subject-select" onchange="autoSave()">
+                            <option value="general">綜合</option>
+                            <option value="english">英文</option>
+                            <option value="chinese">國文</option>
+                            <option value="science">自然</option>
+                            <option value="math">數學</option>
+                        </select>
+                        <div class="sync-pulse-badge" id="sync-badge">
+                            <span class="pulse-dot" id="pulse-dot"></span>
+                            <span id="sync-text">已存</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二排：操作按鈕帶 (手機端單列滑動帶) -->
+                <div class="dock-tools-ribbon">
+                    <div class="ribbon-group">
+                        <button type="button" class="t-btn" onclick="execCmd('bold')" title="粗體"><b>B</b></button>
+                        <button type="button" class="t-btn" onclick="execCmd('italic')" title="斜體"><i>I</i></button>
+                        <button type="button" class="t-btn" onclick="execCmd('underline')" title="底線"><u>U</u></button>
+                        <button type="button" class="t-btn" onclick="execCmd('strikeThrough')" title="刪除線"><s>S</s></button>
+                        <button type="button" class="t-btn" onclick="toggleHighlightEffect()" title="螢光標記">
+                            <span style="background:#fef08a; padding:1px 5px; border-radius:3px; color:#000;">H</span>
+                        </button>
+                    </div>
+
+                    <div class="dock-divider"></div>
+
+                    <div class="ribbon-group">
+                        <select class="select-style-ui" onchange="changeFontSize(this.value)" title="文字大小">
+                            <option value="14px">14px</option>
+                            <option value="16px" selected>16px</option>
+                            <option value="20px">20px</option>
+                            <option value="25px">25px</option>
+                        </select>
+
+                        <select class="select-style-ui" onchange="changeTextColor(this.value)" title="文字色彩">
+                            <option value="#1e293b">黑</option>
+                            <option value="#0b76d1">藍</option>
+                            <option value="#dc2626">紅</option>
+                            <option value="#16a34a">綠</option>
+                            <option value="#d97706">橘</option>
+                        </select>
+                    </div>
+
+                    <div class="dock-divider"></div>
+
+                    <div class="ribbon-group">
+                        <button type="button" class="t-btn" onclick="execCmd('justifyLeft')" title="靠左對齊">
+                            <svg viewBox="0 0 24 24"><line x1="17" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="14" x2="3" y2="14"></line><line x1="17" y1="18" x2="3" y2="18"></line></svg>
+                        </button>
+                        <button type="button" class="t-btn" onclick="execCmd('justifyCenter')" title="置中對齊">
+                            <svg viewBox="0 0 24 24"><line x1="18" y1="10" x2="6" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line><line x1="18" y1="14" x2="6" y2="14"></line><line x1="21" y1="18" x2="3" y2="18"></line></svg>
+                        </button>
+                        <button type="button" class="t-btn" onclick="execCmd('justifyRight')" title="靠右對齊">
+                            <svg viewBox="0 0 24 24"><line x1="21" y1="10" x2="7" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="14" x2="7" y2="14"></line><line x1="21" y1="18" x2="3" y2="18"></line></svg>
+                        </button>
+                    </div>
+
+                    <div class="dock-divider"></div>
+
+                    <div class="ribbon-group">
+                        <button type="button" class="t-btn" onclick="triggerImgUpload()" title="上傳或貼上圖片 (可直接 Ctrl+V)">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                            <span>圖片</span>
+                        </button>
+                        <input type="file" id="file-img-input" style="display:none;" accept="image/*" onchange="handleImgUpload(event)">
+
+                        <button type="button" class="t-btn" onclick="insertCallout()" title="插入重點提醒卡片">
+                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            <span>錦囊</span>
+                        </button>
+
+                        <button type="button" class="t-btn" onclick="insertTodo()" title="插入複習清單">
+                            <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                            <span>待辦</span>
+                        </button>
+
+                        <button type="button" class="t-btn" onclick="addNewA4Page()" title="在下方新增一頁 A4">
+                            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>加頁</span>
+                        </button>
+                    </div>
+
+                    <div class="dock-divider"></div>
+
+                    <div class="ribbon-group">
+                        <select class="select-style-ui" id="select-paper-style" onchange="setPaperStyle(this.value)">
+                            <option value="lines" selected>橫線</option>
+                            <option value="dots">點陣</option>
+                            <option value="blank">空白</option>
+                        </select>
+
+                        <button type="button" class="t-btn" onclick="window.print()" title="列印或另存 PDF">
+                            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                            <span>列印</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 固定 A4 多頁容器 -->
+            <div class="pages-viewport" id="pages-viewport"></div>
+        </section>
+    </main>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-input-wrap" id="logic-modal-input-wrap" style="display:none;">
+                    <input type="text" id="logic-modal-input" class="logic-modal-input" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="logic-modal-actions">
+                    <button class="btn-modal-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-modal-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+
+    <script>
+        // --- Logic Modal 系統 ---
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const inputWrap = document.getElementById('logic-modal-input-wrap');
+                const input = document.getElementById('logic-modal-input');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-modal-confirm danger';
+                } else if (options.type === 'success') {
+                    icon.style.background = '#eaf8f0';
+                    icon.style.color = '#166534';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    confirmBtn.className = 'btn-modal-confirm';
+                } else if (options.type === 'prompt') {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+                    confirmBtn.className = 'btn-modal-confirm';
+                } else {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-modal-confirm';
+                }
+
+                if (options.type === 'prompt') {
+                    inputWrap.style.display = 'block';
+                    input.value = options.defaultVal || '';
+                    setTimeout(() => input.focus(), 100);
+                } else {
+                    inputWrap.style.display = 'none';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) {
+                        options.onConfirm(options.type === 'prompt' ? input.value : null);
+                    }
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth; // trigger reflow
+                overlay.classList.add('show');
+            }
+        };
+
+        const STORAGE_KEY = 'logic_learn_free_notes';
+        let notes = [];
+        let activeNoteId = null;
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let saveTimeout = null;
+        let activeSelectedWidget = null;
+        let currentUser = null;
+
+        const SVG_IMAGE = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
+        const SVG_LIGHTBULB = `<svg viewBox="0 0 24 24"><line x1="9" y1="18" x2="15" y2="18"></line><line x1="10" y1="22" x2="14" y2="22"></line><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            document.addEventListener('dragover', (e) => e.preventDefault());
+            document.addEventListener('drop', (e) => {
+                if (e.target.closest('.a4-page-body')) {
+                    handleFileDrop(e);
+                }
+            });
+
+            document.addEventListener('keydown', handleGlobalKeydown);
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.note-image-widget')) {
+                    deselectAllWidgets();
+                }
+            });
+
+            window.addEventListener('resize', autoScaleA4Pages);
+
+            if (window.supabaseClient) {
+                const { data: { user } } = await window.supabaseClient.auth.getUser();
+                currentUser = user;
+            }
+
+            await loadNotes();
+            renderDashboard();
+        }
+
+        async function loadNotes() {
+            if (currentUser && window.supabaseClient) {
+                try {
+                    const { data, error } = await window.supabaseClient
+                        .from('user_notes')
+                        .select('*')
+                        .eq('user_id', currentUser.id)
+                        .order('updated_at', { ascending: false });
+
+                    if (!error && data) {
+                        notes = data.map(item => ({
+                            ...item,
+                            pages: Array.isArray(item.pages) ? item.pages : [item.content || '<p><br></p>']
+                        }));
+                        return;
+                    }
+                } catch (e) {}
+            }
+            const raw = localStorage.getItem(STORAGE_KEY);
+            notes = raw ? JSON.parse(raw) : [];
+        }
+
+        async function persistNotes() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+
+            if (currentUser && window.supabaseClient && activeNoteId) {
+                const note = notes.find(n => n.id === activeNoteId);
+                if (note) {
+                    try {
+                        await window.supabaseClient.from('user_notes').upsert({
+                            id: note.id,
+                            user_id: currentUser.id,
+                            title: note.title,
+                            subject: note.subject,
+                            paper_style: note.paperStyle,
+                            content: note.pages[0] || '',
+                            pages: note.pages,
+                            updated_at: new Date().toISOString()
+                        });
+                    } catch (e) {}
+                }
+            }
+        }
+
+        // =========================================================
+        // 儀表板管理
+        // =========================================================
+
+        function getCleanSnippet(htmlContent) {
+            if (!htmlContent) return '點擊開啟並開始自由書寫...';
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = htmlContent;
+            tempDiv.querySelectorAll('.note-image-widget, .note-callout-card, .note-todo-row, style, script').forEach(el => el.remove());
+            const rawText = tempDiv.textContent || tempDiv.innerText || '';
+            return rawText.replace(/\s+/g, ' ').trim().slice(0, 80) || '點擊開啟並開始自由書寫...';
+        }
+
+        function renderDashboard() {
+            const grid = document.getElementById('notes-grid');
+            grid.innerHTML = '';
+
+            const filtered = notes.filter(n => {
+                const matchSubj = activeFilter === 'all' || n.subject === activeFilter;
+                const fullText = (n.pages || []).join(' ');
+                const cleanSnippet = getCleanSnippet(fullText);
+                const matchQuery = !searchQuery || 
+                    (n.title || '').toLowerCase().includes(searchQuery) || 
+                    cleanSnippet.toLowerCase().includes(searchQuery);
+                return matchSubj && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; padding: 60px 20px; text-align: center; color: var(--color-text-muted); border: 2px dashed var(--color-border); border-radius: var(--radius-large); background:#fff;">
+                        <h3 style="margin:0 0 6px; font-size:16px;">目前尚無此分類筆記</h3>
+                        <p style="margin:0; font-size:13px;">點擊上方「新增自由筆記」開始記錄。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const subjMap = { english: '英文', chinese: '國文', science: '自然', math: '數學', general: '綜合' };
+
+            filtered.forEach(note => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.onclick = () => openNote(note.id);
+
+                const fullContent = (note.pages || []).join(' ');
+                const hasImage = fullContent.includes('<img');
+                const timeStr = new Date(note.updated_at || Date.now()).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const snippetText = getCleanSnippet(fullContent);
+
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="card-meta-row">
+                            <span class="subj-badge">${subjMap[note.subject] || '綜合'} · ${note.pages ? note.pages.length : 1} 頁</span>
+                            <button type="button" class="btn-card-del" onclick="deleteNote('${note.id}', event)" title="刪除筆記">
+                                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            </button>
+                        </div>
+                        <h2 class="card-note-title">${escapeHtml(note.title || '無標題筆記')}</h2>
+                        <p class="card-snippet">${escapeHtml(snippetText)}</p>
+                    </div>
+                    <div class="card-footer">
+                        <span>${timeStr}</span>
+                        ${hasImage ? `<span class="card-img-tag">${SVG_IMAGE} 圖文</span>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function createNewNote() {
+            const newId = 'note_' + Date.now();
+            const newNote = {
+                id: newId,
+                title: '',
+                subject: activeFilter === 'all' ? 'general' : activeFilter,
+                paperStyle: 'lines',
+                pages: ['<p><br></p>'],
+                snippet: '',
+                updated_at: new Date().toISOString()
+            };
+
+            notes.unshift(newNote);
+            persistNotes();
+            openNote(newId);
+        }
+
+        function openNote(id) {
+            activeNoteId = id;
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            document.getElementById('view-dashboard').style.display = 'none';
+            document.getElementById('view-editor').style.display = 'flex';
+
+            document.getElementById('doc-title').value = note.title || '';
+            document.getElementById('doc-subject').value = note.subject || 'general';
+            document.getElementById('select-paper-style').value = note.paperStyle || 'lines';
+
+            renderPages();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToDashboard() {
+            syncPagesFromDOM();
+            saveImmediate();
+            activeNoteId = null;
+            document.getElementById('view-editor').style.display = 'none';
+            document.getElementById('view-dashboard').style.display = 'flex';
+            renderDashboard();
+        }
+
+        function autoSave() {
+            const pulse = document.getElementById('pulse-dot');
+            const syncText = document.getElementById('sync-text');
+            pulse.classList.add('saving');
+            syncText.innerText = "存中";
+
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                syncPagesFromDOM();
+                saveImmediate();
+                pulse.classList.remove('saving');
+                syncText.innerText = "已存";
+            }, 600);
+        }
+
+        function saveImmediate() {
+            if (!activeNoteId) return;
+            const note = notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+
+            note.title = document.getElementById('doc-title').value.trim();
+            note.subject = document.getElementById('doc-subject').value;
+            note.paperStyle = document.getElementById('select-paper-style').value;
+            note.snippet = getCleanSnippet((note.pages || []).join(' '));
+            note.updated_at = new Date().toISOString();
+
+            persistNotes();
+        }
+
+        function filterBySubject(subj, btn) {
+            activeFilter = subj;
+            document.querySelectorAll('.btn-subj-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderDashboard();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderDashboard();
+        }
+
+        function deleteNote(id, e) {
+            e.stopPropagation();
+            LogicModal.show({
+                type: 'danger',
+                title: '刪除筆記',
+                desc: '確定要刪除這份筆記嗎？此動作無法復原。',
+                confirmText: '確認刪除',
+                onConfirm: async () => {
+                    if (currentUser && window.supabaseClient) {
+                        try {
+                            await window.supabaseClient.from('user_notes').delete().eq('id', id);
+                        } catch (e) {}
+                    }
+                    notes = notes.filter(n => n.id !== id);
+                    persistNotes();
+                    renderDashboard();
+                }
+            });
+        }
+
+        // =========================================================
+        // 核心修復：精確度量 A4 內容高度，徹底終結換行就加頁的問題
+        // =========================================================
+
+        function getRealContentHeight(pageBody) {
+            const children = Array.from(pageBody.children);
+            if (children.length === 0) return 0;
+            const bodyRect = pageBody.getBoundingClientRect();
+            let maxBottom = 0;
+            children.forEach(child => {
+                const rect = child.getBoundingClientRect();
+                if (rect.bottom > maxBottom) {
+                    maxBottom = rect.bottom;
+                }
+            });
+            return maxBottom > 0 ? (maxBottom - bodyRect.top) : 0;
+        }
+
+        function renderPages() {
+            const viewport = document.getElementById('pages-viewport');
+            viewport.innerHTML = '';
+
+            const note = notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+
+            if (!Array.isArray(note.pages) || note.pages.length === 0) {
+                note.pages = ['<p><br></p>'];
+            }
+
+            note.pages.forEach((html, idx) => {
+                const pageCard = document.createElement('div');
+                pageCard.className = `a4-page-card paper-${note.paperStyle || 'lines'}`;
+                pageCard.dataset.pageIndex = idx;
+
+                const pageBody = document.createElement('div');
+                pageBody.className = 'a4-page-body';
+                pageBody.contentEditable = true;
+                pageBody.spellcheck = false;
+                pageBody.dataset.pageIndex = idx;
+                pageBody.innerHTML = html;
+
+                pageBody.addEventListener('input', () => handlePageInput(idx, pageBody));
+                pageBody.addEventListener('keydown', (e) => handlePageKeydown(e, idx, pageBody));
+                pageBody.addEventListener('paste', handleClipboardPaste);
+
+                const footer = document.createElement('div');
+                footer.className = 'a4-page-footer';
+                footer.innerText = `- ${idx + 1} -`;
+
+                pageCard.appendChild(pageBody);
+                pageCard.appendChild(footer);
+                viewport.appendChild(pageCard);
+            });
+
+            attachWidgetListeners();
+            autoScaleA4Pages();
+        }
+
+        function syncPagesFromDOM() {
+            if (!activeNoteId) return;
+            const note = notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+
+            const bodies = document.querySelectorAll('.a4-page-body');
+            note.pages = Array.from(bodies).map(b => b.innerHTML);
+        }
+
+        function addNewA4Page() {
+            syncPagesFromDOM();
+            const note = notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+
+            note.pages.push('<p><br></p>');
+            renderPages();
+
+            const bodies = document.querySelectorAll('.a4-page-body');
+            const lastBody = bodies[bodies.length - 1];
+            if (lastBody) lastBody.focus();
+
+            autoSave();
+        }
+
+        // 僅在內容真正溢出 1021px 時，才搬移最後一個溢出元素至下一頁
+        function handlePageInput(idx, pageBody) {
+            autoSave();
+
+            const currentHeight = getRealContentHeight(pageBody);
+            const pageMaxHeight = 1021; // A4 紙張可容納的最大高度 (31 行)
+
+            if (currentHeight > pageMaxHeight) {
+                syncPagesFromDOM();
+                const note = notes.find(n => n.id === activeNoteId);
+                if (!note) return;
+
+                const children = Array.from(pageBody.children);
+                if (children.length > 1) {
+                    const lastEl = children[children.length - 1];
+                    const movingHtml = lastEl.outerHTML;
+                    lastEl.remove();
+
+                    if (!note.pages[idx + 1]) {
+                        note.pages[idx + 1] = movingHtml;
+                    } else {
+                        note.pages[idx + 1] = movingHtml + note.pages[idx + 1];
+                    }
+
+                    renderPages();
+
+                    const nextBody = document.querySelector(`.a4-page-body[data-page-index="${idx + 1}"]`);
+                    if (nextBody) setFocusToEnd(nextBody);
+                }
+            }
+        }
+
+        // 正常換行完全不干涉，只有在第 31 行底端按 Enter 時才順暢推進到下一頁
+        function handlePageKeydown(e, idx, pageBody) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount) return;
+
+            const note = notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+
+            if (e.key === 'Enter') {
+                const currentHeight = getRealContentHeight(pageBody);
+                const pageMaxHeight = 1021;
+
+                // 只有下一行會真正超出 1021px 邊界時，才引導至下一頁
+                if (currentHeight + 32 > pageMaxHeight) {
+                    e.preventDefault();
+                    syncPagesFromDOM();
+
+                    if (!note.pages[idx + 1]) {
+                        note.pages.push('<p><br></p>');
+                    }
+                    renderPages();
+
+                    const nextBody = document.querySelector(`.a4-page-body[data-page-index="${idx + 1}"]`);
+                    if (nextBody) {
+                        nextBody.focus();
+                        const p = nextBody.querySelector('p') || nextBody;
+                        setFocusToEnd(p);
+                    }
+                    return;
+                }
+                // 在頁面容量內時，完全放行讓瀏覽器自然於當前頁產生 <p><br></p>！
+            }
+
+            if (e.key === 'Backspace' && idx > 0) {
+                const isEmpty = pageBody.innerText.trim() === '' && !pageBody.querySelector('img, .note-image-widget, .note-callout-card');
+                if (isEmpty) {
+                    e.preventDefault();
+                    syncPagesFromDOM();
+                    note.pages.splice(idx, 1);
+                    renderPages();
+
+                    const prevBody = document.querySelector(`.a4-page-body[data-page-index="${idx - 1}"]`);
+                    if (prevBody) setFocusToEnd(prevBody);
+                    autoSave();
+                    return;
+                }
+            }
+        }
+
+        function autoScaleA4Pages() {
+            const viewport = document.getElementById('pages-viewport');
+            if (!viewport) return;
+
+            const containerWidth = viewport.clientWidth;
+            const a4Width = 794;
+            const scale = Math.min(1, (containerWidth - 20) / a4Width);
+
+            document.querySelectorAll('.a4-page-card').forEach(page => {
+                if (scale < 1) {
+                    page.style.transform = `scale(${scale})`;
+                    page.style.transformOrigin = 'top center';
+                    const scaledH = 1123 * scale;
+                    page.style.marginBottom = `${-(1123 - scaledH) + 20}px`;
+                } else {
+                    page.style.transform = 'none';
+                    page.style.marginBottom = '28px';
+                }
+            });
+        }
+
+        function setPaperStyle(style) {
+            const note = notes.find(n => n.id === activeNoteId);
+            if (note) note.paperStyle = style;
+
+            document.querySelectorAll('.a4-page-card').forEach(card => {
+                card.classList.remove('paper-dots', 'paper-lines', 'paper-blank');
+                card.classList.add(`paper-${style}`);
+            });
+            autoSave();
+        }
+
+        // =========================================================
+        // 螢光筆標註防疊加與消除
+        // =========================================================
+
+        function unwrapNode(node) {
+            if (!node || !node.parentNode) return;
+            const parent = node.parentNode;
+            while (node.firstChild) {
+                parent.insertBefore(node.firstChild, node);
+            }
+            parent.removeChild(node);
+        }
+
+        function cleanEmptyMarks(container) {
+            container.querySelectorAll('mark.note-hl').forEach(m => {
+                const text = m.textContent.replace(/[\s\u200B]/g, '');
+                if (!text && !m.querySelector('img')) {
+                    unwrapNode(m);
+                }
+            });
+        }
+
+        function getTextNodesInRange(range, rootContainer) {
+            const textNodes = [];
+            const walker = document.createTreeWalker(
+                rootContainer,
+                NodeFilter.SHOW_TEXT,
+                {
+                    acceptNode: function(node) {
+                        if (!node.textContent || node.textContent.length === 0) return NodeFilter.FILTER_REJECT;
+                        const nr = document.createRange();
+                        nr.selectNodeContents(node);
+                        const isAfterStart = range.compareBoundaryPoints(Range.START_TO_END, nr) > 0;
+                        const isBeforeEnd = range.compareBoundaryPoints(Range.END_TO_START, nr) < 0;
+                        return (isAfterStart && isBeforeEnd) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                    }
+                }
+            );
+
+            while (walker.nextNode()) textNodes.push(walker.currentNode);
+            return textNodes;
+        }
+
+        function splitTextAndMark(textNode, offset) {
+            if (offset <= 0 || offset >= textNode.textContent.length) return textNode;
+            const secondText = textNode.splitText(offset);
+            const mark = textNode.parentElement ? textNode.parentElement.closest('mark.note-hl') : null;
+            
+            if (mark && mark.contains(secondText)) {
+                const newMark = mark.cloneNode(false);
+                mark.parentNode.insertBefore(newMark, mark.nextSibling);
+                let cur = secondText;
+                while (cur) {
+                    const next = cur.nextSibling;
+                    newMark.appendChild(cur);
+                    cur = next;
+                }
+            }
+            return secondText;
+        }
+
+        function isolateRangeBoundaries(range) {
+            if (range.startContainer === range.endContainer && range.startContainer.nodeType === Node.TEXT_NODE) {
+                const node = range.startContainer;
+                const start = range.startOffset;
+                const end = range.endOffset;
+                if (end < node.textContent.length && end > 0) splitTextAndMark(node, end);
+                if (start > 0 && start < node.textContent.length) {
+                    const mid = splitTextAndMark(node, start);
+                    range.setStart(mid, 0);
+                    range.setEnd(mid, mid.textContent.length);
+                }
+                return;
+            }
+
+            if (range.endContainer.nodeType === Node.TEXT_NODE) {
+                const endNode = range.endContainer;
+                const endOffset = range.endOffset;
+                if (endOffset > 0 && endOffset < endNode.textContent.length) splitTextAndMark(endNode, endOffset);
+            }
+
+            if (range.startContainer.nodeType === Node.TEXT_NODE) {
+                const startNode = range.startContainer;
+                const startOffset = range.startOffset;
+                if (startOffset > 0 && startOffset < startNode.textContent.length) {
+                    const second = splitTextAndMark(startNode, startOffset);
+                    range.setStart(second, 0);
+                }
+            }
+        }
+
+        function mergeAdjacentMarks(container) {
+            const marks = container.querySelectorAll('mark.note-hl');
+            marks.forEach(mark => {
+                if (!mark.parentNode) return;
+                let next = mark.nextSibling;
+                while (next && next.nodeType === Node.ELEMENT_NODE && next.matches('mark.note-hl')) {
+                    const toMerge = next;
+                    next = next.nextSibling;
+                    while (toMerge.firstChild) mark.appendChild(toMerge.firstChild);
+                    toMerge.remove();
+                }
+            });
+        }
+
+        function toggleHighlightEffect() {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) return;
+
+            const range = sel.getRangeAt(0);
+            const activeBody = range.commonAncestorContainer.nodeType === Node.TEXT_NODE 
+                ? range.commonAncestorContainer.parentElement.closest('.a4-page-body') 
+                : range.commonAncestorContainer.closest('.a4-page-body');
+
+            if (!activeBody) return;
+
+            cleanEmptyMarks(activeBody);
+
+            const initialTextNodes = getTextNodesInRange(range, activeBody);
+            if (initialTextNodes.length === 0) return;
+
+            let isSelectionFullyHighlighted = true;
+            for (let node of initialTextNodes) {
+                let start = (node === range.startContainer) ? range.startOffset : 0;
+                let end = (node === range.endContainer) ? range.endOffset : node.textContent.length;
+                const textSlice = node.textContent.substring(start, end).replace(/[\s\u200B]/g, '');
+
+                if (textSlice.length > 0) {
+                    const mark = node.parentElement ? node.parentElement.closest('mark.note-hl') : null;
+                    if (!mark) {
+                        isSelectionFullyHighlighted = false;
+                        break;
+                    }
+                }
+            }
+
+            isolateRangeBoundaries(range);
+            const selectedTextNodes = getTextNodesInRange(range, activeBody);
+
+            if (isSelectionFullyHighlighted) {
+                selectedTextNodes.forEach(node => {
+                    const mark = node.parentElement ? node.parentElement.closest('mark.note-hl') : null;
+                    if (mark && activeBody.contains(mark)) unwrapNode(mark);
+                });
+            } else {
+                selectedTextNodes.forEach(node => {
+                    if (node.textContent.trim() === '') return;
+                    const existingMark = node.parentElement ? node.parentElement.closest('mark.note-hl') : null;
+                    if (!existingMark) {
+                        const mark = document.createElement('mark');
+                        mark.className = 'note-hl';
+                        node.parentNode.insertBefore(mark, node);
+                        mark.appendChild(node);
+                    }
+                });
+                mergeAdjacentMarks(activeBody);
+            }
+
+            activeBody.normalize();
+            cleanEmptyMarks(activeBody);
+            autoSave();
+        }
+
+        // =========================================================
+        // 格式處理
+        // =========================================================
+
+        function execCmd(command, value = null) {
+            document.execCommand(command, false, value);
+            autoSave();
+        }
+
+        function changeFontSize(size) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) return;
+            const range = sel.getRangeAt(0);
+            const activeBody = range.commonAncestorContainer.nodeType === Node.TEXT_NODE 
+                ? range.commonAncestorContainer.parentElement.closest('.a4-page-body') 
+                : range.commonAncestorContainer.closest('.a4-page-body');
+
+            if (!activeBody) return;
+
+            isolateRangeBoundaries(range);
+            const textNodes = getTextNodesInRange(range, activeBody);
+
+            textNodes.forEach(node => {
+                if (!node.textContent.trim()) return;
+                const parentSpan = node.parentElement.closest('span[style*="font-size"]');
+                if (parentSpan && parentSpan.textContent.trim() === node.textContent.trim()) {
+                    parentSpan.style.fontSize = size;
+                } else {
+                    const span = document.createElement('span');
+                    span.style.fontSize = size;
+                    node.parentNode.insertBefore(span, node);
+                    span.appendChild(node);
+                }
+            });
+            autoSave();
+        }
+
+        function changeTextColor(color) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) return;
+            const range = sel.getRangeAt(0);
+            const activeBody = range.commonAncestorContainer.nodeType === Node.TEXT_NODE 
+                ? range.commonAncestorContainer.parentElement.closest('.a4-page-body') 
+                : range.commonAncestorContainer.closest('.a4-page-body');
+
+            if (!activeBody) return;
+
+            isolateRangeBoundaries(range);
+            const textNodes = getTextNodesInRange(range, activeBody);
+
+            textNodes.forEach(node => {
+                if (!node.textContent.trim()) return;
+                const parentSpan = node.parentElement.closest('span[style*="color"]');
+                if (parentSpan && parentSpan.textContent.trim() === node.textContent.trim()) {
+                    parentSpan.style.color = color;
+                } else {
+                    const span = document.createElement('span');
+                    span.style.color = color;
+                    node.parentNode.insertBefore(span, node);
+                    span.appendChild(node);
+                }
+            });
+            autoSave();
+        }
+
+        function handleGlobalKeydown(e) {
+            if ((e.key === 'Backspace' || e.key === 'Delete') && activeSelectedWidget) {
+                e.preventDefault();
+                activeSelectedWidget.remove();
+                deselectAllWidgets();
+                autoSave();
+            }
+        }
+
+        function setFocusToEnd(el) {
+            el.focus();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        // =========================================================
+        // 圖片拖拉縮放
+        // =========================================================
+
+        function triggerImgUpload() {
+            document.getElementById('file-img-input').click();
+        }
+
+        function handleImgUpload(e) {
+            const file = e.target.files[0];
+            if (file) processAndInsertImage(file);
+            e.target.value = '';
+        }
+
+        function handleClipboardPaste(e) {
+            const items = (e.clipboardData || window.clipboardData).items;
+            for (let item of items) {
+                if (item.kind === 'file' && item.type.startsWith('image/')) {
+                    e.preventDefault();
+                    processAndInsertImage(item.getAsFile());
+                    return;
+                }
+            }
+        }
+
+        function handleFileDrop(e) {
+            e.preventDefault();
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                const file = e.dataTransfer.files[0];
+                if (file.type.startsWith('image/')) processAndInsertImage(file);
+            }
+        }
+
+        function processAndInsertImage(file) {
+            const reader = new FileReader();
+            reader.onload = (re) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1400;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    insertResizableImageWidget(canvas.toDataURL('image/jpeg', 0.84));
+                };
+                img.src = re.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function insertResizableImageWidget(dataUrl) {
+            const id = 'img_widget_' + Date.now();
+            const widgetHtml = `
+                <div class="note-image-widget align-center" id="${id}" contenteditable="false" style="width: 70%;">
+                    <div class="image-quick-bar">
+                        <button type="button" class="btn-img-action" onclick="setImgWrap('${id}', 'align-left')">靠左</button>
+                        <button type="button" class="btn-img-action" onclick="setImgWrap('${id}', 'align-center')">置中</button>
+                        <button type="button" class="btn-img-action" onclick="setImgWrap('${id}', 'align-right')">靠右</button>
+                        <button type="button" class="btn-img-action danger" onclick="removeWidget('${id}')">刪除</button>
+                    </div>
+                    <img src="${dataUrl}" alt="筆記圖片">
+                    <div class="resize-handle handle-nw" data-handle="nw"></div>
+                    <div class="resize-handle handle-ne" data-handle="ne"></div>
+                    <div class="resize-handle handle-sw" data-handle="sw"></div>
+                    <div class="resize-handle handle-se" data-handle="se"></div>
+                    <div class="resize-handle handle-e" data-handle="e"></div>
+                    <div class="resize-handle handle-w" data-handle="w"></div>
+                    <input type="text" class="image-caption-input" placeholder="新增圖片說明..." oninput="autoSave()">
+                </div>
+                <p><br></p>
+            `;
+            document.execCommand('insertHTML', false, widgetHtml);
+            attachWidgetListeners();
+            autoSave();
+        }
+
+        function attachWidgetListeners() {
+            document.querySelectorAll('.note-image-widget').forEach(widget => {
+                widget.onclick = (e) => {
+                    e.stopPropagation();
+                    selectWidget(widget);
+                };
+                widget.querySelectorAll('.resize-handle').forEach(handle => {
+                    handle.onmousedown = (e) => initResize(e, widget, handle.dataset.handle);
+                });
+            });
+        }
+
+        function selectWidget(widget) {
+            deselectAllWidgets();
+            widget.classList.add('selected');
+            activeSelectedWidget = widget;
+        }
+
+        function deselectAllWidgets() {
+            document.querySelectorAll('.note-image-widget').forEach(w => w.classList.remove('selected'));
+            activeSelectedWidget = null;
+        }
+
+        function initResize(e, widget, handleType) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const startX = e.clientX;
+            const startWidth = widget.offsetWidth;
+            const parentWidth = widget.parentElement.offsetWidth || 700;
+
+            function doDrag(ev) {
+                ev.preventDefault();
+                let deltaX = ev.clientX - startX;
+                if (handleType === 'nw' || handleType === 'sw' || handleType === 'w') deltaX = -deltaX;
+                const newW = Math.max(100, Math.min(parentWidth, startWidth + deltaX));
+                widget.style.width = `${((newW / parentWidth) * 100).toFixed(1)}%`;
+            }
+
+            function stopDrag() {
+                window.removeEventListener('mousemove', doDrag);
+                window.removeEventListener('mouseup', stopDrag);
+                autoSave();
+            }
+
+            window.addEventListener('mousemove', doDrag);
+            window.addEventListener('mouseup', stopDrag);
+        }
+
+        window.setImgWrap = function(id, alignClass) {
+            const w = document.getElementById(id);
+            if (!w) return;
+            w.classList.remove('align-left', 'align-center', 'align-right');
+            w.classList.add(alignClass);
+            autoSave();
+        };
+
+        window.removeWidget = function(id) {
+            const w = document.getElementById(id);
+            if (w) { w.remove(); deselectAllWidgets(); autoSave(); }
+        };
+
+        function insertCallout() {
+            const calloutHtml = `
+                <div class="note-callout-card" contenteditable="false">
+                    <button type="button" class="btn-block-remove" onclick="this.closest('.note-callout-card').remove(); autoSave();" title="刪除此錦囊">✕</button>
+                    <div class="callout-icon">${SVG_LIGHTBULB}</div>
+                    <div class="callout-text" contenteditable="true">在此輸入重要觀念或筆記提示...</div>
+                </div>
+                <p><br></p>
+            `;
+            document.execCommand('insertHTML', false, calloutHtml);
+            autoSave();
+        }
+
+        function insertTodo() {
+            const todoHtml = `
+                <div class="note-todo-row" contenteditable="false">
+                    <input type="checkbox" class="todo-check-ui" onchange="toggleTodo(this)">
+                    <div class="todo-text-body" contenteditable="true">待辦重點...</div>
+                    <button type="button" class="btn-block-remove" onclick="this.closest('.note-todo-row').remove(); autoSave();" title="刪除此項目">✕</button>
+                </div>
+            `;
+            document.execCommand('insertHTML', false, todoHtml);
+            autoSave();
+        }
+
+        window.toggleTodo = function(chk) {
+            const row = chk.closest('.note-todo-row');
+            if (row) {
+                row.classList.toggle('done', chk.checked);
+                autoSave();
+            }
+        };
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

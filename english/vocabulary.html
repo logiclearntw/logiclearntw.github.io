@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="教育部 7000 單字探索圖鑑，完整收錄分級、KK 音標、詞性、情境例句與發音。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>單字探索圖鑑｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 7000 單字探索圖鑑 (例句發音無瑕修復版)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 16px 20px 140px;
+        }
+
+        /* 頂部常駐控制中樞 */
+        .toolbar-sticky {
+            position: sticky;
+            top: 72px;
+            z-index: 100;
+            background: rgba(245, 247, 250, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 8px 0 14px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 14px;
+            width: 17px !important;
+            height: 17px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+            box-sizing: border-box;
+        }
+
+        .search-input:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12);
+        }
+
+        .count-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-primary);
+            background: var(--subject-light);
+            padding: 6px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* 標籤過濾與模式切換 */
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .sort-segmented {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 9px;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .btn-sort {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-sort.active {
+            background: #fff;
+            color: var(--subject-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        /* 滑動標籤列 (支援電腦拖曳與滾輪滑動) */
+        .tabs-scroll-wrap {
+            flex: 1;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            padding: 2px 0;
+            min-width: 0;
+            cursor: grab;
+            user-select: none;
+        }
+        .tabs-scroll-wrap::-webkit-scrollbar { display: none; }
+        .tabs-scroll-wrap.grabbing {
+            cursor: grabbing;
+        }
+        .tabs-scroll-wrap.grabbing .btn-tab {
+            pointer-events: none;
+        }
+
+        .btn-tab {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+        }
+
+        .btn-tab:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+            background: #fff;
+        }
+
+        .btn-tab.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(11, 118, 209, 0.2);
+        }
+
+        /* --- 單字卡片列表 --- */
+        .vocab-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .vocab-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-small);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .vocab-card:hover {
+            border-color: #cbdce9;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .vocab-card.expanded {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(11, 118, 209, 0.08);
+        }
+
+        .card-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .word-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .word-text {
+            font-size: 18.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            letter-spacing: -0.01em;
+            word-break: break-all;
+        }
+
+        .pos-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: var(--color-text-muted);
+        }
+
+        .kk-text {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .lv-pill {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: var(--subject-light);
+            color: var(--color-primary);
+        }
+
+        .card-actions-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-speak-word {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-speak-word:hover {
+            background: var(--subject-light);
+            border-color: var(--subject-border);
+            color: var(--subject-color);
+        }
+
+        .btn-speak-word svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .expand-arrow {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            transition: transform var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .vocab-card.expanded .expand-arrow {
+            transform: rotate(180deg);
+            stroke: var(--subject-color);
+        }
+
+        .card-row-ch {
+            font-size: 15px;
+            font-weight: 750;
+            color: var(--subject-color);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* 展開深度解析 */
+        .card-detail {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--color-border);
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: slideDown 0.25s ease-out forwards;
+        }
+
+        .vocab-card.expanded .card-detail {
+            display: flex;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-desc {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            background: #f8fafc;
+            border-left: 3px solid var(--subject-color);
+            padding: 8px 12px;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.6;
+        }
+
+        .relation-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+        }
+
+        .rel-label {
+            font-weight: 800;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+        }
+
+        .rel-chip {
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 750;
+            background: #f1f5f9;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .rel-chip:hover {
+            background: var(--subject-light);
+            color: var(--subject-color);
+        }
+
+        /* 例句與發音樣式 */
+        .sentence-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sentence-item {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sent-en-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .sent-en-text {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #1e293b;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .inspect-word {
+            cursor: pointer;
+            border-bottom: 1px dotted rgba(11, 118, 209, 0.4);
+            transition: all var(--transition-fast);
+            padding: 0 1px;
+            border-radius: 3px;
+        }
+        .inspect-word:hover {
+            color: var(--subject-color);
+            background: var(--subject-light);
+            border-bottom-color: var(--subject-color);
+        }
+
+        .inspect-word.target-hit {
+            color: var(--subject-color);
+            font-weight: 850;
+            border-bottom: 1.5px solid var(--subject-color);
+        }
+
+        .sent-ch-text {
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .btn-speak-sent {
+            background: none;
+            border: none;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--transition-fast);
+        }
+
+        .btn-speak-sent:hover { 
+            color: var(--subject-color); 
+            background: var(--subject-light);
+        }
+
+        .btn-speak-sent svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+
+        /* 即時單字探查懸浮卡片 */
+        .inspector-popover {
+            position: fixed;
+            z-index: 2000;
+            background: #fff;
+            border: 1.5px solid var(--subject-border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow-large);
+            max-width: 280px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .inspector-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .inspector-word {
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+        }
+
+        .inspector-pos {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            background: #f1f5f9;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .inspector-ch {
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--subject-color);
+            line-height: 1.4;
+        }
+
+        .inspector-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 4px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--color-border);
+        }
+
+        .btn-inspector-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 750;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        .btn-inspector-action:hover {
+            background: var(--subject-light);
+            border-color: var(--subject-border);
+            color: var(--subject-color);
+        }
+        .btn-inspector-action svg {
+            width: 13px !important;
+            height: 13px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        /* 滾動偵測與狀態提示 */
+        .scroll-sentinel {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px;
+            color: var(--color-text-muted);
+            font-weight: 700;
+            gap: 16px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .empty-prompt-state {
+            background: var(--color-surface);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 60px 20px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            gap: 8px;
+        }
+
+        .empty-prompt-state svg {
+            color: var(--color-text-muted);
+            stroke-width: 1.5;
+            margin-bottom: 6px;
+        }
+
+        /* 響應式適配 */
+        @media (max-width: 700px) {
+            .page-container { padding: 10px 14px 120px; }
+            .toolbar-sticky {
+                top: 60px;
+                padding: 6px 0 10px;
+            }
+            .toolbar-card { padding: 12px 14px; gap: 10px; }
+            .search-input { font-size: 14px; padding: 8px 12px 8px 36px; }
+            .filter-row { gap: 8px; }
+            .btn-sort { padding: 5px 10px; font-size: 11.5px; }
+            .btn-tab { padding: 5px 11px; font-size: 12px; }
+            .vocab-card { padding: 14px 16px; }
+            .word-text { font-size: 17.5px; }
+            .chinese-text { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="單字探索圖鑑" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部過濾與搜尋中樞 -->
+        <div class="toolbar-sticky">
+            <div class="toolbar-card">
+                <div class="search-row">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="vocab-search" class="search-input" placeholder="搜尋單字、中文或原型時態..." autocomplete="off">
+                    </div>
+                    <span class="count-badge" id="count-badge">0 / 0</span>
+                </div>
+
+                <div class="filter-row">
+                    <!-- 模式切換：等級 vs A-Z -->
+                    <div class="sort-segmented">
+                        <button type="button" class="btn-sort active" id="mode-level-btn" onclick="switchFilterMode('level')">等級</button>
+                        <button type="button" class="btn-sort" id="mode-alpha-btn" onclick="switchFilterMode('alpha')">A-Z</button>
+                    </div>
+
+                    <!-- 動態可左右滑動標籤列 (支援電腦拖曳與滾輪橫移) -->
+                    <div class="tabs-scroll-wrap" id="tabs-scroll-wrap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在建立高速記憶體單字索引...</div>
+        </div>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="empty-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h3 style="margin:0; font-size:16px; color:var(--color-text);">查無符合的單字</h3>
+            <p style="margin:0; font-size:13px;">請嘗試更換關鍵字或切換標籤條件。</p>
+        </div>
+
+        <!-- 單字列表容器 (使用事件委派監聽所有發音點擊) -->
+        <div class="vocab-list" id="vocab-list" style="display: none;"></div>
+
+        <!-- 滾動增量偵測點 -->
+        <div class="scroll-sentinel" id="scroll-sentinel" style="display: none;">載入更多單字中...</div>
+    </main>
+
+    <!-- 例句單字即時探查卡片 (Word Inspector Popover) -->
+    <div class="inspector-popover" id="inspector-popover">
+        <div class="inspector-head">
+            <span class="inspector-word" id="ins-word">--</span>
+            <span class="inspector-pos" id="ins-pos">--</span>
+        </div>
+        <div class="inspector-ch" id="ins-ch">--</div>
+        <div class="inspector-actions">
+            <button type="button" class="btn-inspector-action" id="btn-ins-speak">
+                <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                發音
+            </button>
+            <button type="button" class="btn-inspector-action" id="btn-ins-jump">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                查詢此字
+            </button>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="../js/components.js"></script>
+    <script src="../js/utils.js"></script>
+
+    <script>
+        const VOCAB_DATA_URLS = [1, 2, 3, 4, 5, 6].map(level =>
+            `https://raw.githubusercontent.com/coollearningtw/cool-learning-data/refs/heads/main/vocabulary/level${level}.json`
+        );
+        const IRREGULAR_FORMS_URL = 'https://raw.githubusercontent.com/coollearningtw/cool-learning-data/refs/heads/main/irregular-forms.json';
+
+        const state = {
+            rawWords: [],
+            vocabMap: new Map(),
+            irregularMap: new Map(),
+            filteredWords: [],
+            renderedCount: 0,
+            chunkSize: 40,
+
+            filterMode: 'level',
+            activeLevel: 'all',
+            activeLetter: 'all',
+            searchQuery: '',
+            searchTimer: null
+        };
+
+        const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+        const SVG_ARROW = `<svg class="expand-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            try {
+                const [levelsData, irregularData] = await Promise.all([
+                    Promise.all(VOCAB_DATA_URLS.map(url => fetch(url).then(r => r.json()))),
+                    fetch(IRREGULAR_FORMS_URL).then(r => r.json()).catch(() => ({}))
+                ]);
+
+                state.rawWords = levelsData.flat();
+
+                state.rawWords.forEach(item => {
+                    if (item.word) {
+                        state.vocabMap.set(item.word.toLowerCase().trim(), item);
+                    }
+                });
+
+                Object.entries(irregularData).forEach(([lemma, forms]) => {
+                    const cleanLemma = lemma.toLowerCase().trim();
+                    if (Array.isArray(forms)) {
+                        forms.forEach(f => {
+                            state.irregularMap.set(f.toLowerCase().trim(), cleanLemma);
+                        });
+                    }
+                });
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('vocab-list').style.display = 'flex';
+                document.getElementById('scroll-sentinel').style.display = 'flex';
+
+                initListeners();
+                initDesktopScroll();
+                renderTabs();
+                applyFilterAndSort();
+
+            } catch (err) {
+                console.error("載入 7000 單字庫失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">字庫連線逾時，請檢查網路連線。</span>`;
+            }
+        }
+
+        function initListeners() {
+            // 防抖搜尋
+            document.getElementById('vocab-search').addEventListener('input', (e) => {
+                clearTimeout(state.searchTimer);
+                state.searchTimer = setTimeout(() => {
+                    state.searchQuery = e.target.value.trim().toLowerCase();
+                    applyFilterAndSort();
+                }, 150);
+            });
+
+            // 虛擬分批滾動偵測
+            const sentinel = document.getElementById('scroll-sentinel');
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && state.renderedCount < state.filteredWords.length) {
+                    renderNextChunk();
+                }
+            }, { rootMargin: '250px' });
+
+            observer.observe(sentinel);
+
+            // 核心修正：使用全域事件委派，徹底解決引號造成的發音失效問題
+            const vocabList = document.getElementById('vocab-list');
+            vocabList.addEventListener('click', (e) => {
+                // 1. 點擊例句發音按鈕
+                const speakSentBtn = e.target.closest('.btn-speak-sent');
+                if (speakSentBtn) {
+                    e.stopPropagation();
+                    const wordKey = speakSentBtn.dataset.word;
+                    const sentIdx = parseInt(speakSentBtn.dataset.sentIdx, 10);
+                    playSentenceByIndex(wordKey, sentIdx);
+                    return;
+                }
+
+                // 2. 點擊主單字發音按鈕
+                const speakWordBtn = e.target.closest('.btn-speak-word');
+                if (speakWordBtn) {
+                    e.stopPropagation();
+                    const word = speakWordBtn.dataset.word;
+                    if (word) speak(word, 'en-US', 1.0);
+                    return;
+                }
+            });
+
+            // 點擊空白處關閉單字探查氣泡
+            document.addEventListener('click', (e) => {
+                const popover = document.getElementById('inspector-popover');
+                if (popover && !popover.contains(e.target) && !e.target.closest('.inspect-word')) {
+                    popover.style.display = 'none';
+                }
+            });
+        }
+
+        // 藉由單字與例句索引直接在資料庫發音（完全不碰 HTML 引號）
+        function playSentenceByIndex(wordKey, sentIdx) {
+            if (!wordKey) return;
+            const item = state.vocabMap.get(wordKey.toLowerCase().trim());
+            if (item && item.sentences && item.sentences[sentIdx]) {
+                const sentence = item.sentences[sentIdx].en || '';
+                const cleanText = sentence.replace(/\*\*/g, '').replace(/\[.*?\]/g, '').trim();
+                speak(cleanText, 'en-US', 1.0);
+            }
+        }
+
+        // =========================================================
+        // 電腦版橫向滑動引擎 (支援滾輪旋轉 + 滑鼠按住拖曳)
+        // =========================================================
+
+        function initDesktopScroll() {
+            const wrap = document.getElementById('tabs-scroll-wrap');
+            if (!wrap) return;
+
+            // 1. 滑鼠滾輪橫移
+            wrap.addEventListener('wheel', (e) => {
+                if (e.deltaY !== 0) {
+                    if (wrap.scrollWidth > wrap.clientWidth) {
+                        e.preventDefault();
+                        wrap.scrollLeft += e.deltaY * 0.9;
+                    }
+                }
+            }, { passive: false });
+
+            // 2. 滑鼠按住拖曳
+            let isDown = false;
+            let startX = 0;
+            let scrollLeft = 0;
+            let hasMoved = false;
+
+            wrap.addEventListener('mousedown', (e) => {
+                isDown = true;
+                hasMoved = false;
+                startX = e.pageX - wrap.offsetLeft;
+                scrollLeft = wrap.scrollLeft;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!isDown) return;
+                isDown = false;
+                wrap.classList.remove('grabbing');
+            });
+
+            wrap.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                const x = e.pageX - wrap.offsetLeft;
+                const walk = (x - startX) * 1.4;
+                if (Math.abs(walk) > 4) {
+                    hasMoved = true;
+                    wrap.classList.add('grabbing');
+                    e.preventDefault();
+                    wrap.scrollLeft = scrollLeft - walk;
+                }
+            });
+
+            wrap.addEventListener('click', (e) => {
+                if (hasMoved) {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    hasMoved = false;
+                }
+            }, true);
+        }
+
+        // =========================================================
+        // 模式切換與標籤生成 (A-Z vs 等級)
+        // =========================================================
+
+        function switchFilterMode(mode) {
+            state.filterMode = mode;
+            document.getElementById('mode-level-btn').classList.toggle('active', mode === 'level');
+            document.getElementById('mode-alpha-btn').classList.toggle('active', mode === 'alpha');
+            
+            state.activeLevel = 'all';
+            state.activeLetter = 'all';
+
+            renderTabs();
+            applyFilterAndSort();
+
+            document.getElementById('tabs-scroll-wrap').scrollLeft = 0;
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabs-scroll-wrap');
+            container.innerHTML = '';
+
+            if (state.filterMode === 'level') {
+                const levels = ['all', 1, 2, 3, 4, 5, 6];
+                levels.forEach(lv => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-tab ${state.activeLevel === lv ? 'active' : ''}`;
+                    btn.innerText = lv === 'all' ? '全部' : `LV ${lv}`;
+                    btn.onclick = () => {
+                        state.activeLevel = lv;
+                        container.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        applyFilterAndSort();
+                    };
+                    container.appendChild(btn);
+                });
+            } else {
+                const letters = ['all', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+                letters.forEach(letter => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-tab ${state.activeLetter === letter ? 'active' : ''}`;
+                    btn.innerText = letter === 'all' ? '全部' : letter;
+                    btn.onclick = () => {
+                        state.activeLetter = letter;
+                        container.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        applyFilterAndSort();
+                    };
+                    container.appendChild(btn);
+                });
+            }
+        }
+
+        // =========================================================
+        // 檢索與時態比對演算法
+        // =========================================================
+
+        function applyFilterAndSort() {
+            const query = state.searchQuery;
+            const mappedLemma = state.irregularMap.get(query);
+
+            state.filteredWords = state.rawWords.filter(item => {
+                if (state.filterMode === 'level') {
+                    if (state.activeLevel !== 'all' && item.level !== state.activeLevel) {
+                        return false;
+                    }
+                } else {
+                    if (state.activeLetter !== 'all') {
+                        const firstChar = (item.word || '').charAt(0).toUpperCase();
+                        if (firstChar !== state.activeLetter) return false;
+                    }
+                }
+
+                if (query) {
+                    const wordLower = (item.word || '').toLowerCase();
+                    const matchWord = wordLower.includes(query);
+                    const matchChinese = (item.ch || '').includes(query);
+                    const matchLemma = mappedLemma && wordLower === mappedLemma;
+
+                    if (!matchWord && !matchChinese && !matchLemma) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            if (state.filterMode === 'alpha') {
+                state.filteredWords.sort((a, b) => a.word.localeCompare(b.word));
+            } else {
+                state.filteredWords.sort((a, b) => {
+                    if (a.level !== b.level) return a.level - b.level;
+                    return a.word.localeCompare(b.word);
+                });
+            }
+
+            document.getElementById('count-badge').innerText = `${state.filteredWords.length} / ${state.rawWords.length}`;
+
+            state.renderedCount = 0;
+            document.getElementById('vocab-list').innerHTML = '';
+
+            const emptyEl = document.getElementById('empty-state');
+            const sentinel = document.getElementById('scroll-sentinel');
+
+            if (state.filteredWords.length === 0) {
+                emptyEl.style.display = 'flex';
+                sentinel.style.display = 'none';
+            } else {
+                emptyEl.style.display = 'none';
+                sentinel.style.display = 'flex';
+                renderNextChunk();
+            }
+        }
+
+        // =========================================================
+        // 分批繪製卡片 (使用 data 屬性安全綁定)
+        // =========================================================
+
+        function renderNextChunk() {
+            const container = document.getElementById('vocab-list');
+            const nextBatch = state.filteredWords.slice(state.renderedCount, state.renderedCount + state.chunkSize);
+
+            if (nextBatch.length === 0) return;
+
+            const fragment = document.createDocumentFragment();
+
+            nextBatch.forEach(w => {
+                const card = document.createElement('div');
+                card.className = 'vocab-card';
+                card.dataset.word = w.word;
+
+                card.onclick = (e) => {
+                    if (e.target.closest('.btn-speak-word') || e.target.closest('.btn-speak-sent') || e.target.closest('.rel-chip') || e.target.closest('.inspect-word')) return;
+                    card.classList.toggle('expanded');
+                };
+
+                let relationsHtml = '';
+                if ((w.syn && w.syn.length) || (w.ant && w.ant.length)) {
+                    relationsHtml = `<div class="relation-row">`;
+                    if (w.syn && w.syn.length) {
+                        relationsHtml += `<span class="rel-label">同義</span>`;
+                        w.syn.forEach(syn => {
+                            relationsHtml += `<span class="rel-chip" onclick="searchWord('${escapeHtml(syn)}')">${escapeHtml(syn)}</span>`;
+                        });
+                    }
+                    if (w.ant && w.ant.length) {
+                        relationsHtml += `<span class="rel-label" style="margin-left:6px;">反義</span>`;
+                        w.ant.forEach(ant => {
+                            relationsHtml += `<span class="rel-chip" onclick="searchWord('${escapeHtml(ant)}')">${escapeHtml(ant)}</span>`;
+                        });
+                    }
+                    relationsHtml += `</div>`;
+                }
+
+                // 例句：使用 data-word 與 data-sent-idx 徹底隔絕引號衝突
+                let sentencesHtml = '';
+                if (w.sentences && w.sentences.length > 0) {
+                    sentencesHtml = `<div class="sentence-list">`;
+                    w.sentences.forEach((s, sIdx) => {
+                        const parsedEn = renderSentenceWithInspectableWords(s.en);
+                        sentencesHtml += `
+                            <div class="sentence-item">
+                                <div class="sent-en-row">
+                                    <div class="sent-en-text">${parsedEn}</div>
+                                    <button type="button" class="btn-speak-sent" data-word="${escapeHtml(w.word)}" data-sent-idx="${sIdx}" title="朗讀例句">
+                                        ${SVG_SPEAKER}
+                                    </button>
+                                </div>
+                                <div class="sent-ch-text">${escapeHtml(s.ch)}</div>
+                            </div>
+                        `;
+                    });
+                    sentencesHtml += `</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="card-row-top">
+                        <div class="word-meta-left">
+                            <span class="word-text">${escapeHtml(w.word)}</span>
+                            <span class="pos-pill">${escapeHtml(w.pos || '')}</span>
+                            <span class="kk-text">${escapeHtml(w.kk || '')}</span>
+                            <span class="lv-pill">LV ${w.level}</span>
+                        </div>
+                        <div class="card-actions-right">
+                            <button type="button" class="btn-speak-word" data-word="${escapeHtml(w.word)}" title="發音">
+                                ${SVG_SPEAKER}
+                            </button>
+                            ${SVG_ARROW}
+                        </div>
+                    </div>
+
+                    <div class="card-row-ch">${escapeHtml(w.ch || '')}</div>
+
+                    <div class="card-detail">
+                        ${w.desc ? `<div class="detail-desc">${escapeHtml(w.desc)}</div>` : ''}
+                        ${relationsHtml}
+                        ${sentencesHtml}
+                    </div>
+                `;
+
+                fragment.appendChild(card);
+            });
+
+            container.appendChild(fragment);
+            state.renderedCount += nextBatch.length;
+
+            if (state.renderedCount >= state.filteredWords.length) {
+                document.getElementById('scroll-sentinel').style.display = 'none';
+            }
+        }
+
+        // =========================================================
+        // 例句單字探查器 (Word Inspector)
+        // =========================================================
+
+        function lookupWordInDb(token) {
+            if (!token) return null;
+            const clean = token.toLowerCase().replace(/[^a-z]/g, '');
+            if (!clean || clean.length < 2) return null;
+
+            if (state.vocabMap.has(clean)) return state.vocabMap.get(clean);
+
+            if (state.irregularMap.has(clean)) {
+                const lemma = state.irregularMap.get(clean);
+                if (state.vocabMap.has(lemma)) return state.vocabMap.get(lemma);
+            }
+
+            if (clean.endsWith('ies') && clean.length > 4) {
+                const cand = clean.slice(0, -3) + 'y';
+                if (state.vocabMap.has(cand)) return state.vocabMap.get(cand);
+            }
+            if (clean.endsWith('es') && clean.length > 3) {
+                const cand = clean.slice(0, -2);
+                if (state.vocabMap.has(cand)) return state.vocabMap.get(cand);
+            }
+            if (clean.endsWith('s') && clean.length > 3) {
+                const cand = clean.slice(0, -1);
+                if (state.vocabMap.has(cand)) return state.vocabMap.get(cand);
+            }
+            if (clean.endsWith('ing') && clean.length > 4) {
+                const base = clean.slice(0, -3);
+                if (state.vocabMap.has(base)) return state.vocabMap.get(base);
+                if (state.vocabMap.has(base + 'e')) return state.vocabMap.get(base + 'e');
+                if (base.length > 2 && base[base.length - 1] === base[base.length - 2]) {
+                    const deDouble = base.slice(0, -1);
+                    if (state.vocabMap.has(deDouble)) return state.vocabMap.get(deDouble);
+                }
+            }
+            if (clean.endsWith('ed') && clean.length > 3) {
+                const base = clean.slice(0, -2);
+                if (state.vocabMap.has(base)) return state.vocabMap.get(base);
+                if (state.vocabMap.has(clean.slice(0, -1))) return state.vocabMap.get(clean.slice(0, -1));
+                if (base.length > 2 && base[base.length - 1] === base[base.length - 2]) {
+                    const deDouble = base.slice(0, -1);
+                    if (state.vocabMap.has(deDouble)) return state.vocabMap.get(deDouble);
+                }
+            }
+
+            return null;
+        }
+
+        function renderSentenceWithInspectableWords(enText) {
+            const tokens = (enText || '').split(/(\*\*.*?\*\*|\b[A-Za-z]+(?:'[A-Za-z]+)?\b)/g);
+
+            return tokens.map(segment => {
+                if (!segment) return '';
+
+                if (segment.startsWith('**') && segment.endsWith('**')) {
+                    const inner = segment.slice(2, -2);
+                    const matched = lookupWordInDb(inner);
+                    if (matched) {
+                        return `<strong class="inspect-word target-hit" onclick="openWordInspector('${escapeHtml(matched.word)}', event)">${escapeHtml(inner)}</strong>`;
+                    }
+                    return `<strong>${escapeHtml(inner)}</strong>`;
+                }
+
+                if (/^[A-Za-z]/.test(segment)) {
+                    const matched = lookupWordInDb(segment);
+                    if (matched) {
+                        return `<span class="inspect-word" onclick="openWordInspector('${escapeHtml(matched.word)}', event)">${escapeHtml(segment)}</span>`;
+                    }
+                }
+
+                return escapeHtml(segment);
+            }).join('');
+        }
+
+        function openWordInspector(targetWord, e) {
+            e.stopPropagation();
+            const wordObj = state.vocabMap.get(targetWord.toLowerCase().trim());
+            if (!wordObj) return;
+
+            const popover = document.getElementById('inspector-popover');
+            document.getElementById('ins-word').innerText = wordObj.word;
+            document.getElementById('ins-pos').innerText = `${wordObj.pos || ''} · LV ${wordObj.level}`;
+            document.getElementById('ins-ch').innerText = wordObj.ch || '';
+
+            document.getElementById('btn-ins-speak').onclick = () => speak(wordObj.word, 'en-US', 1.0);
+            document.getElementById('btn-ins-jump').onclick = () => {
+                popover.style.display = 'none';
+                searchWord(wordObj.word);
+            };
+
+            popover.style.display = 'flex';
+            const rect = e.target.getBoundingClientRect();
+            let left = rect.left;
+            let top = rect.bottom + 6;
+
+            if (left + 280 > window.innerWidth) {
+                left = window.innerWidth - 290;
+            }
+            if (left < 10) left = 10;
+
+            popover.style.left = `${left}px`;
+            popover.style.top = `${top}px`;
+        }
+
+        // =========================================================
+        // 輔助函式
+        // =========================================================
+
+        function searchWord(word) {
+            const input = document.getElementById('vocab-search');
+            input.value = word;
+            state.searchQuery = word.toLowerCase().trim();
+            applyFilterAndSort();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

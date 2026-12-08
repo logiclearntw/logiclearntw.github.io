@@ -1,0 +1,156 @@
+/* =========================================================
+   樂知學 - 全站共用頂部導覽列 (css/components/header.css)
+   ========================================================= */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--color-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.header-grid-layout {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    width: min(calc(100% - 40px), var(--content-width));
+    min-height: 72px;
+    margin: 0 auto;
+    gap: 16px;
+}
+
+.header-left-slot { display: flex; justify-content: flex-start; align-items: center; }
+.header-center-slot { display: flex; justify-content: center; align-items: center; }
+.header-right-slot { display: flex; justify-content: flex-end; align-items: center; }
+
+/* 品牌 Logo */
+.site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: opacity var(--transition-fast);
+}
+
+.site-brand:hover { opacity: 0.9; }
+
+.site-brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: var(--color-primary);
+}
+
+.site-brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.15;
+}
+
+.site-brand-text strong {
+    color: var(--color-text);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+.site-brand-text small {
+    margin-top: 3px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+/* 左側動作按鈕 (指南、公告) */
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+.header-action {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 10px; background: transparent;
+    color: var(--color-text-secondary); cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.header-action:hover { background: var(--color-primary-light); color: var(--color-primary); }
+
+/* 返回首頁按鈕 */
+.header-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: transparent;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.header-back-button:hover {
+    background: var(--color-background);
+    color: var(--color-primary);
+}
+
+/* 登入按鈕 */
+.login-button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 72px; height: 38px; padding: 0 16px;
+    border: 1px solid var(--color-primary); border-radius: 9px;
+    background: var(--color-primary); color: #ffffff;
+    font-size: 14px; font-weight: 650; text-decoration: none;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.login-button:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+
+/* --- 手機版極致排版微調 --- */
+@media (max-width: 700px) {
+    .header-grid-layout {
+        width: min(calc(100% - 24px), var(--content-width));
+        min-height: 60px;
+        gap: 12px;
+    }
+
+    .site-brand-icon { width: 34px; height: 34px; }
+    
+    .site-brand-text strong { font-size: 17px; }
+    
+    /* 保留副標題，讓視覺重心穩定 */
+    .site-brand-text small { 
+        display: block; 
+        font-size: 10px; 
+        margin-top: 1px; 
+    }
+
+    /* 返回按鈕變成圓形觸控點，隱藏文字 */
+    .header-back-button {
+        padding: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        justify-content: center;
+    }
+    .header-back-button .back-text { display: none; }
+
+    .header-action { width: 36px; height: 36px; }
+
+    .login-button {
+        min-width: 60px;
+        height: 34px;
+        padding: 0 12px;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+}

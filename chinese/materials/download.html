@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b76d1">
+    <title>國文教材下載中心｜樂知學</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 國文教材下載中心
+           ========================================================= */
+
+        :root {
+            --subject-color: #d16a5d;
+            --subject-dark: #b54f43;
+            --subject-light: #fef2f2;
+            --subject-border: #fecaca;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 0 20px 140px;
+        }
+
+        /* 頂部 Hero 區塊 */
+        .download-hero {
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 24px 28px;
+            margin: 20px 0 20px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .download-hero-text h1 {
+            margin: 0 0 4px;
+            font-size: 22px;
+            font-weight: 850;
+            color: var(--color-text);
+            letter-spacing: -0.02em;
+        }
+
+        .download-hero-text p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .btn-redeem-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            color: var(--color-text);
+            border: 1.5px solid var(--color-border);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: var(--shadow-small);
+        }
+
+        .btn-redeem-trigger:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+            background: var(--subject-light);
+        }
+
+        .btn-redeem-trigger svg {
+            width: 15px !important;
+            height: 15px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        /* --- 麵包屑導航 --- */
+        .nav-breadcrumb-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-list {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .crumb-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .crumb-item:hover {
+            background: #fff;
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+        }
+
+        .crumb-item.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+            cursor: default;
+        }
+
+        .crumb-item svg {
+            width: 13px !important;
+            height: 13px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .crumb-sep {
+            color: var(--color-text-muted);
+            font-size: 11px;
+            user-select: none;
+        }
+
+        .btn-select-all {
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: var(--transition-fast);
+        }
+        .btn-select-all:hover {
+            color: var(--subject-color);
+            background: var(--subject-light);
+        }
+
+        /* --- 條列式目錄卡片 --- */
+        .catalog-list-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-small);
+            overflow: hidden;
+        }
+
+        .catalog-list-header {
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            background: #fff;
+            cursor: pointer;
+            transition: background var(--transition-fast);
+            gap: 16px;
+            user-select: none;
+        }
+
+        .list-row:last-child { border-bottom: none; }
+        .list-row:hover:not(.downloaded) { background: #f8fafc; }
+        .list-row.selected { background: #fff5f5; }
+        .list-row.downloaded { background: #fcfcfd; cursor: default; }
+
+        .row-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .row-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .row-icon-box.folder {
+            background: #fef2f2;
+            color: var(--subject-color);
+        }
+
+        .row-icon-box svg {
+            width: 17px !important;
+            height: 17px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .row-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .row-title {
+            font-size: 15px;
+            font-weight: 750;
+            color: var(--color-text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .row-meta {
+            font-size: 11.5px;
+            color: var(--color-text-muted);
+            font-weight: 650;
+        }
+
+        .row-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .folder-arrow-icon {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: #94a3b8;
+            fill: none;
+            stroke-width: 2.2px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            color: #fff;
+            transition: var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .list-row.selected .custom-checkbox {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+        }
+
+        .custom-checkbox svg {
+            width: 11px !important;
+            height: 11px !important;
+            stroke-width: 3.5 !important;
+            stroke: #fff;
+            fill: none;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .list-row.selected .custom-checkbox svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .tag-in-shelf {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-success);
+            background: #eaf8f0;
+            border: 1px solid #c7eed6;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tag-in-shelf svg {
+            width: 12px !important;
+            height: 12px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 3;
+            flex-shrink: 0;
+        }
+
+        /* --- 底部懸浮批量下載列 --- */
+        .action-bar-wrapper {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(160%);
+            width: min(calc(100% - 32px), 640px);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--color-border);
+            border-radius: 18px;
+            padding: 12px 20px;
+            z-index: 1000;
+            box-shadow: 0 16px 40px rgba(28, 45, 64, 0.14);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .action-bar-wrapper.show { transform: translateX(-50%) translateY(0); }
+
+        .selected-info { display: flex; align-items: center; gap: 10px; }
+
+        .selected-count {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            background: var(--subject-color);
+            color: #fff;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .selected-text { font-size: 14px; font-weight: 750; color: var(--color-text); }
+
+        .btn-batch-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--subject-color);
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-batch-download:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        .btn-batch-download svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        /* --- 序號兌換彈窗 --- */
+        .redeem-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 2000; display: none; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .redeem-modal-overlay.show { display: flex; }
+        .redeem-modal-card {
+            background: #fff; width: 100%; max-width: 420px;
+            border-radius: var(--radius-large); border: 1px solid var(--color-border);
+            padding: 24px; box-shadow: var(--shadow-large);
+        }
+        .redeem-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .redeem-modal-header h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--color-text); }
+        .btn-modal-close { background: none; border: none; color: var(--color-text-muted); font-size: 20px; cursor: pointer; padding: 2px; }
+
+        .modal-input {
+            width: 100%; padding: 11px 14px; border-radius: 10px;
+            border: 1.5px solid var(--color-border); background: #f8fafc;
+            font-size: 15px; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase;
+            box-sizing: border-box; outline: none; margin: 12px 0 18px;
+        }
+        .modal-input:focus { border-color: var(--subject-color); background: #fff; }
+
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+        .btn-modal-cancel { background: #f1f5f9; color: var(--color-text-secondary); border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 750; cursor: pointer; }
+        .btn-modal-confirm { background: var(--subject-color); color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 750; cursor: pointer; }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(209, 106, 93, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(209, 106, 93, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--subject-light); color: var(--subject-color);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-logic-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--subject-color); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(209, 106, 93, 0.2);
+        }
+        .btn-logic-confirm:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        /* 載入中狀態 */
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 650px) {
+            .download-hero { padding: 18px; flex-direction: column; align-items: flex-start; }
+            .list-row { padding: 12px 14px; gap: 10px; }
+            .row-title { font-size: 14px; }
+            .action-bar-wrapper { bottom: 0; width: 100%; border-radius: 18px 18px 0 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="國文教材下載中心" data-back-url="../materials.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部 Hero 區塊 -->
+        <div class="download-hero">
+            <div class="download-hero-text">
+                <h1>國文教材下載中心</h1>
+                <p>點選資料夾層級瀏覽國文教材，勾選欲學習之單元後即可加入下載。</p>
+            </div>
+            <div class="hero-actions">
+                <button class="btn-redeem-trigger" onclick="openRedeemModal()">
+                    <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3L15.5 7.5z"></path></svg>
+                    輸入兌換代碼
+                </button>
+            </div>
+        </div>
+
+        <!-- 麵包屑導航 -->
+        <div class="nav-breadcrumb-card">
+            <div class="breadcrumb-list" id="breadcrumb-bar"></div>
+            <button class="btn-select-all" id="btn-select-all-layer" onclick="toggleSelectAllInLayer()">全選本層未下載項目</button>
+        </div>
+
+        <!-- 載入中狀態 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在連線雲端資料庫檢索國文教材...</div>
+        </div>
+
+        <!-- 條列式目錄卡片 -->
+        <div id="catalog-card" class="catalog-list-card" style="display: none;">
+            <div class="catalog-list-header">
+                <span id="current-layer-name">項目列表</span>
+                <span>操作 / 狀態</span>
+            </div>
+            <div id="catalog-rows"></div>
+        </div>
+    </main>
+
+    <!-- 底部懸浮批量下載列 -->
+    <div id="action-bar" class="action-bar-wrapper">
+        <div class="selected-info">
+            <div class="selected-count" id="sel-count-num">0</div>
+            <div class="selected-text">已選取項目</div>
+        </div>
+        <button class="btn-batch-download" id="btn-batch-download" onclick="executeBatchDownload()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>下載選取項目</span>
+        </button>
+    </div>
+
+    <!-- 兌換代碼彈窗 -->
+    <div id="redeem-modal" class="redeem-modal-overlay" onclick="closeRedeemModal(event)">
+        <div class="redeem-modal-card" onclick="event.stopPropagation()">
+            <div class="redeem-modal-header">
+                <h3>兌換專屬國文教材</h3>
+                <button class="btn-modal-close" onclick="closeRedeemModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin:0; font-size:13.5px; color:var(--color-text-secondary); line-height:1.5;">請輸入您的專屬兌換代碼，解鎖包含特訓單元或指定國文內容。</p>
+                <input type="text" id="redeem-input" class="modal-input" placeholder="請輸入兌換代碼" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" onclick="closeRedeemModal()">取消</button>
+                <button class="btn-modal-confirm" id="btn-submit-redeem" onclick="submitRedeem()">確認兌換</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/supabase-config.js"></script>
+    <script src="../../js/components.js"></script>
+
+    <script>
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-logic-confirm danger';
+                } else if (options.type === 'success') {
+                    icon.style.background = '#eaf8f0';
+                    icon.style.color = '#166534';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                } else {
+                    icon.style.background = 'var(--subject-light)';
+                    icon.style.color = 'var(--subject-color)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) options.onConfirm();
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+            }
+        };
+
+        const state = {
+            dbLessons: [],
+            sources: [],
+            currentSource: null,
+            downloadedMap: new Set(),
+            selectedLessons: new Set(),
+            downloads: []
+        };
+
+        const STORAGE_KEY_DL = 'logic_learn_chinese_downloads';
+
+        const SVG_FOLDER = `<svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`;
+        const SVG_FILE = `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`;
+        const SVG_CHECK = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        const SVG_HOME = `<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`;
+        const SVG_ARROW = `<svg class="folder-arrow-icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            state.downloads = JSON.parse(localStorage.getItem(STORAGE_KEY_DL) || '[]');
+            state.downloadedMap = new Set(state.downloads.map(d => `${d.source}|${d.lesson}`));
+
+            try {
+                if (!window.supabaseClient) {
+                    throw new Error("Supabase 客戶端尚未初始化。");
+                }
+
+                const [sourcesRes, lessonsRes] = await Promise.all([
+                    window.supabaseClient
+                        .from('chinese_sources')
+                        .select('id, name')
+                        .order('name', { ascending: true }),
+                    window.supabaseClient
+                        .from('chinese_lessons')
+                        .select('id, source_id, unit_name, title, is_published')
+                        .eq('is_published', true)
+                        .order('unit_name', { ascending: true })
+                ]);
+
+                if (sourcesRes.error) throw sourcesRes.error;
+                if (lessonsRes.error) throw lessonsRes.error;
+
+                const sourceNames = new Map((sourcesRes.data || []).map(source => [source.id, source.name]));
+                state.dbLessons = (lessonsRes.data || []).map(lesson => ({
+                    ...lesson,
+                    source: sourceNames.get(lesson.source_id) || lesson.source_id,
+                    lesson_num: lesson.id
+                })).sort((a, b) => (a.unit_name || '').localeCompare(b.unit_name || '', undefined, { numeric: true }));
+                const sourceOrderList = Array.from(new Set(state.dbLessons.map(lesson => lesson.source)))
+                    .sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+
+                state.sources = sourceOrderList.filter(srcName => 
+                    state.dbLessons.some(l => l.source === srcName)
+                );
+
+                state.dbLessons.forEach(l => {
+                    if (!state.sources.includes(l.source)) {
+                        state.sources.push(l.source);
+                    }
+                });
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('catalog-card').style.display = 'block';
+
+                updateView();
+            } catch (e) {
+                console.error("國文下載目錄載入失敗", e);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${e.message || "教材目錄連線失敗。"}</span>`;
+            }
+        }
+
+        async function syncToCloud() {
+            if (!window.supabaseClient) return;
+            try {
+                const { data: { user } } = await window.supabaseClient.auth.getUser();
+                if (user) {
+                    await window.supabaseClient.from('user_progress').upsert({
+                        user_id: user.id,
+                        chinese_downloads: state.downloads,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'user_id' });
+                }
+            } catch (err) {
+                console.error("國文下載雲端同步失敗", err);
+            }
+        }
+
+        function updateView() {
+            renderBreadcrumb();
+            renderRows();
+            updateActionBar();
+        }
+
+        function renderBreadcrumb() {
+            const bar = document.getElementById('breadcrumb-bar');
+            let html = `
+                <div class="crumb-item ${state.currentSource === null ? 'active' : ''}" onclick="goToRoot()">
+                    ${SVG_HOME}
+                    <span>全部國文教材目錄</span>
+                </div>
+            `;
+
+            if (state.currentSource !== null) {
+                html += `
+                    <span class="crumb-sep">/</span>
+                    <div class="crumb-item active">
+                        <span>${escapeHtml(state.currentSource)}</span>
+                    </div>
+                `;
+            }
+
+            bar.innerHTML = html;
+            document.getElementById('current-layer-name').innerText = state.currentSource ? state.currentSource : '全部國文教材目錄';
+        }
+
+        function goToRoot() {
+            state.currentSource = null;
+            updateView();
+        }
+
+        function renderRows() {
+            const container = document.getElementById('catalog-rows');
+            container.innerHTML = '';
+
+            if (state.currentSource === null) {
+                if (state.sources.length === 0) {
+                    container.innerHTML = `<div style="padding:40px; text-align:center; color:var(--color-text-muted); font-size:14px; font-weight:700;">目前資料庫中尚無已發布的國文教材。</div>`;
+                    return;
+                }
+
+                state.sources.forEach(srcName => {
+                    const lessonsInSource = state.dbLessons.filter(l => l.source === srcName);
+                    const total = lessonsInSource.length;
+                    const notDownloaded = lessonsInSource.filter(l => !state.downloadedMap.has(`${l.source}|${l.lesson_num}`));
+                    const downloadedCount = total - notDownloaded.length;
+
+                    const isFullyDownloaded = (total > 0 && notDownloaded.length === 0);
+                    const allUndownloadedSelected = (notDownloaded.length > 0 && notDownloaded.every(l => state.selectedLessons.has(`${l.source}|${l.lesson_num}`)));
+
+                    const row = document.createElement('div');
+                    row.className = `list-row ${isFullyDownloaded ? 'downloaded' : ''} ${allUndownloadedSelected ? 'selected' : ''}`;
+                    row.onclick = () => diveIntoSource(srcName);
+
+                    let rightHtml = '';
+                    if (isFullyDownloaded) {
+                        rightHtml = `
+                            <span class="tag-in-shelf">
+                                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> 已全下載
+                            </span>
+                        `;
+                    } else {
+                        rightHtml = `
+                            <div class="custom-checkbox" onclick="toggleSelectSource('${srcName.replace(/'/g, "\\'")}', event)" title="打包勾選此版本未下載課次">
+                                ${SVG_CHECK}
+                            </div>
+                            ${SVG_ARROW}
+                        `;
+                    }
+
+                    row.innerHTML = `
+                        <div class="row-left">
+                            <div class="row-icon-box folder">${SVG_FOLDER}</div>
+                            <div class="row-info">
+                                <span class="row-title">${escapeHtml(srcName)}</span>
+                                <span class="row-meta">教材版本 · ${downloadedCount} / ${total} 已下載</span>
+                            </div>
+                        </div>
+                        <div class="row-right">
+                            ${rightHtml}
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+
+            } else {
+                const lessons = state.dbLessons.filter(l => l.source === state.currentSource);
+
+                if (lessons.length === 0) {
+                    container.innerHTML = `<div style="padding:40px; text-align:center; color:var(--color-text-muted); font-size:14px; font-weight:700;">此版本目前無課次資料。</div>`;
+                    return;
+                }
+
+                lessons.forEach(l => {
+                    const key = `${l.source}|${l.lesson_num}`;
+                    const isDownloaded = state.downloadedMap.has(key);
+                    const isSelected = state.selectedLessons.has(key);
+
+                    const row = document.createElement('div');
+                    row.className = `list-row ${isDownloaded ? 'downloaded' : ''} ${isSelected ? 'selected' : ''}`;
+                    row.onclick = () => { if (!isDownloaded) toggleSelectLesson(key); };
+
+                    row.innerHTML = `
+                        <div class="row-left">
+                            <div class="row-icon-box">${SVG_FILE}</div>
+                            <div class="row-info">
+                                <span class="row-title">${escapeHtml(l.title || l.unit_name || '')}</span>
+                                <span class="row-meta">${escapeHtml(l.unit_name || '')}</span>
+                            </div>
+                        </div>
+                        <div class="row-right">
+                            ${isDownloaded ? `
+                                <span class="tag-in-shelf">
+                                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg> 已下載
+                                </span>
+                            ` : `
+                                <div class="custom-checkbox">${SVG_CHECK}</div>
+                            `}
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            }
+        }
+
+        function diveIntoSource(srcName) {
+            state.currentSource = srcName;
+            updateView();
+        }
+
+        function toggleSelectLesson(key) {
+            if (state.selectedLessons.has(key)) {
+                state.selectedLessons.delete(key);
+            } else {
+                state.selectedLessons.add(key);
+            }
+            renderRows();
+            updateActionBar();
+        }
+
+        function toggleSelectSource(srcName, e) {
+            if (e) e.stopPropagation();
+            const lessons = state.dbLessons.filter(l => l.source === srcName && !state.downloadedMap.has(`${l.source}|${l.lesson_num}`));
+            if (lessons.length === 0) return;
+
+            const allSelected = lessons.every(l => state.selectedLessons.has(`${l.source}|${l.lesson_num}`));
+            lessons.forEach(l => {
+                const key = `${l.source}|${l.lesson_num}`;
+                if (allSelected) state.selectedLessons.delete(key);
+                else state.selectedLessons.add(key);
+            });
+
+            renderRows();
+            updateActionBar();
+        }
+
+        function toggleSelectAllInLayer() {
+            if (state.currentSource === null) {
+                const notDownloaded = state.dbLessons.filter(l => !state.downloadedMap.has(`${l.source}|${l.lesson_num}`));
+                const allSelected = notDownloaded.length > 0 && notDownloaded.every(l => state.selectedLessons.has(`${l.source}|${l.lesson_num}`));
+
+                if (allSelected) {
+                    state.selectedLessons.clear();
+                } else {
+                    notDownloaded.forEach(l => state.selectedLessons.add(`${l.source}|${l.lesson_num}`));
+                }
+            } else {
+                const notDownloaded = state.dbLessons.filter(l => l.source === state.currentSource && !state.downloadedMap.has(`${l.source}|${l.lesson_num}`));
+                const allSelected = notDownloaded.length > 0 && notDownloaded.every(l => state.selectedLessons.has(`${l.source}|${l.lesson_num}`));
+
+                if (allSelected) {
+                    notDownloaded.forEach(l => state.selectedLessons.delete(`${l.source}|${l.lesson_num}`));
+                } else {
+                    notDownloaded.forEach(l => state.selectedLessons.add(`${l.source}|${l.lesson_num}`));
+                }
+            }
+
+            renderRows();
+            updateActionBar();
+        }
+
+        function updateActionBar() {
+            const bar = document.getElementById('action-bar');
+            const count = document.getElementById('sel-count-num');
+            if (state.selectedLessons.size > 0) {
+                bar.classList.add('show');
+                count.innerText = state.selectedLessons.size;
+            } else {
+                bar.classList.remove('show');
+            }
+        }
+
+        async function executeBatchDownload() {
+            if (state.selectedLessons.size === 0) return;
+
+            const btn = document.getElementById('btn-batch-download');
+            btn.disabled = true;
+            btn.innerHTML = `<span style="display:inline-block; animation: spin 1s linear infinite; margin-right:6px;">↻</span> 處理中...`;
+
+            let newCount = 0;
+            state.selectedLessons.forEach(key => {
+                const [source, lessonStr] = key.split('|');
+                if (!state.downloadedMap.has(key)) {
+                    state.downloads.push({ source, lesson: lessonStr });
+                    state.downloadedMap.add(key);
+                    newCount++;
+                }
+            });
+
+            localStorage.setItem(STORAGE_KEY_DL, JSON.stringify(state.downloads));
+            await syncToCloud();
+
+            state.selectedLessons.clear();
+            updateView();
+            
+            btn.disabled = false;
+            btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>下載選取項目</span>`;
+
+            LogicModal.show({
+                type: 'success',
+                title: '下載成功',
+                desc: `成功獲取 ${newCount} 門國文課程！您現在可以回到書架將它們加入專屬分類進行學習。`,
+                showCancel: false,
+                confirmText: '我知道了'
+            });
+        }
+
+        function openRedeemModal() {
+            document.getElementById('redeem-modal').classList.add('show');
+            const input = document.getElementById('redeem-input');
+            input.value = '';
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeRedeemModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('redeem-modal').classList.remove('show');
+        }
+
+        async function submitRedeem() {
+            const code = document.getElementById('redeem-input').value.trim();
+            if (!code) return;
+
+            const btn = document.getElementById('btn-submit-redeem');
+            btn.disabled = true;
+            btn.textContent = '驗證中...';
+
+            try {
+                const { data: matched, error } = await window.supabaseClient
+                    .from('redeem_codes')
+                    .select('*')
+                    .ilike('code', code)
+                    .eq('subject', 'chinese')
+                    .eq('is_active', true)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (matched) {
+                    let added = 0;
+                    (matched.target_lesson_ids || []).forEach(lessonId => {
+                        const lesson = state.dbLessons.find(item => item.id === lessonId);
+                        if (!lesson) return;
+                        const key = `${lesson.source}|${lesson.id}`;
+                        if (!state.downloadedMap.has(key)) {
+                            state.downloads.push({ source: lesson.source, lesson: lesson.id });
+                            state.downloadedMap.add(key);
+                            added++;
+                        }
+                    });
+
+                    localStorage.setItem(STORAGE_KEY_DL, JSON.stringify(state.downloads));
+                    await syncToCloud();
+
+                    closeRedeemModal();
+                    updateView();
+
+                    LogicModal.show({
+                        type: 'success',
+                        title: '兌換成功',
+                        desc: `【${escapeHtml(matched.name)}】已成功兌換！共為您下載了 ${added} 門國文特訓課程。`,
+                        showCancel: false,
+                        confirmText: '太棒了'
+                    });
+
+                } else {
+                    LogicModal.show({
+                        type: 'danger',
+                        title: '無效的代碼',
+                        desc: '找不到此兌換代碼，或該代碼已失效，請確認後重新輸入。',
+                        showCancel: false,
+                        confirmText: '重新輸入'
+                    });
+                }
+            } catch (err) {
+                console.error("兌換出錯:", err);
+                LogicModal.show({
+                    type: 'danger',
+                    title: '連線異常',
+                    desc: '驗證伺服器連線失敗，請檢查網路連線。',
+                    showCancel: false,
+                    confirmText: '我知道了'
+                });
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '確認兌換';
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b76d1">
+    <title>單字測驗｜樂知學</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 單字與片語積木測驗 (無原生彈窗版)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+        }
+
+        .page-container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 24px 20px 100px;
+        }
+
+        /* --- 1. 測驗配置中樞 (Setup Hub) --- */
+        .hub-header { margin-bottom: 24px; text-align: center; }
+        .hub-header h1 { margin: 0 0 6px; font-size: 26px; font-weight: 850; color: var(--color-text); letter-spacing: -0.02em; }
+        .hub-header p { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
+
+        .config-card {
+            background: var(--color-surface); border: 1px solid var(--color-border);
+            border-radius: var(--radius-large); padding: 22px 24px; margin-bottom: 16px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .config-label {
+            font-size: 13px; font-weight: 800; color: var(--color-text-muted);
+            text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .scope-counter { font-size: 12px; color: var(--subject-color); background: var(--subject-light); padding: 2px 8px; border-radius: 6px; }
+
+        .segmented-bar { display: flex; background: #f1f5f9; padding: 4px; border-radius: 12px; gap: 4px; }
+        .seg-btn {
+            flex: 1; border: none; background: transparent; padding: 9px 0; border-radius: 9px;
+            font-size: 13.5px; font-weight: 750; color: var(--color-text-secondary); cursor: pointer;
+            transition: all var(--transition-fast); display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .seg-btn svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .seg-btn.active { background: #fff; color: var(--color-text); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+        /* 現代多選題型晶片格 (Feature Tiles) */
+        .mode-tile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mode-tile {
+            border: 1.5px solid var(--color-border);
+            border-radius: 14px;
+            padding: 16px;
+            background: var(--color-surface);
+            cursor: pointer;
+            text-align: left;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            user-select: none;
+            position: relative;
+            box-shadow: var(--shadow-small);
+        }
+
+        .mode-tile:hover {
+            border-color: #cbdce9;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .mode-tile.selected {
+            border-color: var(--subject-color);
+            background: var(--subject-light);
+            box-shadow: 0 4px 16px rgba(11, 118, 209, 0.08);
+        }
+
+        .tile-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .tile-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+        .mode-tile.selected .tile-icon-box {
+            background: #fff;
+            color: var(--subject-color);
+            box-shadow: var(--shadow-small);
+        }
+        .tile-icon-box svg {
+            width: 20px !important;
+            height: 20px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .tile-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            color: #fff;
+            transition: var(--transition-fast);
+        }
+        .mode-tile.selected .tile-checkbox {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+        }
+        .tile-checkbox svg {
+            width: 11px !important;
+            height: 11px !important;
+            stroke-width: 4 !important;
+            stroke: #fff;
+            fill: none;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: 0.15s ease;
+        }
+        .mode-tile.selected .tile-checkbox svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .tile-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .tile-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--color-text);
+            line-height: 1.3;
+        }
+        .mode-tile.selected .tile-title {
+            color: var(--subject-dark, #075da8);
+        }
+
+        .tile-desc {
+            font-size: 11.5px;
+            color: var(--color-text-muted);
+            font-weight: 650;
+        }
+
+        .switch-row { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px dashed var(--color-border); }
+        .switch-text strong { font-size: 14px; color: var(--color-text); font-weight: 750; display: block; }
+        .switch-text small { font-size: 12px; color: var(--color-text-muted); }
+
+        .switch-ui { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .switch-ui input { opacity: 0; width: 0; height: 0; }
+        .switch-track {
+            position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1;
+            transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 999px;
+        }
+        .switch-track:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background-color: #fff; transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        .switch-ui input:checked + .switch-track { background-color: var(--subject-color); }
+        .switch-ui input:checked + .switch-track:before { transform: translateX(20px); }
+
+        .btn-launch-quiz {
+            width: 100%; padding: 14px 20px; border-radius: 14px; background: var(--subject-color);
+            color: #fff; border: none; font-size: 16px; font-weight: 800; cursor: pointer;
+            box-shadow: 0 6px 18px rgba(11, 118, 209, 0.28); transition: all var(--transition-fast);
+            display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px;
+        }
+        .btn-launch-quiz svg { width: 18px !important; height: 18px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .btn-launch-quiz:hover { background: var(--subject-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(11, 118, 209, 0.35); }
+
+        /* --- 2. 測驗進行舞台 (Quiz Stage) --- */
+        .quiz-stage { display: none; }
+
+        .quiz-hud { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+        .hud-progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .hud-progress-labels { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 750; color: var(--color-text-secondary); }
+        .hud-progress-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .hud-progress-bar { height: 100%; width: 0%; background: var(--subject-color); border-radius: 999px; transition: width 0.3s ease; }
+
+        .hud-timer-badge {
+            display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+            background: var(--color-surface); border: 1px solid var(--color-border); font-size: 13px;
+            font-weight: 800; color: var(--color-text); box-shadow: var(--shadow-small); flex-shrink: 0;
+            min-width: 68px; justify-content: center;
+        }
+        .hud-timer-badge svg { width: 14px !important; height: 14px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .hud-timer-badge.danger { background: var(--danger-light); border-color: #fca5a5; color: var(--danger-color); animation: pulseTimer 1s infinite; }
+
+        @keyframes pulseTimer { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        .stage-card {
+            background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-large);
+            padding: 40px 24px; box-shadow: var(--shadow-medium); text-align: center; position: relative;
+            margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 190px;
+        }
+
+        .btn-pronounce-trigger {
+            position: absolute; top: 16px; right: 16px; width: 38px; height: 38px; border-radius: 10px;
+            border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-secondary);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all var(--transition-fast);
+        }
+        .btn-pronounce-trigger svg { width: 18px !important; height: 18px !important; stroke: currentColor; fill: none; stroke-width: 2px; }
+        .btn-pronounce-trigger:hover { color: var(--subject-color); background: var(--subject-light); border-color: var(--subject-border); transform: scale(1.05); }
+
+        .stage-q-title { font-size: 30px; font-weight: 850; color: var(--color-text); margin: 0; line-height: 1.3; letter-spacing: -0.01em; }
+        .stage-q-meta { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+        .stage-pos-pill { font-size: 12px; font-weight: 750; color: var(--color-text-muted); background: #f1f5f9; padding: 2px 8px; border-radius: 6px; }
+        .stage-phrase-pill { font-size: 11px; font-weight: 750; color: #d16a5d; background: #fff1ef; border: 1px solid #fed7d2; padding: 2px 7px; border-radius: 6px; }
+
+        /* 選擇題選項格 */
+        .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+        .option-tile {
+            background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 14px;
+            padding: 16px 18px; cursor: pointer; transition: all var(--transition-fast); display: flex;
+            align-items: center; justify-content: space-between; gap: 12px; text-align: left; box-shadow: var(--shadow-small); user-select: none;
+        }
+        .option-tile:hover:not(:disabled) { border-color: var(--subject-color); background: #f8fbff; transform: translateY(-2px); box-shadow: var(--shadow-medium); }
+        .option-text { font-size: 15.5px; font-weight: 750; color: var(--color-text); line-height: 1.35; }
+        .option-key-badge {
+            font-size: 11px; font-weight: 800; color: var(--color-text-muted); background: #f1f5f9; border: 1px solid #e2e8f0;
+            width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all var(--transition-fast);
+        }
+        .option-tile:hover:not(:disabled) .option-key-badge { background: var(--subject-light); color: var(--subject-color); border-color: var(--subject-border); }
+        .option-tile.correct { border-color: var(--success-color) !important; background: var(--success-light) !important; }
+        .option-tile.correct .option-text { color: #166534; }
+        .option-tile.correct .option-key-badge { background: #22c55e; color: #fff; border-color: #22c55e; }
+        .option-tile.wrong { border-color: var(--danger-color) !important; background: var(--danger-light) !important; animation: shakeTile 0.3s ease; }
+        .option-tile.wrong .option-text { color: #991b1b; }
+        .option-tile.wrong .option-key-badge { background: var(--danger-color); color: #fff; border-color: var(--danger-color); }
+        .option-tile:disabled { cursor: default; }
+
+        @keyframes shakeTile { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+        /* --- 核心：片語積木填空舞台 --- */
+        .spell-stage { display: none; width: 100%; margin: 0 auto 24px; text-align: center; }
+        .phrase-blocks-wrapper {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+            gap: 10px 12px; padding: 20px; background: #f8fafc; border: 1px dashed var(--color-border);
+            border-radius: var(--radius-medium); margin-bottom: 12px; min-height: 90px;
+        }
+        .block-fixed-text {
+            font-size: 17px; font-weight: 800; color: #475569; background: #e2e8f0;
+            border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 9px; user-select: none;
+        }
+
+        /* 填空框：動態字元寬度 + max-width 保護 + 水平滾動防爆 */
+        .block-input-blank {
+            width: auto;
+            min-width: 90px;
+            width: calc(var(--char-len, 5) * 1.4ch + 36px);
+            max-width: 380px;
+            padding: 11px 16px;
+            font-size: 17px;
+            font-weight: 800;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+            box-sizing: border-box;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .block-input-blank:focus {
+            border-color: var(--subject-color);
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.15);
+            background: #fff;
+        }
+
+        .block-input-blank.wrong {
+            border-color: var(--danger-color) !important;
+            background-color: var(--danger-light) !important;
+            color: var(--danger-color) !important;
+            animation: shakeTile 0.3s ease;
+        }
+
+        .block-input-blank.correct {
+            border-color: var(--success-color) !important;
+            background-color: var(--success-light) !important;
+            color: var(--success-color) !important;
+        }
+
+        .spell-hint-text { font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-top: 6px; }
+        .spell-ans-reveal { margin-top: 14px; font-size: 15px; font-weight: 800; padding: 8px 16px; border-radius: 8px; display: none; }
+        .spell-ans-reveal.correct { display: inline-block; background: var(--success-light); color: var(--success-color); }
+        .spell-ans-reveal.wrong { display: inline-block; background: var(--danger-light); color: var(--danger-color); }
+
+        .stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .btn-hud-action {
+            display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px;
+            font-size: 13.5px; font-weight: 750; border: 1px solid var(--color-border); background: var(--color-surface);
+            color: var(--color-text-secondary); cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-hud-action:hover { border-color: var(--color-text); color: var(--color-text); }
+        .btn-hud-action svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .btn-reveal-now { background: var(--subject-light); color: var(--subject-color); border-color: var(--subject-border); }
+        .btn-reveal-now:hover { background: #dbeafe; }
+
+        /* --- 3. 結算儀表板 --- */
+        .result-dashboard { display: none; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .result-card {
+            background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-large);
+            padding: 36px 28px; box-shadow: var(--shadow-small); text-align: center; margin-bottom: 20px;
+        }
+        .result-score-ring {
+            width: 90px; height: 90px; border-radius: 50%; background: var(--subject-light); border: 4px solid var(--subject-color);
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 26px; font-weight: 900; color: var(--subject-color);
+        }
+        .result-card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 850; color: var(--color-text); }
+        .result-card p { margin: 0 0 24px; font-size: 14px; color: var(--color-text-secondary); }
+        .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-res-action {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 18px;
+            border-radius: 12px; font-size: 14px; font-weight: 800; border: none; cursor: pointer; transition: all var(--transition-fast);
+        }
+        .btn-res-action svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .btn-res-retry { background: #f1f5f9; color: var(--color-text-secondary); }
+        .btn-res-retry:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-res-mistakes { background: var(--danger-light); color: var(--danger-color); border: 1px solid #fed7d2; }
+        .btn-res-mistakes:hover { background: #fee2e2; }
+        .btn-res-shelf { grid-column: 1 / -1; background: var(--subject-color); color: #fff; margin-top: 4px; }
+        .btn-res-shelf:hover { background: var(--subject-dark); }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-logic-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--color-primary); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+        .btn-logic-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        .btn-logic-confirm.danger:hover { background: #dc2626; }
+
+        .empty-prompt-state {
+            background: var(--color-surface); border: 2px dashed var(--color-border); border-radius: var(--radius-large);
+            padding: 80px 20px; text-align: center; display: none; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-small); margin: 40px auto 0; max-width: 580px;
+        }
+        .empty-prompt-state svg { color: var(--color-text-muted); margin-bottom: 16px; stroke-width: 1.5; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); }
+        .btn-return-shelf {
+            display: inline-flex; align-items: center; gap: 6px; background: var(--subject-color); color: #fff;
+            padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: 750; text-decoration: none; transition: var(--transition-fast);
+        }
+        .btn-return-shelf:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            html, body { min-width: 0; }
+            .page-container { padding: 16px 14px 60px; }
+            .hub-header { margin-bottom: 20px; }
+            .hub-header h1 { font-size: 24px; }
+            .config-card { padding: 18px 16px; }
+            .option-grid { grid-template-columns: 1fr; }
+            .stage-card { padding: 32px 18px; min-height: 160px; }
+            .stage-q-title { font-size: 24px; }
+            .mode-tile-grid { grid-template-columns: 1fr; gap: 8px; }
+            .mode-tile {
+                display: grid;
+                grid-template-columns: 40px minmax(0, 1fr) 20px;
+                align-items: center;
+                gap: 12px;
+                min-height: 62px;
+                padding: 10px 14px;
+            }
+            .tile-top { display: contents; }
+            .tile-icon-box { grid-column: 1; grid-row: 1; }
+            .tile-checkbox { grid-column: 3; grid-row: 1; }
+            .tile-content { grid-column: 2; grid-row: 1; min-width: 0; }
+            .phrase-blocks-wrapper { gap: 6px 8px; padding: 12px; }
+            .block-input-blank { font-size: 16px; padding: 8px 10px; }
+            .block-fixed-text { font-size: 15px; padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="單字測驗" data-back-url="../materials.html"></header>
+
+    <main class="page-container">
+        <!-- 1. 未選課提示 -->
+        <div id="no-selection-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <h3>尚未選取測驗課程</h3>
+            <p>請先返回書架勾選您想要測驗的單元課次。</p>
+            <a href="../materials.html" class="btn-return-shelf">返回書架選課</a>
+        </div>
+
+        <!-- 2. 載入中狀態 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在組裝高畫質題庫...</div>
+        </div>
+
+        <!-- 3. 測驗配置中樞 (Setup Hub) -->
+        <div id="setup-view" style="display: none;">
+            <div class="hub-header">
+                <h1>單字測驗設定</h1>
+                <p>自訂測驗維度，強化您的字彙掌握度與快速提取能力。</p>
+            </div>
+
+            <div class="config-card">
+                <div class="config-label">
+                    <span>包含題型 (可複選)</span>
+                </div>
+                <div class="mode-tile-grid">
+                    <!-- 英選中 -->
+                    <div class="mode-tile selected" id="tile-en2ch" onclick="toggleModeTile('en2ch')">
+                        <div class="tile-top">
+                            <div class="tile-icon-box" style="font-size: 13px; font-weight: 800; font-family: sans-serif; letter-spacing: -1px;">
+                                A→文
+                            </div>
+                            <div class="tile-checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        </div>
+                        <div class="tile-content">
+                            <span class="tile-title">英選中</span>
+                            <span class="tile-desc">看英文選中文</span>
+                        </div>
+                    </div>
+
+                    <!-- 中選英 -->
+                    <div class="mode-tile selected" id="tile-ch2en" onclick="toggleModeTile('ch2en')">
+                        <div class="tile-top">
+                            <div class="tile-icon-box" style="font-size: 13px; font-weight: 800; font-family: sans-serif; letter-spacing: -1px;">
+                                文→A
+                            </div>
+                            <div class="tile-checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        </div>
+                        <div class="tile-content">
+                            <span class="tile-title">中選英</span>
+                            <span class="tile-desc">看中文選英文</span>
+                        </div>
+                    </div>
+
+                    <!-- 拼字 / 積木 -->
+                    <div class="mode-tile" id="tile-spell" onclick="toggleModeTile('spell')">
+                        <div class="tile-top">
+                            <div class="tile-icon-box">
+                                <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="6" y1="9" x2="8" y2="9"></line><line x1="10" y1="9" x2="12" y2="9"></line><line x1="14" y1="9" x2="16" y2="9"></line><line x1="18" y1="9" x2="18" y2="9"></line><line x1="6" y1="13" x2="8" y2="13"></line><line x1="10" y1="13" x2="14" y2="13"></line><line x1="16" y1="13" x2="18" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+                            </div>
+                            <div class="tile-checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        </div>
+                        <div class="tile-content">
+                            <span class="tile-title">拼字 / 積木</span>
+                            <span class="tile-desc">主動拼寫與填空</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="switch-row">
+                    <div class="switch-text">
+                        <strong>包含片語題目</strong>
+                        <small>涵蓋動詞片語與積木填空題型</small>
+                    </div>
+                    <label class="switch-ui">
+                        <input type="checkbox" id="phrase-switch" checked onchange="updateEligibleCount()">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <div class="config-label">
+                    <span>測驗題數</span>
+                </div>
+                <div class="segmented-bar">
+                    <button type="button" class="seg-btn" id="num-10" onclick="setCount(10)">10 題</button>
+                    <button type="button" class="seg-btn active" id="num-20" onclick="setCount(20)">20 題</button>
+                    <button type="button" class="seg-btn" id="num-all" onclick="setCount('all')">全部</button>
+                </div>
+            </div>
+
+            <button type="button" class="btn-launch-quiz" onclick="startQuizSession()">
+                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                開始測驗
+            </button>
+        </div>
+
+        <!-- 4. 測驗進行舞台 (Quiz Stage) -->
+        <div id="quiz-view" class="quiz-stage">
+            <div class="quiz-hud">
+                <div class="hud-progress-wrap">
+                    <div class="hud-progress-labels">
+                        <span>進度</span>
+                        <span id="hud-progress-text">1 / 20</span>
+                    </div>
+                    <div class="hud-progress-track">
+                        <div class="hud-progress-bar" id="hud-progress-bar"></div>
+                    </div>
+                </div>
+                <div class="hud-timer-badge" id="hud-timer">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span id="timer-text">10s</span>
+                </div>
+            </div>
+
+            <div class="stage-card">
+                <button type="button" class="btn-pronounce-trigger" id="btn-pronounce-q" onclick="speakCurrent()" title="發音 [Space]">
+                    <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                </button>
+                <h2 class="stage-q-title" id="stage-q-text">--</h2>
+                <div class="stage-q-meta">
+                    <span class="stage-pos-pill" id="stage-pos">--</span>
+                    <span class="stage-phrase-pill" id="stage-phrase-pill" style="display:none;">片語</span>
+                </div>
+            </div>
+
+            <!-- 選擇題選項格 -->
+            <div class="option-grid" id="option-grid"></div>
+
+            <!-- 片語積木填空與單字拼寫舞台 -->
+            <div class="spell-stage" id="spell-stage">
+                <div class="phrase-blocks-wrapper" id="phrase-blocks-wrapper"></div>
+                <div class="spell-hint-text">按 Space / Enter 跳下一格，全部填完按 Enter 送出</div>
+                <div class="spell-ans-reveal" id="spell-ans-reveal"></div>
+            </div>
+
+            <!-- 底部動作列 -->
+            <div class="stage-footer">
+                <button type="button" class="btn-hud-action btn-reveal-now" id="btn-reveal-now" onclick="revealAnswer(true)" style="display:none;">看答案</button>
+                <button type="button" class="btn-hud-action" onclick="openExitDialog()" style="margin-left: auto;">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    結束測驗
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. 結算儀表板 -->
+        <div id="result-view" class="result-dashboard">
+            <div class="result-card">
+                <div class="result-score-ring" id="result-score-ring">0%</div>
+                <h2 id="result-title">測驗完成</h2>
+                <p id="result-desc">您已完成本輪字彙測驗。</p>
+
+                <div class="result-actions">
+                    <button type="button" class="btn-res-action btn-res-retry" onclick="restartSameQuiz()">
+                        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                        再測一次
+                    </button>
+                    <button type="button" class="btn-res-action btn-res-mistakes" id="btn-result-mistakes" onclick="startMistakesOnly()" style="display:none;">
+                        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+                        錯題訂正 (<span id="result-mistake-count">0</span>)
+                    </button>
+                    <button type="button" class="btn-res-action btn-res-shelf" onclick="location.href='../materials.html'">
+                        返回教材書架
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/supabase-config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/components.js"></script>
+
+    <script>
+        // --- Logic Modal 系統 ---
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-logic-confirm danger';
+                } else if (options.type === 'success') {
+                    icon.style.background = '#eaf8f0';
+                    icon.style.color = '#166534';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                } else {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) options.onConfirm();
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth; // trigger reflow
+                overlay.classList.add('show');
+            }
+        };
+
+        const state = {
+            rawWords: [],
+            favs: new Set(),
+
+            scope: 'all',
+            modes: new Set(['en2ch', 'ch2en']),
+            countWanted: 20,
+
+            quizQueue: [],
+            currentIndex: 0,
+            score: 0,
+            currentQ: null,
+            activeType: null,
+            answered: false,
+            timer: null,
+            timeLeft: 10,
+            sessionMistakes: []
+        };
+
+        const STORAGE_KEY_FAVS = 'my_favs';
+        const STORAGE_KEY_MISTAKES = 'english_mistakes';
+
+        const GRAMMAR_PLACEHOLDERS = new Set([
+            'sb', 'sb.', 'sth', 'sth.', 'oneself', "one's", 'someone', 'something',
+            'swh', 'swh.', 'v', 'v.', 'v-ing', 'n', 'n.', 'adj', 'adj.', 'adv', 'adv.',
+            'p.p.', 'etc', 'etc.'
+        ]);
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            state.favs = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || '[]'));
+
+            const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
+            let selLessons = [];
+            try {
+                selLessons = sessionRaw ? JSON.parse(sessionRaw) : [];
+            } catch (e) {
+                selLessons = [];
+            }
+
+            if (!Array.isArray(selLessons) || selLessons.length === 0) {
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('no-selection-state').style.display = 'flex';
+                return;
+            }
+
+            try {
+                if (!window.supabaseClient) throw new Error("資料庫連線尚未就緒。");
+
+                const targetIds = selLessons
+                    .map(sel => typeof sel === 'string' ? sel : sel.id)
+                    .filter(Boolean);
+                if (targetIds.length === 0) throw new Error("課程識別碼遺失，請返回書架重新選取。");
+
+                const { data: dbLessons, error } = await window.supabaseClient
+                    .from('english_lessons')
+                    .select('id, source_id, unit_name, title, vocabulary')
+                    .in('id', targetIds)
+                    .eq('is_published', true);
+
+                if (error) throw error;
+
+                state.rawWords = [];
+                selLessons.forEach(sel => {
+                    const selectedId = typeof sel === 'string' ? sel : sel.id;
+                    const matched = (dbLessons || []).find(l => l.id === selectedId);
+                    if (matched && Array.isArray(matched.vocabulary)) {
+                        matched.vocabulary.forEach(v => {
+                            state.rawWords.push({
+                                ...v,
+                                source: typeof sel === 'string' ? matched.source_id : (sel.source || matched.source_id),
+                                lesson: matched.unit_name || matched.title
+                            });
+                        });
+                    }
+                });
+
+                if (state.rawWords.length === 0) {
+                    document.getElementById('loading-state').style.display = 'none';
+                    const noSel = document.getElementById('no-selection-state');
+                    noSel.querySelector('h3').innerText = "所選課程無可用題庫";
+                    noSel.querySelector('p').innerText = "勾選的課程目前無單字資料，請返回書架更換。";
+                    noSel.style.display = 'flex';
+                    return;
+                }
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('setup-view').style.display = 'block';
+
+                updateEligibleCount();
+                bindKeyboardShortcuts();
+
+            } catch (err) {
+                console.error("載入失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${err.message || "載入失敗"}</span>`;
+            }
+        }
+
+        function setScope(type) {
+            state.scope = type;
+            document.getElementById('seg-all').classList.toggle('active', type === 'all');
+            document.getElementById('seg-fav').classList.toggle('active', type === 'fav');
+            updateEligibleCount();
+        }
+
+        function setCount(num) {
+            state.countWanted = num;
+            document.querySelectorAll('.segmented-bar .seg-btn').forEach(b => {
+                if (b.id && b.id.startsWith('num-')) b.classList.remove('active');
+            });
+            document.getElementById(`num-${num}`).classList.add('active');
+        }
+
+        function toggleModeTile(mode) {
+            if (state.modes.has(mode)) {
+                if (state.modes.size <= 1) return;
+                state.modes.delete(mode);
+                document.getElementById(`tile-${mode}`).classList.remove('selected');
+            } else {
+                state.modes.add(mode);
+                document.getElementById(`tile-${mode}`).classList.add('selected');
+            }
+        }
+
+        function getEligibleWords() {
+            const includePhrases = document.getElementById('phrase-switch').checked;
+
+            return state.rawWords.filter(w => {
+                if (state.scope === 'fav' && !state.favs.has(w.word)) return false;
+
+                const isPhrase = Boolean(w.is_phrase) || (w.pos && w.pos.toLowerCase().includes('phr'));
+                if (!includePhrases && isPhrase) return false;
+
+                return true;
+            });
+        }
+
+        function updateEligibleCount() {
+            const list = getEligibleWords();
+            document.getElementById('scope-count-badge').innerText = `${list.length} 個單字可測驗`;
+        }
+
+        function startQuizSession() {
+            const eligible = getEligibleWords();
+            if (eligible.length === 0) {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '無可用單字',
+                    desc: '目前設定範圍內無可用單字！請調整測驗範圍或類型。',
+                    showCancel: false,
+                    confirmText: '我知道了'
+                });
+                return;
+            }
+
+            const shuffled = shuffle([...eligible]);
+            const targetCount = state.countWanted === 'all' ? shuffled.length : Math.min(state.countWanted, shuffled.length);
+            
+            state.quizQueue = shuffled.slice(0, targetCount);
+            state.sessionMistakes = [];
+            launchStage();
+        }
+
+        function startMistakesOnly() {
+            if (state.sessionMistakes.length === 0) return;
+            state.quizQueue = shuffle([...state.sessionMistakes]);
+            state.sessionMistakes = [];
+            launchStage();
+        }
+
+        function restartSameQuiz() {
+            state.quizQueue = shuffle([...state.quizQueue]);
+            state.sessionMistakes = [];
+            launchStage();
+        }
+
+        function launchStage() {
+            state.currentIndex = 0;
+            state.score = 0;
+
+            document.getElementById('setup-view').style.display = 'none';
+            document.getElementById('result-view').style.display = 'none';
+            document.getElementById('quiz-view').style.display = 'block';
+
+            renderStageQuestion();
+        }
+
+        function renderStageQuestion() {
+            state.answered = false;
+            clearInterval(state.timer);
+
+            if (state.currentIndex >= state.quizQueue.length) {
+                concludeQuiz();
+                return;
+            }
+
+            const q = state.quizQueue[state.currentIndex];
+            state.currentQ = q;
+
+            const activeModes = Array.from(state.modes);
+            state.activeType = activeModes[Math.floor(Math.random() * activeModes.length)];
+
+            const progress = (state.currentIndex / state.quizQueue.length) * 100;
+            document.getElementById('hud-progress-bar').style.width = `${progress}%`;
+            document.getElementById('hud-progress-text').innerText = `${state.currentIndex + 1} / ${state.quizQueue.length}`;
+
+            const timerEl = document.getElementById('hud-timer');
+            timerEl.classList.remove('danger');
+            state.timeLeft = (state.activeType === 'spell') ? 25 : 10;
+            document.getElementById('timer-text').innerText = `${state.timeLeft}s`;
+
+            const posText = (q.pos || '').trim();
+            const hasPhr = posText.toLowerCase().includes('phr');
+            const showPhrase = Boolean(q.is_phrase) && !hasPhr;
+
+            document.getElementById('stage-pos').innerText = posText || '單字';
+            document.getElementById('stage-phrase-pill').style.display = showPhrase ? 'inline-block' : 'none';
+
+            const qTitle = document.getElementById('stage-q-text');
+            const optGrid = document.getElementById('option-grid');
+            const spellStage = document.getElementById('spell-stage');
+            const btnReveal = document.getElementById('btn-reveal-now');
+
+            optGrid.innerHTML = '';
+            document.getElementById('spell-ans-reveal').className = 'spell-ans-reveal';
+
+            if (state.activeType === 'en2ch') {
+                qTitle.innerText = q.word;
+                optGrid.style.display = 'grid';
+                spellStage.style.display = 'none';
+                btnReveal.style.display = 'none';
+
+                renderOptionTiles(q.chinese, true);
+            } else if (state.activeType === 'ch2en') {
+                qTitle.innerText = q.chinese;
+                optGrid.style.display = 'grid';
+                spellStage.style.display = 'none';
+                btnReveal.style.display = 'none';
+
+                renderOptionTiles(q.word, false);
+            } else {
+                qTitle.innerText = q.chinese;
+                optGrid.style.display = 'none';
+                spellStage.style.display = 'block';
+                btnReveal.style.display = 'inline-flex';
+
+                renderSpellOrBlocks(q);
+            }
+
+            startStageTimer();
+        }
+
+        function renderOptionTiles(correctAns, isChinese) {
+            const key = isChinese ? 'chinese' : 'word';
+            const grid = document.getElementById('option-grid');
+
+            const distractors = state.rawWords
+                .filter(w => w[key] !== correctAns)
+                .map(w => w[key]);
+
+            const uniqueDistractors = shuffle(Array.from(new Set(distractors))).slice(0, 3);
+            const choices = shuffle([correctAns, ...uniqueDistractors]);
+            const keyBadges = ['A', 'B', 'C', 'D'];
+
+            choices.forEach((text, i) => {
+                const tile = document.createElement('div');
+                tile.className = 'option-tile';
+                tile.dataset.key = keyBadges[i];
+                tile.onclick = () => handleTileAnswer(text, correctAns, tile);
+
+                tile.innerHTML = `
+                    <span class="option-text">${escapeHtml(text)}</span>
+                    <span class="option-key-badge">${keyBadges[i]}</span>
+                `;
+                grid.appendChild(tile);
+            });
+        }
+
+        // =========================================================
+        // 智慧片語積木填空與完整寬度適應
+        // =========================================================
+
+        function renderSpellOrBlocks(q) {
+            const wrapper = document.getElementById('phrase-blocks-wrapper');
+            wrapper.innerHTML = '';
+
+            let blocks = null;
+            if (Array.isArray(q.blocks) && q.blocks.length > 0) {
+                blocks = q.blocks;
+            } else {
+                blocks = autoParsePhraseBlocks(q.word);
+            }
+
+            blocks.forEach((b) => {
+                if (b.type === 'text') {
+                    const span = document.createElement('span');
+                    span.className = 'block-fixed-text';
+                    span.textContent = b.content;
+                    wrapper.appendChild(span);
+                } else {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'block-input-blank';
+                    input.dataset.answer = b.answer.trim().toLowerCase();
+                    input.autocomplete = 'off';
+                    input.spellcheck = false;
+
+                    const len = b.answer.trim().length;
+                    input.style.setProperty('--char-len', Math.max(len, 4));
+                    input.maxLength = len + 12;
+
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === ' ' || e.key === 'Enter') {
+                            e.preventDefault();
+                            focusNextOrSubmit(input);
+                        } else if (e.key === 'Backspace' && input.value === '') {
+                            focusPrevBlank(input);
+                        }
+                    });
+
+                    wrapper.appendChild(input);
+                }
+            });
+
+            setTimeout(() => {
+                const firstInput = wrapper.querySelector('.block-input-blank');
+                if (firstInput) firstInput.focus();
+            }, 80);
+        }
+
+        function autoParsePhraseBlocks(rawWord) {
+            const text = (rawWord || '').trim();
+            if (!text) return [{ type: 'blank', answer: '' }];
+
+            const tokens = text.match(/\([^)]*\)|\[[^\]]*\]|\.{2,3}|…|~|\+|\/|[^\s()\[\]~+./…]+|\S+/g) || [];
+            const blocks = [];
+
+            tokens.forEach(token => {
+                const clean = token.trim();
+                if (!clean) return;
+
+                const lower = clean.toLowerCase();
+                const isSymbol = /^(\.{2,3}|…|~|\+|\/|-)$/.test(clean);
+                const isParentheses = /^[\(\[][^\)\]]+[\)\]]$/.test(clean);
+                const isGrammarWord = GRAMMAR_PLACEHOLDERS.has(lower) || 
+                                     lower.includes('sb') || 
+                                     lower.includes('sth') || 
+                                     lower.includes("one's") || 
+                                     lower.includes('v-ing');
+
+                if (isSymbol || isParentheses || isGrammarWord) {
+                    blocks.push({ type: 'text', content: clean });
+                } else {
+                    blocks.push({ type: 'blank', answer: clean });
+                }
+            });
+
+            if (!blocks.some(b => b.type === 'blank')) {
+                blocks[blocks.length - 1].type = 'blank';
+                blocks[blocks.length - 1].answer = blocks[blocks.length - 1].content;
+            }
+
+            return blocks;
+        }
+
+        function focusNextOrSubmit(currentInput) {
+            const blanks = Array.from(document.querySelectorAll('.block-input-blank'));
+            const idx = blanks.indexOf(currentInput);
+
+            if (idx < blanks.length - 1) {
+                blanks[idx + 1].focus();
+            } else {
+                handleSpellSubmit();
+            }
+        }
+
+        function focusPrevBlank(currentInput) {
+            const blanks = Array.from(document.querySelectorAll('.block-input-blank'));
+            const idx = blanks.indexOf(currentInput);
+
+            if (idx > 0) {
+                blanks[idx - 1].focus();
+            }
+        }
+
+        function handleTileAnswer(selected, correct, clickedTile) {
+            if (state.answered) return;
+            state.answered = true;
+            clearInterval(state.timer);
+
+            const isCorrect = (selected === correct);
+
+            if (isCorrect) {
+                state.score++;
+                clickedTile.classList.add('correct');
+            } else {
+                clickedTile.classList.add('wrong');
+                recordMistake();
+                document.querySelectorAll('.option-tile').forEach(t => {
+                    if (t.querySelector('.option-text').innerText === correct) {
+                        t.classList.add('correct');
+                    }
+                });
+            }
+
+            document.querySelectorAll('.option-tile').forEach(t => t.style.pointerEvents = 'none');
+
+            setTimeout(() => {
+                state.currentIndex++;
+                renderStageQuestion();
+            }, isCorrect ? 850 : 1800);
+        }
+
+        function handleSpellSubmit() {
+            if (state.answered) return;
+            revealAnswer(false);
+        }
+
+        function revealAnswer(isGiveUp = false) {
+            if (state.answered) return;
+            state.answered = true;
+            clearInterval(state.timer);
+
+            const feedback = document.getElementById('spell-ans-reveal');
+            const displayAns = state.currentQ.standard_ans || state.currentQ.word;
+
+            if (state.activeType === 'spell') {
+                const blanks = document.querySelectorAll('.block-input-blank');
+                let allCorrect = true;
+
+                if (blanks.length > 0) {
+                    blanks.forEach(input => {
+                        const userVal = input.value.trim().toLowerCase();
+                        const correctVal = input.dataset.answer.trim().toLowerCase();
+
+                        if (userVal !== correctVal && !isGiveUp) {
+                            allCorrect = false;
+                            input.classList.add('wrong'); 
+                        } else if (!isGiveUp) {
+                            input.classList.add('correct');
+                        }
+                    });
+                } else {
+                    allCorrect = false;
+                }
+
+                if (isGiveUp) allCorrect = false;
+
+                if (allCorrect) {
+                    state.score++;
+                    feedback.innerText = `正確！答案：${displayAns}`;
+                    feedback.className = 'spell-ans-reveal correct';
+                } else {
+                    recordMistake();
+                    feedback.innerText = `標準答案：${displayAns}`;
+                    feedback.className = 'spell-ans-reveal wrong';
+                }
+
+                blanks.forEach(i => i.disabled = true);
+
+                setTimeout(() => {
+                    blanks.forEach(i => i.disabled = false);
+                    state.currentIndex++;
+                    renderStageQuestion();
+                }, allCorrect ? 900 : 2200);
+
+            } else {
+                recordMistake();
+                const correct = (state.activeType === 'en2ch') ? state.currentQ.chinese : state.currentQ.word;
+                document.querySelectorAll('.option-tile').forEach(t => {
+                    if (t.querySelector('.option-text').innerText === correct) t.classList.add('correct');
+                });
+                setTimeout(() => {
+                    state.currentIndex++;
+                    renderStageQuestion();
+                }, 1800);
+            }
+        }
+
+        function recordMistake() {
+            if (!state.sessionMistakes.some(w => w.word === state.currentQ.word)) {
+                state.sessionMistakes.push(state.currentQ);
+            }
+
+            const mistakes = JSON.parse(localStorage.getItem(STORAGE_KEY_MISTAKES) || '[]');
+            if (!mistakes.includes(state.currentQ.word)) {
+                mistakes.push(state.currentQ.word);
+                localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(mistakes));
+            }
+        }
+
+        function startStageTimer() {
+            const badge = document.getElementById('hud-timer');
+            const text = document.getElementById('timer-text');
+
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                text.innerText = `${state.timeLeft}s`;
+
+                if (state.timeLeft <= 3) {
+                    badge.classList.add('danger');
+                }
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timer);
+                    revealAnswer(true);
+                }
+            }, 1000);
+        }
+
+        function concludeQuiz() {
+            clearInterval(state.timer);
+            document.getElementById('quiz-view').style.display = 'none';
+            document.getElementById('result-view').style.display = 'block';
+
+            const percentage = Math.round((state.score / state.quizQueue.length) * 100);
+            document.getElementById('result-score-ring').innerText = `${percentage}%`;
+
+            const titleEl = document.getElementById('result-title');
+            const descEl = document.getElementById('result-desc');
+            const mistakeBtn = document.getElementById('btn-result-mistakes');
+
+            if (percentage === 100) {
+                titleEl.innerText = "完美全對！";
+                descEl.innerText = `答對 ${state.score} 題，全數掌握毫無破綻。`;
+                mistakeBtn.style.display = 'none';
+            } else {
+                titleEl.innerText = "測驗完成";
+                descEl.innerText = `總計答對 ${state.score} / ${state.quizQueue.length} 題。`;
+                mistakeBtn.style.display = 'inline-flex';
+                document.getElementById('result-mistake-count').innerText = state.sessionMistakes.length;
+            }
+        }
+
+        function speakCurrent() {
+            if (!state.currentQ || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(state.currentQ.word);
+            u.lang = 'en-US';
+            u.rate = 1.0;
+            window.speechSynthesis.speak(u);
+        }
+
+        function bindKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('quiz-view').style.display !== 'block') return;
+                if (state.activeType === 'spell') return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    speakCurrent();
+                    return;
+                }
+
+                const keyMap = {
+                    'KeyA': 0, 'Digit1': 0,
+                    'KeyB': 1, 'Digit2': 1,
+                    'KeyC': 2, 'Digit3': 2,
+                    'KeyD': 3, 'Digit4': 3
+                };
+
+                const index = keyMap[e.code];
+                if (index !== undefined) {
+                    const tiles = document.querySelectorAll('.option-tile');
+                    if (tiles[index] && !state.answered) {
+                        tiles[index].click();
+                    }
+                }
+            });
+        }
+
+        function openExitDialog() {
+            clearInterval(state.timer);
+            LogicModal.show({
+                type: 'danger',
+                title: '確定結束測驗？',
+                desc: '即將終止當前作答進度並直接結算成績。',
+                confirmText: '確認結束',
+                cancelText: '繼續作答',
+                onConfirm: () => {
+                    concludeQuiz();
+                },
+                onCancel: () => {
+                    if (!state.answered) startStageTimer();
+                }
+            });
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

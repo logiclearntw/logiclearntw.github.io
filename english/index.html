@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="樂知學英文學科，從教材書架、單字圖鑑、測驗中心到即時對戰，全方位提升英語能力。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>英文學科｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        .subject-hero { background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%); border: 1px solid var(--color-border); border-radius: var(--radius-large); padding: 36px 40px; margin-bottom: 32px; box-shadow: var(--shadow-small); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .subject-hero-content h1 { margin: 0 0 8px; font-size: 28px; font-weight: 750; color: var(--color-text); }
+        .subject-hero-content p { margin: 0; font-size: 15px; color: var(--color-text-secondary); }
+        .subject-hero-icon { width: 72px; height: 72px; border-radius: 20px; background: var(--color-primary-light); color: var(--color-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .hub-card { position: relative; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-large); padding: 32px; display: flex; flex-direction: column; text-decoration: none; color: var(--color-text); box-shadow: var(--shadow-small); transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal); overflow: hidden; }
+        .hub-card:hover:not(.disabled) { transform: translateY(-4px); border-color: #cbdce9; box-shadow: var(--shadow-medium); }
+        .hub-card-icon { width: 56px; height: 56px; border-radius: 14px; background: var(--color-primary-light); color: var(--color-primary); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+        .hub-card h3 { margin: 0 0 8px; font-size: 19px; font-weight: 750; line-height: 1.35; }
+        .hub-card p { margin: 0; font-size: 14px; color: var(--color-text-secondary); line-height: 1.55; }
+        .hub-badge { position: absolute; top: 20px; right: 20px; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; background: var(--color-primary-light); color: var(--color-primary); }
+        .hub-badge.hot { background: #fff1ef; color: #d16a5d; }
+        @media (max-width: 700px) {
+            .subject-hero { padding: 24px; flex-direction: column-reverse; align-items: flex-start; gap: 16px; }
+            .hub-grid { grid-template-columns: 1fr; }
+            .hub-card { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="英文學科"></header>
+
+    <main class="site-main">
+        <div class="subject-hero">
+            <div class="subject-hero-content">
+                <h1>探索英文世界</h1>
+                <p>從教材書架、單字圖鑑、測驗中心到即時對戰，循序漸進提升您的英語綜合實力。</p>
+            </div>
+            <div class="subject-hero-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6.5 20L10.75 4H13.25L17.5 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M8.35 14H15.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="hub-grid">
+            <a href="materials.html" class="hub-card">
+                <span class="hub-badge">Textbook</span>
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 8H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 12H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+                <h3>學習教材與書架</h3>
+                <p>管理您的個人化書架、複習校內版本課文與單字，支援多選與動態模式切換。</p>
+            </a>
+
+            <a href="vocabulary.html" class="hub-card">
+                <span class="hub-badge hot">7000 單</span>
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7H20M4 12H20M4 17H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+                <h3>單字探索圖鑑</h3>
+                <p>完整收錄 7000 單字庫，提供詳細說明、詞性變化、例句與發音支援。</p>
+            </a>
+
+            <a href="battle.html" class="hub-card">
+                <span class="hub-badge hot">PvP</span>
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+                <h3>單字知識王</h3>
+                <p>與好友進行即時連線對戰，挑戰你的反應速度、單字量與連續答對 Combo。</p>
+            </a>
+        </div>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+</body>
+</html>

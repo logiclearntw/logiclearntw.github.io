@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學全科測驗中心，集中管理英文單字、克漏字、翻譯與國文註釋測驗，隨時檢測學習成果。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>測驗中心｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 全科測驗中心 (quiz/index.html)
+           ========================================================= */
+
+        :root {
+            --subject-en: #0b76d1;
+            --subject-en-dark: #075da8;
+            --subject-en-light: #eaf5ff;
+            --subject-en-border: #bfdbfe;
+
+            --subject-cn: #d16a5d;
+            --subject-cn-dark: #b54f43;
+            --subject-cn-light: #fef2f2;
+            --subject-cn-border: #fecaca;
+
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 24px 20px 100px;
+        }
+
+        /* --- 1. 頂部總覽 Hero 卡 (簽到卡 DNA) --- */
+        .quiz-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            padding: 30px 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -65px;
+            right: -50px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: rgba(11, 118, 209, 0.055);
+            pointer-events: none;
+        }
+
+        .quiz-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -80px;
+            left: -55px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--subject-en-light);
+            color: var(--subject-en);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-desc {
+            margin: 0;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .hero-stats-row {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat-box {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid #dce7f0;
+            border-radius: 14px;
+            padding: 12px 18px;
+            min-width: 104px;
+            text-align: center;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        a.hero-stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-small);
+            border-color: var(--subject-en-border);
+        }
+
+        .stat-num {
+            font-size: 26px;
+            font-weight: 900;
+            line-height: 1.1;
+            font-family: monospace;
+            color: var(--subject-en);
+        }
+
+        .hero-stat-box.cn .stat-num { color: var(--subject-cn); }
+        .hero-stat-box.mistakes .stat-num { color: var(--danger-color); }
+
+        .stat-label {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+
+        /* --- 2. 學科篩選列 --- */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .subject-tabs {
+            display: flex;
+            background: #e9eef4;
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .btn-subj-tab {
+            border: none;
+            background: transparent;
+            padding: 8px 18px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-subj-tab:hover { color: var(--color-text); }
+        .btn-subj-tab.active {
+            background: #fff;
+            color: var(--color-text);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        /* --- 3. 測驗模組網格 --- */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .quiz-module-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 26px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .quiz-module-card:hover {
+            border-color: #cbdce9;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .module-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .module-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .module-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: var(--subject-en-light);
+            color: var(--subject-en);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .quiz-module-card.theme-cn .module-icon-box {
+            background: var(--subject-cn-light);
+            color: var(--subject-cn);
+        }
+
+        .module-icon-box svg {
+            width: 22px !important;
+            height: 22px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .module-title-text h2 {
+            margin: 0 0 3px;
+            font-size: 18px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+        }
+
+        .module-title-text p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.45;
+        }
+
+        .module-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--subject-en-light);
+            color: var(--subject-en);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .quiz-module-card.theme-cn .module-badge {
+            background: var(--subject-cn-light);
+            color: var(--subject-cn);
+        }
+
+        /* 課程範圍選取區 */
+        .scope-selector-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .scope-box-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .scope-box-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            letter-spacing: 0.03em;
+        }
+
+        .btn-mini-select-all {
+            background: transparent;
+            border: none;
+            color: var(--subject-en);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+        .btn-mini-select-all:hover { background: var(--subject-en-light); }
+        .theme-cn .btn-mini-select-all { color: var(--subject-cn); }
+        .theme-cn .btn-mini-select-all:hover { background: var(--subject-cn-light); }
+
+        .lesson-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 132px;
+            overflow-y: auto;
+            padding: 2px 0;
+        }
+
+        .lesson-chip {
+            padding: 5px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .lesson-chip:hover {
+            border-color: var(--subject-en);
+            color: var(--subject-en);
+        }
+
+        .lesson-chip.selected {
+            background: var(--subject-en);
+            border-color: var(--subject-en);
+            color: #fff;
+        }
+
+        .theme-cn .lesson-chip:hover {
+            border-color: var(--subject-cn);
+            color: var(--subject-cn);
+        }
+        .theme-cn .lesson-chip.selected {
+            background: var(--subject-cn);
+            border-color: var(--subject-cn);
+            color: #fff;
+        }
+
+        .scope-empty-msg {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .link-goto-dl {
+            color: var(--subject-en);
+            font-weight: 800;
+            font-size: 12.5px;
+            text-decoration: none;
+        }
+        .link-goto-dl:hover { text-decoration: underline; }
+        .theme-cn .link-goto-dl { color: var(--subject-cn); }
+
+        /* 國文測驗額外設定列 */
+        .cn-quiz-options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mini-seg-group {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 8px;
+            gap: 2px;
+        }
+
+        .btn-mini-seg {
+            border: none;
+            background: transparent;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        .btn-mini-seg.active {
+            background: #fff;
+            color: var(--subject-cn);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .module-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .module-status-text {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        .btn-start-module {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: var(--subject-en);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+            flex-shrink: 0;
+        }
+
+        .btn-start-module:hover:not(:disabled) {
+            background: var(--subject-en-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(11, 118, 209, 0.28);
+        }
+
+        .btn-start-module:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-start-module svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .theme-cn .btn-start-module {
+            background: var(--subject-cn);
+            box-shadow: 0 4px 12px rgba(209, 106, 93, 0.2);
+        }
+        .theme-cn .btn-start-module:hover:not(:disabled) {
+            background: var(--subject-cn-dark);
+            box-shadow: 0 6px 16px rgba(209, 106, 93, 0.28);
+        }
+
+        /* --- 4. 內建國文註釋測驗舞台 (CN Quiz Stage) --- */
+        .cn-quiz-stage {
+            display: none;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .quiz-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .hud-progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .hud-progress-labels { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 750; color: var(--color-text-secondary); }
+        .hud-progress-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .hud-progress-bar { height: 100%; width: 0%; background: var(--subject-cn); border-radius: 999px; transition: width 0.3s ease; }
+
+        .hud-timer-badge {
+            display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+            background: var(--color-surface); border: 1px solid var(--color-border); font-size: 13px;
+            font-weight: 800; color: var(--color-text); box-shadow: var(--shadow-small); flex-shrink: 0;
+            min-width: 68px; justify-content: center;
+        }
+        .hud-timer-badge svg { width: 14px !important; height: 14px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .hud-timer-badge.danger { background: var(--danger-light); border-color: #fca5a5; color: var(--danger-color); animation: pulseTimer 1s infinite; }
+
+        @keyframes pulseTimer { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        .stage-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
+            border: 1px solid var(--subject-cn-border);
+            border-radius: var(--radius-large);
+            padding: 36px 28px;
+            box-shadow: var(--shadow-medium);
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 170px;
+        }
+        .stage-card::before {
+            content: ""; position: absolute; top: -45px; right: -45px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(209, 106, 93, 0.05); pointer-events: none;
+        }
+
+        .stage-q-type {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--subject-cn);
+            background: var(--subject-cn-light);
+            border: 1px solid var(--subject-cn-border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-q-title {
+            font-size: 24px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
+            word-break: break-word;
+        }
+
+        .stage-q-source {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-tile {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            box-shadow: var(--shadow-small);
+            user-select: none;
+        }
+
+        .option-tile:hover:not(:disabled) {
+            border-color: var(--subject-cn);
+            background: #fffafa;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .option-text {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--color-text);
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .option-key-badge {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-tile.correct { border-color: var(--success-color) !important; background: var(--success-light) !important; }
+        .option-tile.correct .option-text { color: #166534; }
+        .option-tile.correct .option-key-badge { background: var(--success-color); color: #fff; border-color: var(--success-color); }
+
+        .option-tile.wrong { border-color: var(--danger-color) !important; background: var(--danger-light) !important; animation: shakeTile 0.3s ease; }
+        .option-tile.wrong .option-text { color: #991b1b; }
+        .option-tile.wrong .option-key-badge { background: var(--danger-color); color: #fff; border-color: var(--danger-color); }
+
+        @keyframes shakeTile { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+        .stage-footer { display: flex; justify-content: flex-end; }
+        .btn-hud-exit {
+            display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px;
+            font-size: 13.5px; font-weight: 750; border: 1px solid var(--color-border); background: var(--color-surface);
+            color: var(--color-text-secondary); cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-hud-exit:hover { border-color: var(--color-text); color: var(--color-text); }
+        .btn-hud-exit svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+
+        /* --- 5. 國文測驗結算儀表板 --- */
+        .cn-result-card {
+            display: none;
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 28px;
+            box-shadow: var(--shadow-small);
+            text-align: center;
+        }
+
+        .result-score-ring {
+            width: 96px; height: 96px; border-radius: 50%;
+            background: var(--subject-cn-light); border: 4px solid var(--subject-cn);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 18px; font-size: 26px; font-weight: 900; color: var(--subject-cn);
+        }
+
+        .cn-result-card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 850; color: var(--color-text); }
+        .cn-result-card p { margin: 0 0 24px; font-size: 14px; color: var(--color-text-secondary); }
+
+        .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-res-action {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 12px 18px; border-radius: 12px; font-size: 14px; font-weight: 800;
+            border: none; cursor: pointer; transition: all var(--transition-fast);
+        }
+        .btn-res-action svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .btn-res-retry { background: #f1f5f9; color: var(--color-text-secondary); }
+        .btn-res-retry:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-res-mistakes { background: var(--danger-light); color: var(--danger-color); border: 1px solid #fecaca; }
+        .btn-res-mistakes:hover { background: #fee2e2; }
+        .btn-res-hub { grid-column: 1 / -1; background: var(--subject-cn); color: #fff; margin-top: 4px; }
+        .btn-res-hub:hover { background: var(--subject-cn-dark); }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--subject-en-light); color: var(--subject-en);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer;
+        }
+        .btn-logic-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--subject-en); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer;
+        }
+        .btn-logic-confirm.danger { background: var(--danger-color); }
+
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 820px) {
+            .modules-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .quiz-hero-card { padding: 22px 18px; }
+            .hero-stats-row { width: 100%; }
+            .hero-stat-box { flex: 1; min-width: 0; padding: 10px 8px; }
+            .stat-num { font-size: 22px; }
+            .quiz-module-card { padding: 20px 18px; }
+            .option-grid { grid-template-columns: 1fr; }
+            .stage-q-title { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="測驗中心" data-back-url="../index.html"></header>
+
+    <main class="page-container">
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在同步您的已收錄課程與測驗題庫...</div>
+        </div>
+
+        <!-- 視圖一：測驗調度總覽 -->
+        <div id="hub-view" style="display: none;">
+            <!-- 頂部總覽卡 -->
+            <section class="quiz-hero-card">
+                <div class="hero-left">
+                    <span class="hero-pill">學習成果檢測</span>
+                    <h1 class="hero-title">全科測驗中心</h1>
+                    <p class="hero-desc">集中調度您已收錄的英文與國文課次，一鍵啟動跨單元綜合練習。</p>
+                </div>
+
+                <div class="hero-stats-row">
+                    <div class="hero-stat-box">
+                        <div class="stat-num" id="stat-en-count">0</div>
+                        <div class="stat-label">英文已收錄課次</div>
+                    </div>
+                    <div class="hero-stat-box cn">
+                        <div class="stat-num" id="stat-cn-count">0</div>
+                        <div class="stat-label">國文已收錄課次</div>
+                    </div>
+                    <a href="../mistakes/index.html" class="hero-stat-box mistakes" title="前往錯題紀錄中心">
+                        <div class="stat-num" id="stat-mistake-count">0</div>
+                        <div class="stat-label">待複習錯題</div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 學科切換過濾 -->
+            <div class="filter-bar">
+                <div class="subject-tabs">
+                    <button type="button" class="btn-subj-tab active" onclick="filterSubject('all', this)">全部學科</button>
+                    <button type="button" class="btn-subj-tab" onclick="filterSubject('english', this)">英文科</button>
+                    <button type="button" class="btn-subj-tab" onclick="filterSubject('chinese', this)">國文科</button>
+                </div>
+            </div>
+
+            <!-- 測驗模組網格 -->
+            <div class="modules-grid">
+                <!-- 1. 英文單字綜合測驗 -->
+                <section class="quiz-module-card" data-subject="english">
+                    <div class="module-head">
+                        <div class="module-title-group">
+                            <div class="module-icon-box">
+                                <svg viewBox="0 0 24 24"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"></path></svg>
+                            </div>
+                            <div class="module-title-text">
+                                <h2>英文單字綜合測驗</h2>
+                                <p>支援英選中、中選英與片語積木拼字，支援跨課混合出題。</p>
+                            </div>
+                        </div>
+                        <span class="module-badge">多課次</span>
+                    </div>
+
+                    <div class="scope-selector-box">
+                        <div class="scope-box-header">
+                            <span class="scope-box-label">選擇測驗課次範圍</span>
+                            <button type="button" class="btn-mini-select-all" id="btn-all-en-vocab" onclick="toggleSelectAll('en-vocab')">全選</button>
+                        </div>
+                        <div class="lesson-chips-wrap" id="chips-en-vocab"></div>
+                    </div>
+
+                    <div class="module-footer">
+                        <span class="module-status-text" id="status-en-vocab">尚未選取課次</span>
+                        <button type="button" class="btn-start-module" id="start-en-vocab" disabled onclick="launchEnglishQuiz('words')">
+                            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            前往測驗
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2. 國文註釋隨堂測驗 -->
+                <section class="quiz-module-card theme-cn" data-subject="chinese">
+                    <div class="module-head">
+                        <div class="module-title-group">
+                            <div class="module-icon-box">
+                                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            </div>
+                            <div class="module-title-text">
+                                <h2>國文註釋隨堂測驗</h2>
+                                <p>依據課本重要字詞註釋隨機出題，支援釋義雙向配對練習。</p>
+                            </div>
+                        </div>
+                        <span class="module-badge">即時開考</span>
+                    </div>
+
+                    <div class="scope-selector-box">
+                        <div class="scope-box-header">
+                            <span class="scope-box-label">選擇測驗課次範圍</span>
+                            <button type="button" class="btn-mini-select-all" id="btn-all-cn-anno" onclick="toggleSelectAll('cn-anno')">全選</button>
+                        </div>
+                        <div class="lesson-chips-wrap" id="chips-cn-anno"></div>
+
+                        <div class="cn-quiz-options-row">
+                            <div class="mini-seg-group" id="cn-mode-seg">
+                                <button type="button" class="btn-mini-seg active" onclick="setCnMode('mixed', this)">混合</button>
+                                <button type="button" class="btn-mini-seg" onclick="setCnMode('term2mean', this)">詞選義</button>
+                                <button type="button" class="btn-mini-seg" onclick="setCnMode('mean2term', this)">義選詞</button>
+                            </div>
+                            <div class="mini-seg-group" id="cn-count-seg">
+                                <button type="button" class="btn-mini-seg active" onclick="setCnCount(10, this)">10 題</button>
+                                <button type="button" class="btn-mini-seg" onclick="setCnCount(20, this)">20 題</button>
+                                <button type="button" class="btn-mini-seg" onclick="setCnCount('all', this)">全部</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="module-footer">
+                        <span class="module-status-text" id="status-cn-anno">尚未選取課次</span>
+                        <button type="button" class="btn-start-module" id="start-cn-anno" disabled onclick="startChineseQuiz()">
+                            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            開始測驗
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3. 英文動態克漏字測驗 -->
+                <section class="quiz-module-card" data-subject="english">
+                    <div class="module-head">
+                        <div class="module-title-group">
+                            <div class="module-icon-box">
+                                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                            </div>
+                            <div class="module-title-text">
+                                <h2>英文動態克漏字</h2>
+                                <p>智慧上下文挖空引擎，訓練文意理解與介系詞語感判斷。</p>
+                            </div>
+                        </div>
+                        <span class="module-badge">單課練習</span>
+                    </div>
+
+                    <div class="scope-selector-box">
+                        <div class="scope-box-header">
+                            <span class="scope-box-label">點選要練習的課次</span>
+                        </div>
+                        <div class="lesson-chips-wrap" id="chips-en-cloze"></div>
+                    </div>
+
+                    <div class="module-footer">
+                        <span class="module-status-text" id="status-en-cloze">請點選一個課次</span>
+                        <button type="button" class="btn-start-module" id="start-en-cloze" disabled onclick="launchEnglishQuiz('cloze')">
+                            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            前往測驗
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4. 英文句型翻譯測驗 -->
+                <section class="quiz-module-card" data-subject="english">
+                    <div class="module-head">
+                        <div class="module-title-group">
+                            <div class="module-icon-box">
+                                <svg viewBox="0 0 24 24"><path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+                            </div>
+                            <div class="module-title-text">
+                                <h2>英文句型翻譯測驗</h2>
+                                <p>完整中翻英拼寫實戰，支援多重替換答案與紅筆原地批改。</p>
+                            </div>
+                        </div>
+                        <span class="module-badge">單課練習</span>
+                    </div>
+
+                    <div class="scope-selector-box">
+                        <div class="scope-box-header">
+                            <span class="scope-box-label">點選要練習的課次</span>
+                        </div>
+                        <div class="lesson-chips-wrap" id="chips-en-trans"></div>
+                    </div>
+
+                    <div class="module-footer">
+                        <span class="module-status-text" id="status-en-trans">請點選一個課次</span>
+                        <button type="button" class="btn-start-module" id="start-en-trans" disabled onclick="launchEnglishQuiz('translation')">
+                            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            前往測驗
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- 視圖二：內建國文註釋測驗舞台 -->
+        <section id="cn-quiz-stage" class="cn-quiz-stage">
+            <div class="quiz-hud">
+                <div class="hud-progress-wrap">
+                    <div class="hud-progress-labels">
+                        <span>國文註釋測驗進度</span>
+                        <span id="hud-progress-text">1 / 10</span>
+                    </div>
+                    <div class="hud-progress-track">
+                        <div class="hud-progress-bar" id="hud-progress-bar"></div>
+                    </div>
+                </div>
+                <div class="hud-timer-badge" id="hud-timer">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span id="timer-text">12s</span>
+                </div>
+            </div>
+
+            <div class="stage-card">
+                <span class="stage-q-type" id="stage-q-type">看詞語選釋義</span>
+                <div class="stage-q-title" id="stage-q-text">--</div>
+                <div class="stage-q-source" id="stage-q-source">--</div>
+            </div>
+
+            <div class="option-grid" id="cn-option-grid"></div>
+
+            <div class="stage-footer">
+                <button type="button" class="btn-hud-exit" onclick="openExitDialog()">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    結束測驗
+                </button>
+            </div>
+        </section>
+
+        <!-- 視圖三：國文測驗結算儀表板 -->
+        <section id="cn-result-view" class="cn-result-card">
+            <div class="result-score-ring" id="cn-result-ring">0%</div>
+            <h2 id="cn-result-title">測驗完成</h2>
+            <p id="cn-result-desc">您已完成本輪國文註釋測驗。</p>
+
+            <div class="result-actions">
+                <button type="button" class="btn-res-action btn-res-retry" onclick="restartChineseQuiz()">
+                    <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                    再測一次
+                </button>
+                <button type="button" class="btn-res-action btn-res-mistakes" id="btn-cn-mistakes" onclick="startChineseMistakesOnly()" style="display:none;">
+                    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+                    錯題訂正 (<span id="cn-mistake-count">0</span>)
+                </button>
+                <button type="button" class="btn-res-action btn-res-hub" onclick="backToHub()">
+                    返回測驗中心
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- 全域互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/components.js"></script>
+
+    <script>
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-logic-confirm danger';
+                } else {
+                    icon.style.background = 'var(--subject-en-light)';
+                    icon.style.color = 'var(--subject-en)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-logic-confirm';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => { cleanup(); if (options.onCancel) options.onCancel(); };
+                confirmBtn.onclick = () => { cleanup(); if (options.onConfirm) options.onConfirm(); };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+            }
+        };
+
+        const state = {
+            enLessons: [],
+            cnLessons: [],
+
+            selEnVocab: new Set(),
+            selEnCloze: null,
+            selEnTrans: null,
+            selCnAnno: new Set(),
+
+            cnMode: 'mixed',
+            cnCount: 10,
+
+            // 國文註釋測驗進行態
+            cnPoolAll: [],
+            cnQueue: [],
+            cnIndex: 0,
+            cnScore: 0,
+            cnMistakes: [],
+            cnAnswered: false,
+            cnTimer: null,
+            cnTimeLeft: 12
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        function extractEnglishId(item) {
+            if (!item) return null;
+            if (typeof item === 'string') return item;
+            return item.id || item.lesson_id || null;
+        }
+
+        function extractChineseId(item) {
+            if (!item) return null;
+            if (typeof item === 'string') return item;
+            return item.lesson || item.id || null;
+        }
+
+        async function init() {
+            try {
+                // 若用戶已登入且本機尚無暫存，先同步雲端進度
+                let enDownloadIds = JSON.parse(localStorage.getItem('logic_learn_english_downloads') || '[]').map(extractEnglishId).filter(Boolean);
+                let cnDownloadIds = JSON.parse(localStorage.getItem('logic_learn_chinese_downloads') || '[]').map(extractChineseId).filter(Boolean);
+                let mistakesList = JSON.parse(localStorage.getItem('english_mistakes') || '[]');
+
+                if (window.supabaseClient) {
+                    const { data: { user } } = await window.supabaseClient.auth.getUser();
+                    if (user) {
+                        const { data: prog } = await window.supabaseClient
+                            .from('user_progress')
+                            .select('english_downloads, chinese_downloads, english_mistakes')
+                            .eq('user_id', user.id)
+                            .maybeSingle();
+
+                        if (prog) {
+                            const cloudEn = Array.isArray(prog.english_downloads) ? prog.english_downloads.map(extractEnglishId).filter(Boolean) : [];
+                            const cloudCn = Array.isArray(prog.chinese_downloads) ? prog.chinese_downloads.map(extractChineseId).filter(Boolean) : [];
+                            enDownloadIds = Array.from(new Set([...enDownloadIds, ...cloudEn]));
+                            cnDownloadIds = Array.from(new Set([...cnDownloadIds, ...cloudCn]));
+
+                            if (Array.isArray(prog.english_mistakes)) {
+                                mistakesList = Array.from(new Set([...mistakesList, ...prog.english_mistakes]));
+                            }
+                        }
+                    }
+
+                    // 平行取得英文與國文已下載課次詳情
+                    const queries = [
+                        window.supabaseClient.from('english_sources').select('id, name'),
+                        window.supabaseClient.from('chinese_sources').select('id, name')
+                    ];
+
+                    if (enDownloadIds.length > 0) {
+                        queries.push(
+                            window.supabaseClient
+                                .from('english_lessons')
+                                .select('id, source_id, unit_name, title, vocabulary, cloze_data, translations')
+                                .in('id', enDownloadIds)
+                                .eq('is_published', true)
+                        );
+                    } else {
+                        queries.push(Promise.resolve({ data: [] }));
+                    }
+
+                    if (cnDownloadIds.length > 0) {
+                        queries.push(
+                            window.supabaseClient
+                                .from('chinese_lessons')
+                                .select('id, source_id, unit_name, title, annotations')
+                                .in('id', cnDownloadIds)
+                                .eq('is_published', true)
+                        );
+                    } else {
+                        queries.push(Promise.resolve({ data: [] }));
+                    }
+
+                    const [enSrcRes, cnSrcRes, enLesRes, cnLesRes] = await Promise.all(queries);
+
+                    const enSrcMap = new Map((enSrcRes.data || []).map(s => [s.id, s.name]));
+                    const cnSrcMap = new Map((cnSrcRes.data || []).map(s => [s.id, s.name]));
+
+                    state.enLessons = (enLesRes.data || []).map(l => ({
+                        id: l.id,
+                        source_id: l.source_id,
+                        sourceName: enSrcMap.get(l.source_id) || '英文教材',
+                        unit_name: l.unit_name || '',
+                        title: l.title || l.unit_name || '',
+                        vocabulary: Array.isArray(l.vocabulary) ? l.vocabulary : [],
+                        hasCloze: Boolean(l.cloze_data && Array.isArray(l.cloze_data.blanks) && l.cloze_data.blanks.length > 0),
+                        translationsCount: Array.isArray(l.translations) ? l.translations.length : 0
+                    })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
+
+                    state.cnLessons = (cnLesRes.data || []).map(l => ({
+                        id: l.id,
+                        source_id: l.source_id,
+                        sourceName: cnSrcMap.get(l.source_id) || '國文教材',
+                        unit_name: l.unit_name || '',
+                        title: l.title || l.unit_name || '',
+                        annotations: Array.isArray(l.annotations)
+                            ? l.annotations.filter(a => a && a.term && a.meaning)
+                            : []
+                    })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
+                }
+
+                document.getElementById('stat-en-count').textContent = state.enLessons.length;
+                document.getElementById('stat-cn-count').textContent = state.cnLessons.length;
+                document.getElementById('stat-mistake-count').textContent = mistakesList.length;
+
+                renderAllModuleChips();
+                bindKeyboardShortcuts();
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('hub-view').style.display = 'block';
+
+            } catch (err) {
+                console.error("測驗中心初始化失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--danger-color)">資料庫連線異常，請重新整理再試。</span>`;
+            }
+        }
+
+        function filterSubject(subject, btn) {
+            document.querySelectorAll('.btn-subj-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.quiz-module-card').forEach(card => {
+                if (subject === 'all' || card.dataset.subject === subject) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function renderAllModuleChips() {
+            // 1. 英文單字課次
+            const vocabLessons = state.enLessons.filter(l => l.vocabulary.length > 0);
+            renderChips('chips-en-vocab', vocabLessons, 'en-vocab', true, '../english/materials/download.html', '尚未下載含單字庫的英文課程');
+
+            // 2. 國文註釋課次
+            const annoLessons = state.cnLessons.filter(l => l.annotations.length > 0);
+            renderChips('chips-cn-anno', annoLessons, 'cn-anno', true, '../chinese/materials/download.html', '尚未下載含註釋的國文課程');
+
+            // 3. 英文克漏字課次
+            const clozeLessons = state.enLessons.filter(l => l.hasCloze);
+            renderChips('chips-en-cloze', clozeLessons, 'en-cloze', false, '../english/materials/download.html', '已下載課程中暫無克漏字題庫');
+
+            // 4. 英文翻譯課次
+            const transLessons = state.enLessons.filter(l => l.translationsCount > 0);
+            renderChips('chips-en-trans', transLessons, 'en-trans', false, '../english/materials/download.html', '已下載課程中暫無翻譯題庫');
+
+            updateModuleStatuses();
+        }
+
+        function renderChips(containerId, list, groupType, isMulti, dlUrl, emptyText) {
+            const wrap = document.getElementById(containerId);
+            wrap.innerHTML = '';
+
+            if (list.length === 0) {
+                const selectAllBtn = document.getElementById(`btn-all-${groupType}`);
+                if (selectAllBtn) selectAllBtn.style.display = 'none';
+
+                wrap.innerHTML = `
+                    <div class="scope-empty-msg">
+                        <span>${emptyText}</span>
+                        <a href="${dlUrl}" class="link-goto-dl">前往下載中心</a>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach(item => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'lesson-chip';
+                chip.dataset.id = item.id;
+                chip.textContent = `${item.sourceName} · ${item.unit_name || item.title}`;
+                chip.title = `${item.sourceName} ${item.unit_name} ${item.title}`;
+
+                chip.onclick = () => {
+                    if (isMulti) {
+                        const targetSet = groupType === 'en-vocab' ? state.selEnVocab : state.selCnAnno;
+                        if (targetSet.has(item.id)) targetSet.delete(item.id);
+                        else targetSet.add(item.id);
+                    } else {
+                        if (groupType === 'en-cloze') {
+                            state.selEnCloze = (state.selEnCloze === item.id) ? null : item.id;
+                        } else if (groupType === 'en-trans') {
+                            state.selEnTrans = (state.selEnTrans === item.id) ? null : item.id;
+                        }
+                    }
+                    syncChipVisuals(containerId, groupType, isMulti);
+                    updateModuleStatuses();
+                };
+
+                wrap.appendChild(chip);
+            });
+        }
+
+        function syncChipVisuals(containerId, groupType, isMulti) {
+            const wrap = document.getElementById(containerId);
+            wrap.querySelectorAll('.lesson-chip').forEach(chip => {
+                const id = chip.dataset.id;
+                let selected = false;
+                if (isMulti) {
+                    selected = (groupType === 'en-vocab' ? state.selEnVocab : state.selCnAnno).has(id);
+                } else {
+                    selected = (groupType === 'en-cloze' ? state.selEnCloze : state.selEnTrans) === id;
+                }
+                chip.classList.toggle('selected', selected);
+            });
+        }
+
+        function toggleSelectAll(groupType) {
+            if (groupType === 'en-vocab') {
+                const vocabLessons = state.enLessons.filter(l => l.vocabulary.length > 0);
+                if (state.selEnVocab.size === vocabLessons.length) {
+                    state.selEnVocab.clear();
+                } else {
+                    vocabLessons.forEach(l => state.selEnVocab.add(l.id));
+                }
+                syncChipVisuals('chips-en-vocab', 'en-vocab', true);
+            } else if (groupType === 'cn-anno') {
+                const annoLessons = state.cnLessons.filter(l => l.annotations.length > 0);
+                if (state.selCnAnno.size === annoLessons.length) {
+                    state.selCnAnno.clear();
+                } else {
+                    annoLessons.forEach(l => state.selCnAnno.add(l.id));
+                }
+                syncChipVisuals('chips-cn-anno', 'cn-anno', true);
+            }
+            updateModuleStatuses();
+        }
+
+        function updateModuleStatuses() {
+            // 1. 英文單字
+            const enVocabCount = state.selEnVocab.size;
+            let totalWords = 0;
+            state.enLessons.forEach(l => {
+                if (state.selEnVocab.has(l.id)) totalWords += l.vocabulary.length;
+            });
+            document.getElementById('status-en-vocab').textContent = enVocabCount > 0
+                ? `已選 ${enVocabCount} 課 · 共 ${totalWords} 個單字`
+                : '尚未選取課次';
+            document.getElementById('start-en-vocab').disabled = enVocabCount === 0;
+
+            // 2. 國文註釋
+            const cnAnnoCount = state.selCnAnno.size;
+            let totalAnnos = 0;
+            state.cnLessons.forEach(l => {
+                if (state.selCnAnno.has(l.id)) totalAnnos += l.annotations.length;
+            });
+            document.getElementById('status-cn-anno').textContent = cnAnnoCount > 0
+                ? `已選 ${cnAnnoCount} 課 · 共 ${totalAnnos} 則註釋`
+                : '尚未選取課次';
+            document.getElementById('start-cn-anno').disabled = cnAnnoCount === 0;
+
+            // 3. 克漏字
+            const clozeItem = state.enLessons.find(l => l.id === state.selEnCloze);
+            document.getElementById('status-en-cloze').textContent = clozeItem
+                ? `已選：${clozeItem.unit_name || clozeItem.title}`
+                : '請點選一個課次';
+            document.getElementById('start-en-cloze').disabled = !clozeItem;
+
+            // 4. 翻譯
+            const transItem = state.enLessons.find(l => l.id === state.selEnTrans);
+            document.getElementById('status-en-trans').textContent = transItem
+                ? `已選：${transItem.unit_name || transItem.title} (${transItem.translationsCount} 句)`
+                : '請點選一個課次';
+            document.getElementById('start-en-trans').disabled = !transItem;
+        }
+
+        // =========================================================
+        // 英文測驗調度導向 (寫入 sessionStorage 標準選課結構)
+        // =========================================================
+
+        function launchEnglishQuiz(mode) {
+            let selectedIds = [];
+            let targetUrl = '';
+
+            if (mode === 'words') {
+                selectedIds = Array.from(state.selEnVocab);
+                targetUrl = '../english/materials/quiz.html';
+            } else if (mode === 'cloze') {
+                if (state.selEnCloze) selectedIds = [state.selEnCloze];
+                targetUrl = '../english/materials/cloze.html';
+            } else if (mode === 'translation') {
+                if (state.selEnTrans) selectedIds = [state.selEnTrans];
+                targetUrl = '../english/materials/translation.html';
+            }
+
+            if (selectedIds.length === 0) return;
+
+            const payload = selectedIds.map(id => {
+                const l = state.enLessons.find(item => item.id === id);
+                return {
+                    id: l.id,
+                    source_id: l.source_id,
+                    source: l.sourceName,
+                    unit_name: l.unit_name,
+                    title: l.title,
+                    lesson: l.unit_name
+                };
+            });
+
+            sessionStorage.setItem('logic_learn_active_selection', JSON.stringify(payload));
+            window.location.href = targetUrl;
+        }
+
+        // =========================================================
+        // 內建國文註釋隨堂測驗引擎
+        // =========================================================
+
+        function setCnMode(mode, btn) {
+            state.cnMode = mode;
+            document.querySelectorAll('#cn-mode-seg .btn-mini-seg').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function setCnCount(count, btn) {
+            state.cnCount = count;
+            document.querySelectorAll('#cn-count-seg .btn-mini-seg').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function startChineseQuiz() {
+            state.cnPoolAll = [];
+            state.cnLessons.forEach(l => {
+                if (state.selCnAnno.has(l.id)) {
+                    l.annotations.forEach(a => {
+                        state.cnPoolAll.push({
+                            term: a.term,
+                            meaning: a.meaning,
+                            lessonTitle: `${l.sourceName} · ${l.unit_name || l.title}`
+                        });
+                    });
+                }
+            });
+
+            if (state.cnPoolAll.length < 2) {
+                LogicModal.show({
+                    title: '註釋題數不足',
+                    desc: '所選範圍的註釋數量至少需要 2 筆才能組成測驗，請多勾選其他課次。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const shuffled = shuffle([...state.cnPoolAll]);
+            const targetLen = state.cnCount === 'all' ? shuffled.length : Math.min(state.cnCount, shuffled.length);
+            state.cnQueue = shuffled.slice(0, targetLen);
+            state.cnMistakes = [];
+
+            launchChineseStage();
+        }
+
+        function restartChineseQuiz() {
+            state.cnQueue = shuffle([...state.cnQueue]);
+            state.cnMistakes = [];
+            launchChineseStage();
+        }
+
+        function startChineseMistakesOnly() {
+            if (state.cnMistakes.length === 0) return;
+            state.cnQueue = shuffle([...state.cnMistakes]);
+            state.cnMistakes = [];
+            launchChineseStage();
+        }
+
+        function launchChineseStage() {
+            state.cnIndex = 0;
+            state.cnScore = 0;
+
+            document.getElementById('hub-view').style.display = 'none';
+            document.getElementById('cn-result-view').style.display = 'none';
+            document.getElementById('cn-quiz-stage').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            renderChineseQuestion();
+        }
+
+        function renderChineseQuestion() {
+            state.cnAnswered = false;
+            clearInterval(state.cnTimer);
+
+            if (state.cnIndex >= state.cnQueue.length) {
+                concludeChineseQuiz();
+                return;
+            }
+
+            const item = state.cnQueue[state.cnIndex];
+            const progress = (state.cnIndex / state.cnQueue.length) * 100;
+            document.getElementById('hud-progress-bar').style.width = `${progress}%`;
+            document.getElementById('hud-progress-text').textContent = `${state.cnIndex + 1} / ${state.cnQueue.length}`;
+
+            let qType = state.cnMode;
+            if (qType === 'mixed') {
+                qType = Math.random() < 0.5 ? 'term2mean' : 'mean2term';
+            }
+
+            const timerBadge = document.getElementById('hud-timer');
+            timerBadge.classList.remove('danger');
+            state.cnTimeLeft = 12;
+            document.getElementById('timer-text').textContent = `${state.cnTimeLeft}s`;
+
+            const typeLabel = document.getElementById('stage-q-type');
+            const qTextEl = document.getElementById('stage-q-text');
+            const qSrcEl = document.getElementById('stage-q-source');
+            const grid = document.getElementById('cn-option-grid');
+            grid.innerHTML = '';
+
+            qSrcEl.textContent = item.lessonTitle;
+
+            const isTerm2Mean = (qType === 'term2mean');
+            typeLabel.textContent = isTerm2Mean ? '看詞語選釋義' : '看釋義選詞語';
+            qTextEl.innerHTML = renderSafeText(isTerm2Mean ? item.term : item.meaning);
+
+            const correctRaw = isTerm2Mean ? item.meaning : item.term;
+            const correctClean = cleanText(correctRaw);
+
+            // 從整個已選題庫收集干擾項
+            const distractorPool = [];
+            const seen = new Set([correctClean]);
+
+            shuffle([...state.cnPoolAll]).forEach(cand => {
+                const valRaw = isTerm2Mean ? cand.meaning : cand.term;
+                const valClean = cleanText(valRaw);
+                if (valClean && !seen.has(valClean)) {
+                    seen.add(valClean);
+                    distractorPool.push({ raw: valRaw, clean: valClean });
+                }
+            });
+
+            const choices = shuffle([
+                { raw: correctRaw, clean: correctClean, isCorrect: true },
+                ...distractorPool.slice(0, 3).map(d => ({ ...d, isCorrect: false }))
+            ]);
+
+            const badges = ['A', 'B', 'C', 'D'];
+            choices.forEach((opt, i) => {
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = 'option-tile';
+                tile.dataset.isCorrect = opt.isCorrect ? '1' : '0';
+                tile.onclick = () => handleChineseAnswer(opt.isCorrect, tile, item);
+
+                tile.innerHTML = `
+                    <span class="option-text">${renderSafeText(opt.raw)}</span>
+                    <span class="option-key-badge">${badges[i]}</span>
+                `;
+                grid.appendChild(tile);
+            });
+
+            startChineseTimer(item);
+        }
+
+        function handleChineseAnswer(isCorrect, clickedTile, item) {
+            if (state.cnAnswered) return;
+            state.cnAnswered = true;
+            clearInterval(state.cnTimer);
+
+            if (isCorrect) {
+                state.cnScore++;
+                if (clickedTile) clickedTile.classList.add('correct');
+            } else {
+                if (clickedTile) clickedTile.classList.add('wrong');
+                if (!state.cnMistakes.some(m => m.term === item.term && m.meaning === item.meaning)) {
+                    state.cnMistakes.push(item);
+                }
+                document.querySelectorAll('#cn-option-grid .option-tile').forEach(t => {
+                    if (t.dataset.isCorrect === '1') t.classList.add('correct');
+                });
+            }
+
+            document.querySelectorAll('#cn-option-grid .option-tile').forEach(t => {
+                t.disabled = true;
+            });
+
+            setTimeout(() => {
+                state.cnIndex++;
+                renderChineseQuestion();
+            }, isCorrect ? 850 : 1800);
+        }
+
+        function startChineseTimer(item) {
+            const badge = document.getElementById('hud-timer');
+            const text = document.getElementById('timer-text');
+
+            state.cnTimer = setInterval(() => {
+                state.cnTimeLeft--;
+                text.textContent = `${state.cnTimeLeft}s`;
+
+                if (state.cnTimeLeft <= 3) badge.classList.add('danger');
+
+                if (state.cnTimeLeft <= 0) {
+                    clearInterval(state.cnTimer);
+                    handleChineseAnswer(false, null, item);
+                }
+            }, 1000);
+        }
+
+        function concludeChineseQuiz() {
+            clearInterval(state.cnTimer);
+            document.getElementById('cn-quiz-stage').style.display = 'none';
+            document.getElementById('cn-result-view').style.display = 'block';
+
+            const pct = state.cnQueue.length > 0 ? Math.round((state.cnScore / state.cnQueue.length) * 100) : 0;
+            document.getElementById('cn-result-ring').textContent = `${pct}%`;
+
+            const titleEl = document.getElementById('cn-result-title');
+            const descEl = document.getElementById('cn-result-desc');
+            const mistakeBtn = document.getElementById('btn-cn-mistakes');
+
+            if (pct === 100) {
+                titleEl.textContent = '滿分通關！';
+                descEl.textContent = `答對 ${state.cnScore} 題，註釋掌握得非常精熟。`;
+                mistakeBtn.style.display = 'none';
+            } else {
+                titleEl.textContent = '測驗完成';
+                descEl.textContent = `總計答對 ${state.cnScore} / ${state.cnQueue.length} 題。`;
+                mistakeBtn.style.display = state.cnMistakes.length > 0 ? 'inline-flex' : 'none';
+                document.getElementById('cn-mistake-count').textContent = state.cnMistakes.length;
+            }
+        }
+
+        function openExitDialog() {
+            clearInterval(state.cnTimer);
+            LogicModal.show({
+                type: 'danger',
+                title: '結束國文測驗？',
+                desc: '確定要終止目前的國文註釋測驗並直接結算成績嗎？',
+                confirmText: '結束測驗',
+                cancelText: '繼續作答',
+                onConfirm: () => concludeChineseQuiz(),
+                onCancel: () => {
+                    if (!state.cnAnswered && state.cnQueue[state.cnIndex]) {
+                        startChineseTimer(state.cnQueue[state.cnIndex]);
+                    }
+                }
+            });
+        }
+
+        function backToHub() {
+            clearInterval(state.cnTimer);
+            document.getElementById('cn-quiz-stage').style.display = 'none';
+            document.getElementById('cn-result-view').style.display = 'none';
+            document.getElementById('hub-view').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function bindKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('cn-quiz-stage').style.display !== 'block') return;
+                if (state.cnAnswered) return;
+
+                const map = { KeyA: 0, Digit1: 0, KeyB: 1, Digit2: 1, KeyC: 2, Digit3: 2, KeyD: 3, Digit4: 3 };
+                const idx = map[e.code];
+                if (idx !== undefined) {
+                    const tiles = document.querySelectorAll('#cn-option-grid .option-tile');
+                    if (tiles[idx]) tiles[idx].click();
+                }
+            });
+        }
+
+        function renderSafeText(raw) {
+            const strippedImg = String(raw || '').replace(/!\[.*?\]\(.*?\)/g, '').trim();
+            return typeof parseMarkdown === 'function' ? parseMarkdown(strippedImg) : escapeHtml(strippedImg);
+        }
+
+        function cleanText(raw) {
+            const strippedImg = String(raw || '').replace(/!\[.*?\]\(.*?\)/g, '').trim();
+            return typeof stripMarkdown === 'function' ? stripMarkdown(strippedImg).trim() : strippedImg;
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

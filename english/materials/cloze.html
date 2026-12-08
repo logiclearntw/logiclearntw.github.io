@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b76d1">
+    <title>克漏字測驗｜樂知學</title>
+    <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components/header.css">
+    <style>
+        /* =========================================================
+           樂知學 - 動態克漏字引擎專屬樣式
+           ========================================================= */
+
+        .page-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 20px 140px;
+        }
+
+        /* 標題與文章卡片 */
+        .cloze-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 40px 36px;
+            box-shadow: var(--shadow-small);
+            line-height: 2.1;
+        }
+
+        .cloze-header {
+            margin-bottom: 24px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 16px;
+        }
+
+        .cloze-unit-meta {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cloze-unit-meta svg {
+            width: 14px; height: 14px;
+            stroke: currentColor; fill: none; stroke-width: 2.2px;
+        }
+
+        .cloze-title {
+            font-size: 22px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        .cloze-passage {
+            font-size: 17px;
+            color: #334155;
+            font-weight: 500;
+            text-align: justify;
+        }
+
+        /* --- 1. 動態空格與上下文提示樣式 --- */
+
+        /* 未被抽中的上下文提示字 (Context Protection) */
+        .cloze-context {
+            color: #1e293b;
+            font-weight: 700;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 0 2px;
+            transition: var(--transition-fast);
+        }
+
+        /* 互動式挖空按鈕 */
+        .cloze-blank {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 80px;
+            min-height: 34px;
+            margin: 0 4px;
+            padding: 4px 14px;
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            color: #94a3b8;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            vertical-align: baseline;
+            outline: none;
+            user-select: none;
+        }
+
+        .cloze-blank:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+        }
+
+        .cloze-blank.active {
+            border-style: solid;
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.15);
+        }
+
+        .cloze-blank.filled {
+            border-style: solid;
+            border-color: var(--color-primary);
+            background: #fff;
+            color: var(--color-primary-dark);
+            font-weight: 800;
+        }
+
+        /* 批改結果樣式 */
+        .cloze-blank.correct {
+            border-color: var(--color-success);
+            background: #f0fdf4;
+            color: #166534;
+            pointer-events: none;
+        }
+        
+        .cloze-blank.wrong {
+            border-color: var(--color-danger);
+            background: #fef2f2;
+            color: #991b1b;
+            pointer-events: none;
+        }
+
+        /* 答錯時顯示正確答案的提示框 */
+        .cloze-correction {
+            display: inline-flex;
+            align-items: center;
+            font-size: 13px;
+            color: #166534;
+            background: #dcfce7;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-left: 4px;
+            font-weight: 800;
+            vertical-align: baseline;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 2. 底部浮動操作列 --- */
+        .action-bar-wrapper {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(calc(100% - 32px), 760px);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--color-border);
+            border-radius: 18px;
+            padding: 14px 24px;
+            z-index: 1000;
+            box-shadow: 0 16px 40px rgba(28, 45, 64, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .action-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .action-status {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--color-text);
+        }
+
+        .action-sub {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--color-primary);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(11, 118, 209, 0.3);
+        }
+
+        .btn-submit:disabled {
+            background: var(--color-border);
+            color: var(--color-text-muted);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-retry {
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            border: 1.5px solid transparent;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: none;
+        }
+        .btn-retry:hover { background: #e2e8f0; color: var(--color-text); }
+
+        /* --- 3. 底部選項面板 (Bottom Sheet) --- */
+        .options-sheet-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .options-sheet-overlay.show { display: flex; }
+
+        .options-sheet {
+            background: #fff;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 24px 24px 0 0;
+            padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .options-sheet.open { transform: translateY(0); }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .sheet-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--color-text);
+            margin: 0;
+        }
+
+        .btn-close-sheet {
+            background: none; border: none; padding: 4px;
+            color: var(--color-text-muted); cursor: pointer;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: var(--transition-fast);
+        }
+        .btn-close-sheet:hover { background: #f1f5f9; color: var(--color-text); }
+        .btn-close-sheet svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2px; stroke-linecap: round; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 1.5px solid var(--color-border);
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 750;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-small);
+        }
+
+        /* --- 狀態介面 --- */
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 20px; color: var(--color-text-muted); font-weight: 700; gap: 16px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .empty-prompt-state {
+            background: var(--color-surface); border: 2px dashed var(--color-border);
+            border-radius: var(--radius-large); padding: 80px 20px;
+            text-align: center; display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+            box-shadow: var(--shadow-small); margin: 40px auto 0; max-width: 580px;
+        }
+        .empty-prompt-state svg { color: var(--color-text-muted); margin-bottom: 16px; stroke-width: 1.5; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); }
+        .btn-return {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--color-primary); color: #fff; padding: 10px 22px;
+            border-radius: 10px; font-size: 14px; font-weight: 750; text-decoration: none;
+            transition: var(--transition-fast);
+        }
+        .btn-return:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+
+        @media (max-width: 600px) {
+            .cloze-card { padding: 30px 20px; }
+            .cloze-title { font-size: 20px; }
+            .cloze-passage { font-size: 16px; }
+            .action-bar-wrapper {
+                bottom: 0; width: 100%; border-radius: 20px 20px 0 0;
+                padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+                box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            }
+            .options-grid { grid-template-columns: 1fr; }
+            .option-btn { padding: 14px; font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="動態克漏字" data-back-url="../materials.html"></header>
+
+    <main class="page-container">
+        <!-- 未選課或無資料狀態 -->
+        <div id="no-data-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="9" y1="9" x2="15" y2="9"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <h3 id="empty-title">尚未選取測驗課程</h3>
+            <p id="empty-desc">請先返回書架勾選您想要測驗的單元課次。</p>
+            <a href="../materials.html" class="btn-return">返回書架選課</a>
+        </div>
+
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在啟動動態克漏字引擎...</div>
+        </div>
+
+        <!-- 測驗區域 -->
+        <div id="quiz-state" style="display: none;">
+            <div class="cloze-card">
+                <div class="cloze-header">
+                    <div class="cloze-unit-meta" id="cloze-meta">
+                        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                        <span id="lesson-info">--</span>
+                    </div>
+                    <h1 class="cloze-title" id="lesson-title">--</h1>
+                </div>
+                <div class="cloze-passage" id="cloze-passage">
+                    <!-- JS 動態渲染文章與空格 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部懸浮操作列 -->
+    <div id="action-bar" class="action-bar-wrapper" style="display: none;">
+        <div class="action-info">
+            <div class="action-status" id="action-status">作答進度</div>
+            <div class="action-sub" id="action-progress">0 / 0 已填寫</div>
+        </div>
+        <div class="action-buttons">
+            <button class="btn-retry" id="btn-retry" onclick="initEngine()">再測一次</button>
+            <a href="../materials.html" class="btn-retry" id="btn-back" style="text-decoration:none;">返回書架</a>
+            <button class="btn-submit" id="btn-submit" disabled onclick="submitAnswers()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l5 5L20 7"></path></svg>
+                送出批改
+            </button>
+        </div>
+    </div>
+
+    <!-- 選項面板 (Bottom Sheet) -->
+    <div class="options-sheet-overlay" id="options-overlay" onclick="closeOptionsSheet(event)">
+        <div class="options-sheet" id="options-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-header">
+                <h3 class="sheet-title">請選擇最適當的字詞</h3>
+                <button class="btn-close-sheet" onclick="closeOptionsSheet()">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="options-grid" id="options-grid">
+                <!-- JS 動態渲染按鈕 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/supabase-config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/components.js"></script>
+
+    <script>
+        const state = {
+            rawClozeData: null,
+            poolMap: new Map(),       // id -> blank object
+            selectedBlankIds: new Set(), // 本次測驗被抽中挖空的 IDs
+            userAnswers: new Map(),   // id -> user selected answer string
+            activeBlankId: null,      // 當前點擊正在作答的空格 ID
+            isSubmitted: false
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            // 1. 讀取 sessionStorage 狀態
+            const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
+            let selLessons = [];
+            try { selLessons = sessionRaw ? JSON.parse(sessionRaw) : []; } catch (e) {}
+
+            if (!Array.isArray(selLessons) || selLessons.length === 0) {
+                showEmptyState("尚未選取學習課程", "請先返回書架勾選您想要測驗的單元課次。");
+                return;
+            }
+
+            // 2. 獲取資料
+            try {
+                if (!window.supabaseClient) throw new Error("資料庫連線尚未就緒。");
+                
+                // 取清單中第一筆進行測驗
+                const target = selLessons[0];
+                const lessonId = typeof target === 'string' ? target : (target.id || target.lesson);
+                if (!lessonId) throw new Error("課程識別碼遺失，請返回書架重新選取。");
+                
+                const { data: lessonData, error } = await window.supabaseClient
+                    .from('english_lessons')
+                    .select('id, source_id, unit_name, title, cloze_data')
+                    .eq('id', lessonId)
+                    .eq('is_published', true)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (!lessonData || !lessonData.cloze_data || !lessonData.cloze_data.passage || !Array.isArray(lessonData.cloze_data.blanks) || lessonData.cloze_data.blanks.length === 0) {
+                    showEmptyState("此課次無克漏字測驗", "本課程單元目前尚未建置克漏字題庫，請選擇其他課次。");
+                    return;
+                }
+
+                document.getElementById('lesson-info').innerText = `${target.source || lessonData.source_id} · ${lessonData.unit_name || ''}`;
+                document.getElementById('lesson-title').innerText = lessonData.title || lessonData.unit_name || '';
+
+                state.rawClozeData = lessonData.cloze_data;
+                
+                // 3. 啟動動態引擎
+                initEngine();
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('quiz-state').style.display = 'block';
+                document.getElementById('action-bar').style.display = 'flex';
+
+            } catch (err) {
+                console.error("載入克漏字失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${err.message || "題庫載入失敗。"}</span>`;
+            }
+        }
+
+        function showEmptyState(title, desc) {
+            document.getElementById('loading-state').style.display = 'none';
+            const stateEl = document.getElementById('no-data-state');
+            document.getElementById('empty-title').innerText = title;
+            document.getElementById('empty-desc').innerText = desc;
+            stateEl.style.display = 'flex';
+        }
+
+        // =========================================================
+        // 動態克漏字引擎 (Dynamic Cloze Engine)
+        // =========================================================
+
+        function initEngine() {
+            state.isSubmitted = false;
+            state.userAnswers.clear();
+            state.poolMap.clear();
+
+            // 建立考點索引
+            state.rawClozeData.blanks.forEach(b => {
+                state.poolMap.set(String(b.id), b);
+            });
+
+            // 1. 抓取文章中所有標記的 IDs
+            const passage = state.rawClozeData.passage;
+            const regex = /\{(\d+)\}/g;
+            const matchIds = [];
+            let match;
+            while ((match = regex.exec(passage)) !== null) {
+                if (state.poolMap.has(match[1])) {
+                    matchIds.push(match[1]);
+                }
+            }
+
+            // 2. 考點抽取演算法：抽取約 45% 的考點，並啟動防碰撞保護 (Context Protection)
+            state.selectedBlankIds = selectBlanksWithProtection(matchIds, 0.45);
+
+            // 3. 渲染文章
+            renderPassage(passage);
+            updateActionBar();
+
+            // 隱藏結果按鈕，恢復提交按鈕
+            document.getElementById('btn-submit').style.display = 'inline-flex';
+            document.getElementById('btn-retry').style.display = 'none';
+            document.getElementById('btn-back').style.display = 'none';
+            document.getElementById('action-status').innerText = '作答進度';
+            document.getElementById('action-status').style.color = 'var(--color-text)';
+        }
+
+        // 上下文保護演算法：盡量避免連續兩個詞被挖空
+        function selectBlanksWithProtection(allIds, ratio) {
+            const targetCount = Math.max(1, Math.floor(allIds.length * ratio));
+            const selected = new Set();
+            
+            // 先打亂陣列順序
+            let shuffled = [...allIds].sort(() => 0.5 - Math.random());
+            
+            // 第一階段：嘗試挑選不相鄰的考點
+            for (let id of shuffled) {
+                if (selected.size >= targetCount) break;
+                let index = allIds.indexOf(id);
+                let prevId = allIds[index - 1];
+                let nextId = allIds[index + 1];
+                
+                if (!selected.has(prevId) && !selected.has(nextId)) {
+                    selected.add(id);
+                }
+            }
+
+            // 第二階段：如果第一階段挑不夠（可能密度太高），補齊數量
+            if (selected.size < targetCount) {
+                for (let id of shuffled) {
+                    if (selected.size >= targetCount) break;
+                    selected.add(id);
+                }
+            }
+
+            return selected;
+        }
+
+        // 解析與渲染文章 HTML
+        function renderPassage(passageText) {
+            const container = document.getElementById('cloze-passage');
+            
+            // 替換換行符號為 <br>
+            let html = escapeHtml(passageText).replace(/\n/g, '<br><br>');
+
+            // 將 {id} 替換為對應的按鈕或文字
+            html = html.replace(/\{(\d+)\}/g, (match, id) => {
+                const blankData = state.poolMap.get(id);
+                if (!blankData) return match; // 容錯
+
+                if (state.selectedBlankIds.has(id)) {
+                    // 生成挖空按鈕
+                    return `<button type="button" class="cloze-blank" id="blank-${id}" onclick="openOptionsSheet('${id}')">_____</button>`;
+                } else {
+                    // 生成上下文提示字 (Context Hint)
+                    return `<span class="cloze-context">${escapeHtml(blankData.answer)}</span>`;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        // =========================================================
+        // 互動與面板控制
+        // =========================================================
+
+        function openOptionsSheet(id) {
+            if (state.isSubmitted) return;
+
+            // 取消其他按鈕的高亮
+            document.querySelectorAll('.cloze-blank').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`blank-${id}`);
+            btn.classList.add('active');
+
+            state.activeBlankId = id;
+            const blankData = state.poolMap.get(id);
+            
+            // 渲染選項 (打亂順序)
+            const grid = document.getElementById('options-grid');
+            const options = [...blankData.options].sort(() => 0.5 - Math.random());
+            
+            grid.innerHTML = options.map(opt => `
+                <button type="button" class="option-btn" onclick="selectOption('${escapeHtml(opt)}')">
+                    ${escapeHtml(opt)}
+                </button>
+            `).join('');
+
+            const overlay = document.getElementById('options-overlay');
+            const sheet = document.getElementById('options-sheet');
+            overlay.classList.add('show');
+            // 延遲以觸發 CSS 動畫
+            setTimeout(() => sheet.classList.add('open'), 10);
+        }
+
+        function closeOptionsSheet(e) {
+            if (e && e.target !== e.currentTarget) return;
+            
+            const sheet = document.getElementById('options-sheet');
+            sheet.classList.remove('open');
+            
+            // 移除高亮
+            if (state.activeBlankId) {
+                const btn = document.getElementById(`blank-${state.activeBlankId}`);
+                if (btn) btn.classList.remove('active');
+            }
+
+            setTimeout(() => {
+                document.getElementById('options-overlay').classList.remove('show');
+                state.activeBlankId = null;
+            }, 300);
+        }
+
+        function selectOption(value) {
+            if (!state.activeBlankId) return;
+
+            const id = state.activeBlankId;
+            state.userAnswers.set(id, value);
+
+            const btn = document.getElementById(`blank-${id}`);
+            btn.innerText = value;
+            btn.classList.add('filled');
+            btn.classList.remove('active');
+
+            updateActionBar();
+            closeOptionsSheet();
+        }
+
+        function updateActionBar() {
+            if (state.isSubmitted) return;
+
+            const total = state.selectedBlankIds.size;
+            const filled = state.userAnswers.size;
+
+            document.getElementById('action-progress').innerText = `${filled} / ${total} 已填寫`;
+            
+            const submitBtn = document.getElementById('btn-submit');
+            if (filled === total) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> 送出批改`;
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `作答中...`;
+            }
+        }
+
+        // =========================================================
+        // 批改與結果結算
+        // =========================================================
+
+        function submitAnswers() {
+            if (state.isSubmitted) return;
+            state.isSubmitted = true;
+
+            let correctCount = 0;
+            const totalCount = state.selectedBlankIds.size;
+
+            state.selectedBlankIds.forEach(id => {
+                const btn = document.getElementById(`blank-${id}`);
+                const userAnswer = state.userAnswers.get(id);
+                const correctAnswer = state.poolMap.get(id).answer;
+
+                if (userAnswer === correctAnswer) {
+                    correctCount++;
+                    btn.classList.add('correct');
+                } else {
+                    btn.classList.add('wrong');
+                    // 答錯時，在按鈕後方插入正確答案的小標籤
+                    const correction = document.createElement('span');
+                    correction.className = 'cloze-correction';
+                    correction.innerText = correctAnswer;
+                    btn.parentNode.insertBefore(correction, btn.nextSibling);
+                }
+            });
+
+            // 更新底部狀態列
+            const scorePercent = Math.round((correctCount / totalCount) * 100);
+            const statusEl = document.getElementById('action-status');
+            const subEl = document.getElementById('action-progress');
+
+            document.getElementById('btn-submit').style.display = 'none';
+            document.getElementById('btn-retry').style.display = 'inline-flex';
+            document.getElementById('btn-back').style.display = 'inline-flex';
+
+            if (scorePercent === 100) {
+                statusEl.innerText = "🎉 完美全對！";
+                statusEl.style.color = "var(--color-success)";
+                subEl.innerText = `得分：100分`;
+            } else {
+                statusEl.innerText = "批改完成";
+                statusEl.style.color = "var(--color-text)";
+                subEl.innerText = `答對 ${correctCount} / ${totalCount} 格 (得分 ${scorePercent}分)`;
+            }
+        }
+
+    </script>
+</body>
+</html>

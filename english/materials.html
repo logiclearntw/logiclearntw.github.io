@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="管理您的英文學習書架與教材，支援多書架切換與多樣化測驗。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>學習教材與書架｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 英文教材與書架 (對齊全新獨立資料表架構)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 0 20px 140px;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title h1 { margin: 0 0 4px; font-size: 24px; font-weight: 850; color: var(--color-text); letter-spacing: -0.02em; }
+        .page-title p { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
+
+        .btn-download {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #fff; color: var(--subject-color);
+            border: 1.5px solid var(--subject-border);
+            padding: 9px 16px; border-radius: 12px;
+            font-size: 14px; font-weight: 700;
+            transition: var(--transition-fast);
+            box-shadow: var(--shadow-small);
+            text-decoration: none;
+        }
+        .btn-download:hover {
+            border-color: var(--subject-color);
+            background: var(--subject-light);
+            transform: translateY(-1px);
+        }
+
+        /* --- 書架切換導覽列 --- */
+        .shelf-nav-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 18px 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .shelf-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .shelf-nav-title {
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .shelf-tabs-wrapper {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .shelf-tabs-wrapper::-webkit-scrollbar { display: none; }
+
+        .shelf-tab {
+            padding: 7px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            background: #f8fafc;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-fast);
+        }
+
+        .shelf-tab:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+            background: #fff;
+        }
+
+        .shelf-tab.active {
+            background: var(--subject-color);
+            color: #fff;
+            border-color: var(--subject-color);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+
+        .shelf-tab.add-tab {
+            color: var(--subject-color);
+            border-style: dashed;
+            background: transparent;
+        }
+        .shelf-tab.add-tab:hover { background: var(--subject-light); }
+
+        /* --- 教材群組與網格 --- */
+        .materials-container { padding-bottom: 140px; }
+        .version-group { margin-bottom: 28px; }
+        
+        .version-heading {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--color-text);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--color-border);
+            padding: 8px 6px 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: all var(--transition-fast);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .version-heading:hover {
+            color: var(--subject-color);
+            background: #f8fafc;
+        }
+
+        .version-heading-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .version-chevron {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.4px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--color-text-muted);
+        }
+
+        .version-heading:hover .version-chevron {
+            color: var(--subject-color);
+        }
+
+        .version-group.collapsed .version-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .version-count-badge {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            background: #f1f5f9;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .version-group.collapsed .lesson-grid {
+            display: none !important;
+        }
+
+        .btn-select-group {
+            background: transparent; border: 1px solid transparent;
+            color: var(--color-text-muted); font-size: 12px; font-weight: 750;
+            cursor: pointer; padding: 4px 10px; border-radius: 6px;
+            transition: var(--transition-fast);
+        }
+        .btn-select-group:hover {
+            color: var(--subject-color);
+            background: var(--subject-light);
+            border-color: var(--subject-border);
+        }
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        /* 現代課程卡片 */
+        .lesson-card {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 18px 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all var(--transition-fast);
+            user-select: none;
+            position: relative;
+            box-shadow: var(--shadow-small);
+        }
+
+        .lesson-card:hover {
+            border-color: #cbdce9;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .lesson-card.selected {
+            border-color: var(--subject-color);
+            background: #f0f7ff;
+            box-shadow: 0 4px 16px rgba(11, 118, 209, 0.08);
+        }
+
+        .lesson-unit {
+            font-size: 11.5px;
+            color: var(--color-text-muted);
+            font-weight: 750;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .lesson-title {
+            font-size: 16px;
+            font-weight: 750;
+            color: var(--color-text);
+            margin: 2px 0 0;
+            line-height: 1.35;
+        }
+
+        .manage-card-actions {
+            display: none; position: absolute; top: -10px; right: -8px;
+            align-items: center; gap: 6px; z-index: 10;
+        }
+        .lesson-card.manage-mode .manage-card-actions { display: flex; }
+
+        .manage-card-btn {
+            display: flex; width: 24px; height: 24px; background: var(--color-danger); color: #fff;
+            border-radius: 50%; border: 2px solid #fff; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 12px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .manage-add-btn { background: var(--subject-color); font-size: 16px; }
+        
+        .shelf-picker {
+            display: none; position: absolute; top: 20px; right: 12px; z-index: 20;
+            min-width: 160px; max-width: min(240px, calc(100% - 24px)); padding: 8px;
+            border: 1px solid var(--color-border); border-radius: 12px; background: #fff;
+            box-shadow: var(--shadow-large);
+        }
+        .shelf-picker.show { display: flex; flex-direction: column; gap: 4px; }
+        .shelf-picker button {
+            width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent;
+            color: var(--color-text); text-align: left; font-size: 13px; font-weight: 700;
+        }
+        .shelf-picker button:hover { background: var(--subject-light); color: var(--subject-color); }
+
+        /* 內容標籤列 */
+        .content-pills {
+            display: flex;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px dashed var(--color-border);
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            font-size: 11px;
+            font-weight: 750;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #94a3b8;
+            opacity: 0.4;
+            transition: var(--transition-fast);
+        }
+        .pill.active {
+            opacity: 1;
+            background: #e2e8f0;
+            color: #475569;
+        }
+        .lesson-card.selected .pill.active {
+            background: #bfdbfe;
+            color: #1e40af;
+        }
+
+        /* --- 底部懸浮操作列 --- */
+        .action-bar-wrapper {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(160%);
+            width: min(calc(100% - 32px), 760px);
+            background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px); border: 1px solid var(--color-border);
+            border-radius: 18px; padding: 12px 20px; z-index: 1000;
+            box-shadow: 0 16px 40px rgba(28, 45, 64, 0.12);
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .action-bar-wrapper.show { transform: translateX(-50%) translateY(0); }
+
+        .selected-info { display: flex; align-items: center; gap: 10px; }
+        .selected-count {
+            display: flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; background: var(--subject-color); color: #fff;
+            border-radius: 50%; font-weight: 800; font-size: 13px;
+        }
+        .selected-text { font-size: 14px; font-weight: 750; color: var(--color-text); }
+
+        .action-buttons { display: flex; gap: 8px; flex: 1; justify-content: flex-end; position: relative; }
+        
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            border: 1.5px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+        }
+        .action-btn svg {
+            width: 18px !important;
+            height: 18px !important;
+            min-width: 18px !important;
+            min-height: 18px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .action-btn:disabled {
+            background: #f8fafc;
+            color: var(--color-text-muted);
+            cursor: not-allowed;
+            opacity: 0.4;
+            border-color: transparent;
+        }
+        .action-btn:not(:disabled):hover {
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+            background: var(--subject-light);
+        }
+
+        .btn-test {
+            background: var(--subject-color);
+            color: #fff;
+            border-color: var(--subject-color);
+        }
+        .btn-test:not(:disabled):hover {
+            background: var(--color-primary-dark);
+            border-color: var(--color-primary-dark);
+            color: #fff;
+        }
+
+        /* 測驗下拉選單 */
+        .test-dropdown {
+            position: absolute; bottom: calc(100% + 14px); right: 0;
+            background: #fff; border: 1px solid var(--color-border); border-radius: 16px;
+            box-shadow: var(--shadow-large); width: 220px; padding: 8px;
+            display: none; flex-direction: column; gap: 4px;
+            transform-origin: bottom right; animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .test-dropdown.show { display: flex; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .dropdown-item {
+            display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px;
+            border: none; background: transparent; text-align: left; font-size: 13px; font-weight: 700;
+            color: var(--color-text); border-radius: 8px; cursor: pointer; transition: var(--transition-fast);
+        }
+        .dropdown-item svg {
+            width: 16px !important;
+            height: 16px !important;
+            min-width: 16px !important;
+            min-height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .dropdown-item:disabled { color: var(--color-text-muted); cursor: not-allowed; opacity: 0.4; }
+        .dropdown-item:not(:disabled):hover { background: var(--subject-light); color: var(--subject-color); }
+
+        /* 狀態與空狀態 */
+        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .empty-state {
+            background: var(--color-surface); border: 2px dashed var(--color-border); 
+            border-radius: var(--radius-large); margin-bottom: 30px;
+            padding: 70px 20px; text-align: center; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-small);
+        }
+        .empty-state svg { color: var(--color-text-muted); margin-bottom: 14px; stroke-width: 1.5; }
+        .empty-state h3 { font-size: 18px; color: var(--color-text); margin: 0 0 6px; font-weight: 800; }
+        .empty-state p { font-size: 14px; margin-bottom: 20px; color: var(--color-text-secondary); }
+
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; transition: .3s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 2px; bottom: 2px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--subject-color); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -60px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.04); pointer-events: none;
+        }
+
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+
+        .logic-modal-input-wrap { width: 100%; margin-bottom: 24px; }
+        .logic-modal-input {
+            width: 100%; padding: 12px 16px; border-radius: 10px;
+            border: 1.5px solid var(--color-border); font-size: 15px; font-weight: 600;
+            color: var(--color-text); background: #f8fafc; outline: none;
+            transition: var(--transition-fast); box-sizing: border-box; text-align: center;
+        }
+        .logic-modal-input:focus { border-color: var(--color-primary); background: #fff; box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12); }
+
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-modal-cancel {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+        }
+        .btn-modal-cancel:hover { background: #e2e8f0; color: var(--color-text); }
+        .btn-modal-confirm {
+            flex: 1; padding: 11px; border-radius: 10px; border: none;
+            background: var(--color-primary); color: #fff; font-size: 14px;
+            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
+        }
+        .btn-modal-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-modal-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+        .btn-modal-confirm.danger:hover { background: #dc2626; }
+
+        @media (max-width: 768px) {
+            .action-bar-wrapper {
+                bottom: 0; width: 100%; border-radius: 24px 24px 0 0;
+                padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+                flex-direction: column; gap: 12px; align-items: stretch;
+            }
+            .selected-info { justify-content: center; }
+            .action-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+            .action-btn { justify-content: center; padding: 10px 4px; font-size: 12px; flex-direction: row; gap: 6px; }
+            .test-dropdown { right: 0; left: 0; width: 100%; bottom: calc(100% + 10px); transform-origin: bottom center; }
+        }
+
+        @media (max-width: 600px) {
+            .lesson-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="教材與書架" data-back-url="index.html"></header>
+
+    <main class="site-main page-container">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>我的英文書架</h1>
+                <p>管理您的個人化書架；開啟管理模式，可將已下載課程加入任意書架。</p>
+            </div>
+            <a href="materials/download.html" class="btn-download">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                前往下載中心
+            </a>
+        </div>
+
+        <div class="shelf-nav-card">
+            <div class="shelf-nav-header">
+                <div class="shelf-nav-title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    書架分類與管理
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 12px; font-weight: 700; color: var(--color-text-secondary);">管理模式</span>
+                    <label class="switch"><input type="checkbox" id="manage-toggle" onchange="toggleManageMode(this)"><span class="slider"></span></label>
+                </div>
+            </div>
+            <div id="shelf-tabs" class="shelf-tabs-wrapper"></div>
+        </div>
+
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在載入您的書架與教材...</div>
+        </div>
+        
+        <div id="empty-state" class="empty-state">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <h3>書架目前是空的</h3>
+            <p>請先前往下載中心獲取您想學習的單字與課文教材。</p>
+            <a href="materials/download.html" class="btn-download" style="background: var(--color-primary); color: #fff;">
+                立即前往下載中心
+            </a>
+        </div>
+
+        <div id="materials-container" class="materials-container" style="display: none;"></div>
+    </main>
+
+    <!-- 底部懸浮操作列 -->
+    <div id="action-bar" class="action-bar-wrapper">
+        <div class="selected-info">
+            <div class="selected-count" id="sel-count-num">0</div>
+            <div class="selected-text">已選取課程</div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn" id="btn-learn-words" disabled onclick="navigate('materials/words.html')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"></path></svg>
+                <span>單字</span>
+            </button>
+            
+            <button class="action-btn" id="btn-learn-text" disabled onclick="navigate('materials/textbook.html')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18V5a2 2 0 0 1 2-2h2a5 5 0 0 1 5 5 5 5 0 0 1 5-5h2a2 2 0 0 1 2 2v13"></path><path d="M3 18a2 2 0 0 0 2 2h2a5 5 0 0 1 5 1 5 5 0 0 1 5-1h2a2 2 0 0 0 2-2"></path></svg>
+                <span>課文</span>
+            </button>
+
+            <button class="action-btn btn-test" id="btn-open-test" disabled onclick="toggleTestMenu(event)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>測驗</span>
+            </button>
+
+            <!-- 測驗下拉選單 -->
+            <div id="test-dropdown" class="test-dropdown">
+                <button class="dropdown-item" id="menu-quiz" disabled onclick="navigate('materials/quiz.html')">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    單字綜合測驗
+                </button>
+                <button class="dropdown-item" id="menu-cloze" disabled onclick="navigate('materials/cloze.html')">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                    克漏字測驗
+                </button>
+                <button class="dropdown-item" id="menu-trans" disabled onclick="navigate('materials/translation.html')">
+                    <svg viewBox="0 0 24 24"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+                    翻譯測驗
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-input-wrap" id="logic-modal-input-wrap" style="display:none;">
+                    <input type="text" id="logic-modal-input" class="logic-modal-input" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="logic-modal-actions">
+                    <button class="btn-modal-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-modal-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+
+    <script>
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const inputWrap = document.getElementById('logic-modal-input-wrap');
+                const input = document.getElementById('logic-modal-input');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                
+                if (options.type === 'danger') {
+                    icon.style.background = '#fef2f2';
+                    icon.style.color = '#dc2626';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    confirmBtn.className = 'btn-modal-confirm danger';
+                } else if (options.type === 'prompt') {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+                    confirmBtn.className = 'btn-modal-confirm';
+                } else {
+                    icon.style.background = 'var(--color-primary-light)';
+                    icon.style.color = 'var(--color-primary)';
+                    icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+                    confirmBtn.className = 'btn-modal-confirm';
+                }
+
+                if (options.type === 'prompt') {
+                    inputWrap.style.display = 'block';
+                    input.value = options.defaultVal || '';
+                    setTimeout(() => input.focus(), 100);
+                } else {
+                    inputWrap.style.display = 'none';
+                }
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => {
+                    cleanup();
+                    if (options.onCancel) options.onCancel();
+                };
+
+                confirmBtn.onclick = () => {
+                    cleanup();
+                    if (options.onConfirm) {
+                        options.onConfirm(options.type === 'prompt' ? input.value : null);
+                    }
+                };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+            }
+        };
+
+        const state = {
+            shelves: [],         
+            activeShelfId: 'all',
+            downloads: [],       // 儲存課程 ID 陣列
+            allLessons: [],      // 完整課程資料集 (english_lessons + english_sources)
+            selectedIds: new Set(),
+            isManageMode: false,
+            isLoading: true,
+            collapsedSources: new Set()
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initStorage();
+            initData();
+            
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('test-dropdown');
+                const btn = document.getElementById('btn-open-test');
+                if (dropdown && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+        });
+
+        // 取出課程 ID 輔助函式
+        function getCourseId(item) {
+            if (!item) return null;
+            if (typeof item === 'string') return item;
+            return item.id || item.lesson_id || null;
+        }
+
+        function initStorage() {
+            sessionStorage.removeItem('logic_learn_active_selection');
+
+            const rawDownloads = JSON.parse(localStorage.getItem('logic_learn_english_downloads') || '[]');
+            state.downloads = rawDownloads.map(getCourseId).filter(Boolean);
+
+            const rawShelves = JSON.parse(localStorage.getItem('logic_learn_course_shelves') || '[]');
+            if (rawShelves.length === 0) {
+                state.shelves = [{ id: 's_default', name: '預設書架', courses: state.downloads }];
+            } else {
+                state.shelves = rawShelves.map(s => ({
+                    ...s,
+                    courses: Array.isArray(s.courses) ? s.courses.map(getCourseId).filter(Boolean) : []
+                }));
+            }
+
+            persistDownloads();
+            saveShelves();
+        }
+
+        function persistDownloads() {
+            localStorage.setItem('logic_learn_english_downloads', JSON.stringify(state.downloads));
+            syncToCloud();
+        }
+
+        function saveShelves() {
+            localStorage.setItem('logic_learn_course_shelves', JSON.stringify(state.shelves));
+            syncToCloud();
+        }
+
+        async function syncToCloud() {
+            if (!window.supabaseClient) return;
+            try {
+                const { data: { user } } = await window.supabaseClient.auth.getUser();
+                if (user) {
+                    await window.supabaseClient.from('user_progress').upsert({
+                        user_id: user.id,
+                        english_downloads: state.downloads,
+                        english_shelves: state.shelves,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'user_id' });
+                }
+            } catch (err) {
+                console.error("雲端同步失敗", err);
+            }
+        }
+
+        async function initData() {
+            if (state.downloads.length === 0) {
+                state.allLessons = [];
+                state.selectedIds.clear();
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('empty-state').style.display = 'flex';
+                document.getElementById('materials-container').style.display = 'none';
+                renderTabs();
+                updateActionBar();
+                return;
+            }
+
+            try {
+                if (!window.supabaseClient) {
+                    throw new Error("Supabase 客戶端尚未初始化。");
+                }
+
+                // 查詢全新獨立表：english_sources 與 english_lessons
+                const [sourcesRes, lessonsRes] = await Promise.all([
+                    window.supabaseClient.from('english_sources').select('*'),
+                    window.supabaseClient.from('english_lessons').select('*').eq('is_published', true)
+                ]);
+
+                if (sourcesRes.error) throw sourcesRes.error;
+                if (lessonsRes.error) throw lessonsRes.error;
+
+                const sourcesMap = new Map((sourcesRes.data || []).map(s => [s.id, s.name]));
+                const dbLessons = lessonsRes.data || [];
+                const downloadSet = new Set(state.downloads);
+
+                // 組織對應結構
+                state.allLessons = [];
+                dbLessons.forEach(l => {
+                    if (downloadSet.has(l.id)) {
+                        state.allLessons.push({
+                            id: l.id,
+                            source_id: l.source_id,
+                            sourceName: sourcesMap.get(l.source_id) || '其他版本',
+                            unit_name: l.unit_name || '',
+                            title: l.title || l.unit_name || '',
+                            hasWords: Array.isArray(l.vocabulary) && l.vocabulary.length > 0,
+                            hasText: Array.isArray(l.textbook_sentences) && l.textbook_sentences.length > 0,
+                            hasCloze: Boolean(l.cloze_data && Array.isArray(l.cloze_data.blanks) && l.cloze_data.blanks.length > 0),
+                            hasTrans: Array.isArray(l.translations) && l.translations.length > 0
+                        });
+                    }
+                });
+
+                // 排序：先依版本名稱，再依課號自然排序
+                state.allLessons.sort((a, b) => {
+                    const srcCmp = a.sourceName.localeCompare(b.sourceName, 'zh-Hant');
+                    if (srcCmp !== 0) return srcCmp;
+                    return a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true });
+                });
+
+                state.isLoading = false;
+                renderTabs();
+                renderUI();
+                updateActionBar();
+
+            } catch (e) {
+                console.error("資料載入失敗", e);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${e.message || "教材資料庫連線失敗。"}</span>`;
+            }
+        }
+
+        function renderTabs() {
+            const root = document.getElementById('shelf-tabs');
+            root.innerHTML = '';
+
+            const allTab = document.createElement('div');
+            allTab.className = `shelf-tab ${state.activeShelfId === 'all' ? 'active' : ''}`;
+            allTab.innerHTML = `全部課程`;
+            allTab.onclick = () => { if(!state.isManageMode) switchShelf('all'); };
+            root.appendChild(allTab);
+
+            state.shelves.forEach(s => {
+                const tab = document.createElement('div');
+                tab.className = `shelf-tab ${state.activeShelfId === s.id ? 'active' : ''}`;
+                tab.innerHTML = `<span>${escapeHtml(s.name)}</span>${state.isManageMode ? ' <small style="opacity:0.7">✎</small>' : ''}`;
+                tab.onclick = () => state.isManageMode ? editShelfName(s) : switchShelf(s.id);
+                root.appendChild(tab);
+            });
+
+            const addTab = document.createElement('div');
+            addTab.className = 'shelf-tab add-tab';
+            addTab.innerHTML = `+ 新增書架`;
+            addTab.onclick = () => {
+                LogicModal.show({
+                    type: 'prompt',
+                    title: '新增書架',
+                    desc: '請為您的新書架命名：',
+                    confirmText: '建立',
+                    onConfirm: (name) => {
+                        if (name && name.trim()) {
+                            state.shelves.push({ id: 's_' + Date.now(), name: name.trim(), courses: [] });
+                            saveShelves();
+                            renderTabs();
+                        }
+                    }
+                });
+            };
+            root.appendChild(addTab);
+        }
+
+        function switchShelf(id) {
+            state.activeShelfId = id;
+            state.selectedIds.clear();
+            renderTabs();
+            renderUI();
+            updateActionBar();
+        }
+
+        function editShelfName(shelf) {
+            LogicModal.show({
+                type: 'prompt',
+                title: '修改書架名稱',
+                desc: '請輸入新的書架名稱，若留空則會刪除此書架。',
+                defaultVal: shelf.name,
+                confirmText: '儲存',
+                onConfirm: (newName) => {
+                    if (newName === '') {
+                        if (state.shelves.length <= 1) {
+                            LogicModal.show({ title: '無法刪除', desc: '至少需保留一個書架！', showCancel: false });
+                            return;
+                        }
+                        state.shelves = state.shelves.filter(s => s.id !== shelf.id);
+                        state.activeShelfId = 'all';
+                    } else if (newName) {
+                        shelf.name = newName.trim();
+                    }
+                    saveShelves();
+                    renderTabs();
+                    renderUI();
+                }
+            });
+        }
+
+        function toggleManageMode(el) {
+            state.isManageMode = el.checked;
+            renderTabs();
+            renderUI();
+        }
+
+        function renderUI() {
+            document.getElementById('loading-state').style.display = 'none';
+            const container = document.getElementById('materials-container');
+            const emptyState = document.getElementById('empty-state');
+
+            if (state.allLessons.length === 0) {
+                emptyState.style.display = 'flex';
+                container.style.display = 'none';
+                return;
+            }
+
+            let activeCourses = state.allLessons;
+            if (state.activeShelfId !== 'all') {
+                const currentShelf = state.shelves.find(s => s.id === state.activeShelfId);
+                const shelfCourseIds = new Set((currentShelf?.courses || []).map(getCourseId));
+                activeCourses = state.allLessons.filter(c => shelfCourseIds.has(c.id));
+            }
+
+            if (activeCourses.length === 0) {
+                container.style.display = 'block';
+                container.innerHTML = `<div style="text-align:center; padding:50px; color:var(--color-text-muted); font-weight:bold;">此書架中尚無課程。</div>`;
+                return;
+            }
+
+            container.style.display = 'block';
+            container.innerHTML = '';
+
+            // 按版本分組
+            const groupedMap = new Map();
+            activeCourses.forEach(c => {
+                if (!groupedMap.has(c.sourceName)) groupedMap.set(c.sourceName, []);
+                groupedMap.get(c.sourceName).push(c);
+            });
+
+            groupedMap.forEach((lessons, sourceName) => {
+                const isCollapsed = state.collapsedSources.has(sourceName);
+
+                const groupDiv = document.createElement('div');
+                groupDiv.className = `version-group ${isCollapsed ? 'collapsed' : ''}`;
+                groupDiv.id = `group-${sourceName}`;
+
+                const header = document.createElement('div');
+                header.className = 'version-heading';
+                header.title = '點擊收合 / 展開此版本';
+                header.onclick = () => toggleCollapseGroup(sourceName);
+
+                const headerLeft = document.createElement('div');
+                headerLeft.className = 'version-heading-left';
+                headerLeft.innerHTML = `
+                    <svg class="version-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <span>${escapeHtml(sourceName)}</span>
+                    <span class="version-count-badge">${lessons.length}</span>
+                `;
+
+                const headerRight = document.createElement('div');
+                headerRight.onclick = e => e.stopPropagation();
+
+                const selectGroupButton = document.createElement('button');
+                selectGroupButton.className = 'btn-select-group';
+                selectGroupButton.type = 'button';
+                selectGroupButton.textContent = '全選此版本';
+                selectGroupButton.addEventListener('click', () => toggleSelectGroup(sourceName));
+
+                headerRight.appendChild(selectGroupButton);
+                header.append(headerLeft, headerRight);
+                groupDiv.appendChild(header);
+
+                const grid = document.createElement('div');
+                grid.className = 'lesson-grid';
+
+                lessons.forEach(data => {
+                    const isSelected = state.selectedIds.has(data.id);
+                    const card = document.createElement('div');
+                    card.className = `lesson-card ${isSelected ? 'selected' : ''} ${state.isManageMode ? 'manage-mode' : ''}`;
+                    card.id = `card-${data.id}`;
+                    card.onclick = () => { if(!state.isManageMode) toggleLesson(data.id); };
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="lesson-unit">${escapeHtml(data.unit_name || '')}</div>
+                            <h3 class="lesson-title">${escapeHtml(data.title || data.unit_name || '')}</h3>
+                        </div>
+                        <div class="content-pills">
+                            <span class="pill ${data.hasWords ? 'active' : ''}">單字</span>
+                            <span class="pill ${data.hasText ? 'active' : ''}">課文</span>
+                            <span class="pill ${data.hasCloze ? 'active' : ''}">克漏字</span>
+                            <span class="pill ${data.hasTrans ? 'active' : ''}">翻譯</span>
+                        </div>
+                    `;
+
+                    const cardActions = document.createElement('div');
+                    cardActions.className = 'manage-card-actions';
+
+                    if (state.activeShelfId === 'all') {
+                        const addButton = document.createElement('button');
+                        addButton.className = 'manage-card-btn manage-add-btn';
+                        addButton.type = 'button';
+                        addButton.title = '加入書架';
+                        addButton.setAttribute('aria-label', `將 ${data.sourceName} ${data.unit_name || ''} 加入書架`);
+                        addButton.textContent = '+';
+                        addButton.addEventListener('click', event => {
+                            event.stopPropagation();
+                            showShelfPicker(data, card);
+                        });
+                        cardActions.appendChild(addButton);
+                    }
+
+                    const removeButton = document.createElement('button');
+                    removeButton.className = 'manage-card-btn';
+                    removeButton.type = 'button';
+                    removeButton.title = state.activeShelfId === 'all' ? '刪除下載課程' : '從此書架移除';
+                    removeButton.setAttribute('aria-label', `移除 ${data.sourceName} ${data.unit_name || ''}`);
+                    removeButton.textContent = '✕';
+                    removeButton.addEventListener('click', event => removeCourse(data, event));
+                    cardActions.appendChild(removeButton);
+
+                    card.append(cardActions);
+                    grid.appendChild(card);
+                });
+
+                groupDiv.appendChild(grid);
+                container.appendChild(groupDiv);
+            });
+        }
+
+        function toggleCollapseGroup(sourceName) {
+            if (state.collapsedSources.has(sourceName)) {
+                state.collapsedSources.delete(sourceName);
+            } else {
+                state.collapsedSources.add(sourceName);
+            }
+            const groupEl = document.getElementById(`group-${sourceName}`);
+            if (groupEl) {
+                groupEl.classList.toggle('collapsed', state.collapsedSources.has(sourceName));
+            }
+        }
+
+        function toggleLesson(id) {
+            if (state.selectedIds.has(id)) {
+                state.selectedIds.delete(id);
+            } else {
+                state.selectedIds.add(id);
+            }
+            updateCardVisual(id);
+            updateActionBar();
+        }
+
+        function toggleSelectGroup(sourceName) {
+            const currentShelfLessons = state.activeShelfId === 'all' 
+                ? state.allLessons 
+                : state.allLessons.filter(c => {
+                    const s = state.shelves.find(x => x.id === state.activeShelfId);
+                    const courseIds = new Set((s?.courses || []).map(getCourseId));
+                    return courseIds.has(c.id);
+                  });
+
+            const sourceLessons = currentShelfLessons.filter(c => c.sourceName === sourceName);
+            const allSelected = sourceLessons.every(l => state.selectedIds.has(l.id));
+            
+            sourceLessons.forEach(l => {
+                if (allSelected) {
+                    state.selectedIds.delete(l.id);
+                } else {
+                    state.selectedIds.add(l.id);
+                }
+                updateCardVisual(l.id);
+            });
+            updateActionBar();
+        }
+
+        function updateCardVisual(id) {
+            const card = document.getElementById(`card-${id}`);
+            if (!card) return;
+            if (state.selectedIds.has(id)) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+        }
+
+        function removeCourse(data, e) {
+            e.stopPropagation();
+            const displayLabel = `${data.sourceName} ${data.unit_name || ''}`.trim();
+
+            if (state.activeShelfId === 'all') {
+                LogicModal.show({
+                    type: 'danger',
+                    title: '刪除下載課程',
+                    desc: `確定要刪除已下載的 <strong>${escapeHtml(displayLabel)}</strong> 嗎？<br>這將會從所有書架中一併移除。`,
+                    confirmText: '確認刪除',
+                    onConfirm: () => {
+                        state.downloads = state.downloads.filter(id => id !== data.id);
+                        state.shelves.forEach(shelf => {
+                            shelf.courses = shelf.courses.filter(id => id !== data.id);
+                        });
+                        persistDownloads();
+                        state.selectedIds.delete(data.id);
+                        saveShelves();
+                        updateActionBar();
+                        initData();
+                    }
+                });
+            } else {
+                const currentShelf = state.shelves.find(s => s.id === state.activeShelfId);
+                if (currentShelf) {
+                    currentShelf.courses = (currentShelf.courses || []).filter(id => id !== data.id);
+                }
+                state.selectedIds.delete(data.id);
+                saveShelves();
+                updateActionBar();
+                renderUI();
+            }
+        }
+
+        function showShelfPicker(course, card) {
+            document.querySelectorAll('.shelf-picker.show').forEach(picker => picker.remove());
+            const assignedShelfIds = new Set(state.shelves
+                .filter(shelf => (shelf.courses || []).map(getCourseId).includes(course.id))
+                .map(shelf => shelf.id));
+            
+            const availableShelves = state.shelves.filter(shelf => !assignedShelfIds.has(shelf.id));
+            
+            if (availableShelves.length === 0) {
+                LogicModal.show({
+                    title: '提示',
+                    desc: '此課程已經加入您的所有書架了。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const picker = document.createElement('div');
+            picker.className = 'shelf-picker show';
+            picker.setAttribute('role', 'group');
+            picker.setAttribute('aria-label', '選擇要加入的書架');
+            availableShelves.forEach(shelf => {
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.textContent = shelf.name;
+                option.addEventListener('click', event => {
+                    event.stopPropagation();
+                    shelf.courses.push(course.id);
+                    saveShelves();
+                    renderUI();
+                });
+                picker.appendChild(option);
+            });
+            card.appendChild(picker);
+        }
+
+        function updateActionBar() {
+            const actionBar = document.getElementById('action-bar');
+            const countEl = document.getElementById('sel-count-num');
+            
+            if (state.selectedIds.size > 0) {
+                actionBar.classList.add('show');
+                countEl.innerText = state.selectedIds.size;
+            } else {
+                actionBar.classList.remove('show');
+                document.getElementById('test-dropdown').classList.remove('show');
+            }
+
+            let canWords = false, canText = false, canCloze = false, canTrans = false;
+
+            state.selectedIds.forEach(id => {
+                const data = state.allLessons.find(d => d.id === id);
+                if (data) {
+                    if (data.hasWords) canWords = true;
+                    if (data.hasText) canText = true;
+                    if (data.hasCloze) canCloze = true;
+                    if (data.hasTrans) canTrans = true;
+                }
+            });
+
+            document.getElementById('btn-learn-words').disabled = !canWords;
+            document.getElementById('btn-learn-text').disabled = !canText;
+            
+            const anyTestable = canWords || canCloze || canTrans;
+            document.getElementById('btn-open-test').disabled = !anyTestable;
+
+            document.getElementById('menu-quiz').disabled = !canWords;
+            document.getElementById('menu-cloze').disabled = !canCloze; 
+            document.getElementById('menu-trans').disabled = !canTrans; 
+        }
+
+        function toggleTestMenu(e) {
+            e.stopPropagation();
+            document.getElementById('test-dropdown').classList.toggle('show');
+        }
+
+        function navigate(page) {
+            if (state.selectedIds.size === 0) return;
+            // 完整打包選取的課程資訊供內頁使用 (同時支援新版 id 與舊版 source/lesson)
+            const selectedArr = Array.from(state.selectedIds).map(id => {
+                const item = state.allLessons.find(l => l.id === id);
+                return {
+                    id: item.id,
+                    source_id: item.source_id,
+                    source: item.sourceName,
+                    unit_name: item.unit_name,
+                    title: item.title,
+                    lesson: item.unit_name
+                };
+            });
+            sessionStorage.setItem('logic_learn_active_selection', JSON.stringify(selectedArr));
+            window.location.href = page;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
