@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="單字背誦與精讀，包含詳細例句、說明與語音朗讀。">
+    <meta name="theme-color" content="#0b76d1">
+    <title>單字背誦與學習｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        :root {
+            --subject-color: #0b76d1;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 0 20px 140px;
+        }
+
+        /* 頂部操作控制列 */
+        .toolbar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px 20px;
+            margin: 20px 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .search-input-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 36px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            font-size: 14px;
+            outline: none;
+            background: #f8fafc;
+            box-sizing: border-box;
+            transition: var(--transition-fast);
+        }
+        .search-input:focus { border-color: var(--subject-color); background: #fff; }
+
+        .search-icon {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 16px; height: 16px; stroke: #94a3b8; fill: none; stroke-width: 2.2px;
+            pointer-events: none;
+        }
+
+        .toolbar-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px; border-radius: 10px;
+            font-size: 13px; font-weight: 750;
+            border: 1px solid var(--color-border);
+            background: #fff; color: var(--color-text-secondary);
+            cursor: pointer; transition: var(--transition-fast);
+        }
+        .tool-btn svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+        .tool-btn:hover { border-color: var(--subject-color); color: var(--subject-color); }
+        .tool-btn.active { background: var(--subject-color); border-color: var(--subject-color); color: #fff; }
+
+        /* 單字卡片列表 */
+        .words-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .word-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 18px 22px;
+            box-shadow: var(--shadow-small);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+        .word-card:hover { border-color: #cbdce9; box-shadow: var(--shadow-medium); }
+        .word-card.active-playing { border-color: var(--subject-color); background: #f0f7ff; }
+
+        .word-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .word-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .word-text {
+            font-size: 19px;
+            font-weight: 850;
+            color: var(--color-text);
+            letter-spacing: -0.01em;
+        }
+
+        .pos-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        .pos-badge.phrase {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .word-chinese {
+            font-size: 15px;
+            font-weight: 750;
+            color: var(--subject-color);
+        }
+
+        .word-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .icon-action-btn {
+            width: 32px; height: 32px;
+            border-radius: 8px; border: none;
+            background: transparent; color: #94a3b8;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: var(--transition-fast);
+        }
+        .icon-action-btn:hover { background: #f1f5f9; color: var(--color-text); }
+        .icon-action-btn.active-fav { color: #e49b32; }
+        .icon-action-btn.active-fav svg { fill: currentColor; }
+        .icon-action-btn.active-mistake { color: var(--color-danger); }
+
+        .icon-action-btn svg {
+            width: 18px !important; height: 18px !important;
+            stroke: currentColor; fill: none; stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        /* 詳細說明與例句區塊 (預設可展開) */
+        .word-detail-body {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--color-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .detail-desc {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        .example-box {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 12px 14px;
+            border-left: 3px solid var(--subject-color);
+        }
+        .ex-en { font-size: 14.5px; font-weight: 650; color: var(--color-text); margin-bottom: 4px; line-height: 1.4; }
+        .ex-ch { font-size: 13px; color: var(--color-text-secondary); }
+
+        /* 底部常駐朗讀控制列 */
+        .bottom-audio-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--color-border);
+            padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+        }
+
+        .audio-bar-inner {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .audio-status {
+            font-size: 14px;
+            font-weight: 750;
+            color: var(--color-text);
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 18px; border-radius: 10px;
+            font-size: 13px; font-weight: 750;
+            border: 1.5px solid var(--color-border);
+            background: #fff; color: var(--color-text);
+            cursor: pointer; transition: var(--transition-fast);
+        }
+        .audio-btn:hover { border-color: var(--subject-color); color: var(--subject-color); }
+        .audio-btn.primary { background: var(--subject-color); border-color: var(--subject-color); color: #fff; }
+        .audio-btn.primary:hover { background: var(--color-primary-dark); }
+        .audio-btn svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+
+        .empty-state {
+            text-align: center; padding: 80px 20px;
+            background: var(--color-surface); border: 2px dashed var(--color-border);
+            border-radius: var(--radius-large); color: var(--color-text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="單字背誦與學習" data-back-url="materials.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部過濾與搜尋 -->
+        <div class="toolbar-card">
+            <div class="search-input-box">
+                <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="word-search" class="search-input" placeholder="搜尋單字、片語或中文..." oninput="filterWords()">
+            </div>
+            
+            <div class="toolbar-filters">
+                <button class="tool-btn" id="filter-fav-btn" onclick="toggleFilter('fav')">
+                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    最愛單字
+                </button>
+                <button class="tool-btn" id="filter-mistake-btn" onclick="toggleFilter('mistake')">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    常錯單字
+                </button>
+                <button class="tool-btn" id="toggle-ch-btn" onclick="toggleChineseMask()">
+                    隱藏中文
+                </button>
+            </div>
+        </div>
+
+        <!-- 單字卡片容器 -->
+        <div id="words-container" class="words-list">
+            <div class="empty-state">正在讀取選取課程之單字資料...</div>
+        </div>
+    </main>
+
+    <!-- 底部連續播放操作列 -->
+    <div class="bottom-audio-bar">
+        <div class="audio-bar-inner">
+            <div class="audio-status" id="audio-status">準備就緒，點擊卡片發音</div>
+            <div class="audio-controls">
+                <button class="audio-btn" id="btn-loop-all" onclick="toggleLoopMode()">
+                    <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                    <span>循環全部</span>
+                </button>
+                <button class="audio-btn primary" id="btn-play-all" onclick="toggleAutoPlay()">
+                    <svg id="play-icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <span id="play-text">連續朗讀</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引用工具與連線 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/utils.js"></script>
+
+    <script>
+        let allWords = [];       // 目前載入的完整單字清單
+        let displayedWords = []; // 經搜尋、最愛、常錯過濾後的單字
+        let myFavs = new Set();
+        let myMistakes = new Set();
+        let hideChinese = false;
+        let activeFilter = null; // 'fav' | 'mistake' | null
+
+        let isPlaying = false;
+        let loopMode = false;
+        let currentIndex = -1;
+        let playTimer = null;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            // 讀取最愛與常錯
+            myFavs = new Set(JSON.parse(localStorage.getItem('logic_learn_favs') || '[]'));
+            myMistakes = new Set(JSON.parse(localStorage.getItem('logic_learn_mistakes') || '[]'));
+
+            // 取得使用者在 materials.html 選取的課程清單
+            const selectedLessons = JSON.parse(localStorage.getItem('logic_learn_sel_lessons') || '[]');
+
+            if (selectedLessons.length === 0) {
+                document.getElementById('words-container').innerHTML = `
+                    <div class="empty-state">
+                        <h3>未選取任何課程</h3>
+                        <p>請先返回書架勾選欲背誦的單元。</p>
+                        <a href="materials.html" class="tool-btn" style="margin-top:10px;">返回書架</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // 自 Supabase 讀取教材資料 (若未設定則自動讀取預設示範資料)
+            await fetchLessonsData(selectedLessons);
+        }
+
+        async function fetchLessonsData(selectedLessons) {
+            allWords = [];
+
+            if (window.supabaseClient) {
+                try {
+                    const selectedIds = selectedLessons
+                        .map(l => typeof l === 'string' ? l : l.id)
+                        .filter(Boolean);
+
+                    if (selectedIds.length > 0) {
+                        const { data, error } = await window.supabaseClient
+                            .from('english_lessons')
+                            .select('id, source_id, unit_name, title, vocabulary')
+                            .in('id', selectedIds)
+                            .eq('is_published', true);
+
+                        if (error) throw error;
+                        (data || []).forEach(item => {
+                            if (Array.isArray(item.vocabulary)) {
+                                item.vocabulary.forEach(v => {
+                                    allWords.push({
+                                        ...v,
+                                        source: item.source_id,
+                                        lesson: item.unit_name || item.title
+                                    });
+                                });
+                            }
+                        });
+                    }
+                } catch (e) {
+                    console.warn("自 Supabase 讀取單字失敗，準備退回本機示範資料：", e);
+                }
+            }
+
+            // 若資料庫尚未匯入，提供優雅的即時 Fallback
+            if (allWords.length === 0) {
+                allWords = [
+                    {
+                        word: "inspire",
+                        pos: "vt.",
+                        chinese: "激勵；鼓舞",
+                        is_phrase: false,
+                        desc: "常與介系詞 to 或 with 連用，表示激發某人做出某行動或產生某種情感。",
+                        sentence_en: "His speech inspired thousands of students to pursue their dreams.",
+                        sentence_ch: "他的演講激勵了成千上萬的學生去追尋夢想。"
+                    },
+                    {
+                        word: "courage",
+                        pos: "n. [U]",
+                        chinese: "勇氣；膽量",
+                        is_phrase: false,
+                        desc: "不可數名詞。片語 have the courage to V 表示「有勇氣去做某事」。",
+                        sentence_en: "She showed great courage when facing the difficult challenge.",
+                        sentence_ch: "在面對嚴峻的挑戰時，她展現了極大的勇氣。"
+                    },
+                    {
+                        word: "stand up for",
+                        pos: "phr.",
+                        chinese: "挺身維護；支持",
+                        is_phrase: true,
+                        desc: "動詞片語，後接名詞或代名詞，表示為某人或某理念站出來辯護或支持。",
+                        sentence_en: "You must learn to stand up for your own rights.",
+                        sentence_ch: "你必須學會挺身維護自己的權益。"
+                    },
+                    {
+                        word: "influence",
+                        pos: "vt. / n.",
+                        chinese: "影響；感化",
+                        is_phrase: false,
+                        desc: "可作動詞亦可作名詞。常見搭配詞 have an influence on 表示「對...有影響」。",
+                        sentence_en: "Literature has a profound influence on human thought.",
+                        sentence_ch: "文學對人類思想有著深遠的影響。"
+                    }
+                ];
+            }
+
+            filterWords();
+        }
+
+        function filterWords() {
+            const query = document.getElementById('word-search').value.trim().toLowerCase();
+
+            displayedWords = allWords.filter(item => {
+                const matchQuery = !query || item.word.toLowerCase().includes(query) || item.chinese.includes(query);
+                const matchFav = activeFilter !== 'fav' || myFavs.has(item.word);
+                const matchMistake = activeFilter !== 'mistake' || myMistakes.has(item.word);
+                return matchQuery && matchFav && matchMistake;
+            });
+
+            renderWordCards();
+        }
+
+        function renderWordCards() {
+            const container = document.getElementById('words-container');
+
+            if (displayedWords.length === 0) {
+                container.innerHTML = `<div class="empty-state">查無符合條件的單字。</div>`;
+                return;
+            }
+
+            container.innerHTML = displayedWords.map((item, idx) => {
+                const isFav = myFavs.has(item.word);
+                const isMistake = myMistakes.has(item.word);
+
+                return `
+                    <div class="word-card ${idx === currentIndex ? 'active-playing' : ''}" id="card-${idx}" onclick="playWordAudio('${item.word.replace(/'/g, "\\'")}', ${idx})">
+                        <div class="word-card-header">
+                            <div class="word-title-group">
+                                <span class="word-text">${escapeHtml(item.word)}</span>
+                                <span class="pos-badge ${item.is_phrase ? 'phrase' : ''}">${escapeHtml(item.pos || '')}</span>
+                                <span class="word-chinese" style="display: ${hideChinese ? 'none' : 'inline'};">${escapeHtml(item.chinese)}</span>
+                            </div>
+
+                            <div class="word-actions">
+                                <button class="icon-action-btn ${isFav ? 'active-fav' : ''}" onclick="toggleFav('${item.word.replace(/'/g, "\\'")}', event)" title="加入最愛">
+                                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                </button>
+                                <button class="icon-action-btn ${isMistake ? 'active-mistake' : ''}" onclick="toggleMistake('${item.word.replace(/'/g, "\\'")}', event)" title="標記為常錯">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        ${(item.desc || item.sentence_en) ? `
+                            <div class="word-detail-body">
+                                ${item.desc ? `<div class="detail-desc">${escapeHtml(item.desc)}</div>` : ''}
+                                ${item.sentence_en ? `
+                                    <div class="example-box">
+                                        <div class="ex-en">${escapeHtml(item.sentence_en)}</div>
+                                        <div class="ex-ch" style="display: ${hideChinese ? 'none' : 'block'};">${escapeHtml(item.sentence_ch || '')}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 單字發音
+        function playWordAudio(word, index = -1) {
+            if (index !== -1) {
+                highlightCard(index);
+                document.getElementById('audio-status').innerText = `正在播放：${word}`;
+            }
+            speak(word, 'en-US', 1.0);
+        }
+
+        function highlightCard(index) {
+            document.querySelectorAll('.word-card').forEach(c => c.classList.remove('active-playing'));
+            const target = document.getElementById(`card-${index}`);
+            if (target) {
+                target.classList.add('active-playing');
+                target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // 自動連續朗讀邏輯
+        function toggleAutoPlay() {
+            if (isPlaying) {
+                stopAutoPlay();
+            } else {
+                if (displayedWords.length === 0) return;
+                isPlaying = true;
+                currentIndex = 0;
+                updateAudioUI(true);
+                runAutoPlayLoop();
+            }
+        }
+
+        function runAutoPlayLoop() {
+            if (!isPlaying) return;
+
+            if (currentIndex >= displayedWords.length) {
+                if (loopMode) {
+                    currentIndex = 0;
+                } else {
+                    stopAutoPlay();
+                    return;
+                }
+            }
+
+            const currentItem = displayedWords[currentIndex];
+            highlightCard(currentIndex);
+            document.getElementById('audio-status').innerText = `朗讀中 (${currentIndex + 1}/${displayedWords.length})：${currentItem.word}`;
+
+            speak(currentItem.word, 'en-US', 0.9, () => {
+                if (!isPlaying) return;
+                playTimer = setTimeout(() => {
+                    currentIndex++;
+                    runAutoPlayLoop();
+                }, 1200); // 單字間隔 1.2 秒
+            });
+        }
+
+        function stopAutoPlay() {
+            isPlaying = false;
+            clearTimeout(playTimer);
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            updateAudioUI(false);
+            document.querySelectorAll('.word-card').forEach(c => c.classList.remove('active-playing'));
+            document.getElementById('audio-status').innerText = '朗讀已停止';
+        }
+
+        function updateAudioUI(playing) {
+            const btn = document.getElementById('btn-play-all');
+            const icon = document.getElementById('play-icon');
+            const text = document.getElementById('play-text');
+
+            if (playing) {
+                btn.style.background = 'var(--color-danger)';
+                icon.innerHTML = `<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>`;
+                text.innerText = '停止朗讀';
+            } else {
+                btn.style.background = 'var(--subject-color)';
+                icon.innerHTML = `<polygon points="5 3 19 12 5 21 5 3"></polygon>`;
+                text.innerText = '連續朗讀';
+            }
+        }
+
+        function toggleLoopMode() {
+            loopMode = !loopMode;
+            document.getElementById('btn-loop-all').classList.toggle('active', loopMode);
+        }
+
+        // 標記最愛與常錯
+        function toggleFav(word, e) {
+            e.stopPropagation();
+            if (myFavs.has(word)) myFavs.delete(word);
+            else myFavs.add(word);
+            localStorage.setItem('logic_learn_favs', JSON.stringify(Array.from(myFavs)));
+            filterWords();
+        }
+
+        function toggleMistake(word, e) {
+            e.stopPropagation();
+            if (myMistakes.has(word)) myMistakes.delete(word);
+            else myMistakes.add(word);
+            localStorage.setItem('logic_learn_mistakes', JSON.stringify(Array.from(myMistakes)));
+            filterWords();
+        }
+
+        function toggleFilter(type) {
+            if (activeFilter === type) activeFilter = null;
+            else activeFilter = type;
+
+            document.getElementById('filter-fav-btn').classList.toggle('active', activeFilter === 'fav');
+            document.getElementById('filter-mistake-btn').classList.toggle('active', activeFilter === 'mistake');
+            filterWords();
+        }
+
+        function toggleChineseMask() {
+            hideChinese = !hideChinese;
+            document.getElementById('toggle-ch-btn').classList.toggle('active', hideChinese);
+            document.getElementById('toggle-ch-btn').innerText = hideChinese ? '顯示中文' : '隱藏中文';
+            renderWordCards();
+        }
+    </script>
+</body>
+</html>

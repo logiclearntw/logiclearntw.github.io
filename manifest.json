@@ -1,0 +1,26 @@
+{
+  "name": "樂知學｜智慧學習新體驗",
+  "short_name": "樂知學",
+  "description": "樂知學，智慧學習新體驗，讓學習更輕鬆、更有效率。",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "any",
+  "background_color": "#f5f7fa",
+  "theme_color": "#0b76d1",
+  "icons": [
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

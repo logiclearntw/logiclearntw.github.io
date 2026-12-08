@@ -1,15 +1,57 @@
 /**
- * 樂知學 - 全站通用元件與身分驗證整合核心 (js/components.js)
+ * 樂知學 - 全站通用元件、PWA 支援與身分驗證整合核心 (js/components.js)
  * 核心功能：
- * 1. 頂部 3 欄 Header 自動注入與登入狀態即時切換 (文字下沉字母防截斷)
- * 2. 雲端資料 (user_progress / profiles) 雙向無損合併 (相容 UUID 陣列與物件格式)
- * 3. 封裝全域資料庫同步引擎 window.LogicSync
+ * 1. 全站自動注入 PWA Standalone 標籤與註冊 /sw.js
+ * 2. 頂部 3 欄 Header 自動注入與登入狀態即時切換 (文字下沉字母防截斷)
+ * 3. 雲端資料 (user_progress / profiles) 雙向無損合併 (相容 UUID 陣列與物件格式)
+ * 4. 封裝全域資料庫同步引擎 window.LogicSync
  */
 
 (function () {
     const STORAGE_KEY_USER_PREVIEW = 'logic_learn_user_preview';
     const CURRENT_SCRIPT_SRC = document.currentScript ? document.currentScript.getAttribute('src') || '' : '';
     let supabaseInitPromise = null;
+
+    // 0. 自動注入 PWA Standalone 中繼標籤與註冊 Service Worker
+    function applyPwaSupport() {
+        const head = document.head;
+        if (head) {
+            const ensureMeta = (name, content) => {
+                if (!head.querySelector(`meta[name="${name}"]`)) {
+                    const m = document.createElement('meta');
+                    m.name = name;
+                    m.content = content;
+                    head.appendChild(m);
+                }
+            };
+
+            const ensureLink = (rel, href) => {
+                if (!head.querySelector(`link[rel="${rel}"]`)) {
+                    const l = document.createElement('link');
+                    l.rel = rel;
+                    l.href = href;
+                    head.appendChild(l);
+                }
+            };
+
+            ensureMeta('mobile-web-app-capable', 'yes');
+            ensureMeta('apple-mobile-web-app-capable', 'yes');
+            ensureMeta('apple-mobile-web-app-status-bar-style', 'default');
+            ensureMeta('apple-mobile-web-app-title', '樂知學');
+            ensureLink('manifest', '/manifest.json');
+            ensureLink('apple-touch-icon', '/images/icon-192.png');
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+                    console.warn('Service Worker 註冊略過:', err);
+                });
+            });
+        }
+    }
+
+    applyPwaSupport();
 
     // 1. 動態計算當前頁面相對於根目錄的路徑前綴 (相容 Cloudflare Pages 無副檔名路由)
     function getRootPath() {
@@ -293,7 +335,7 @@
         keys.forEach(k => localStorage.removeItem(k));
     }
 
-    // 6. 核心架構：雙向無損合併 (徹底解決本機進度被覆蓋洗白問題)
+    // 6. 核心架構：雙向無損合併
     async function syncCloudData(supabase, user) {
         if (!supabase || !user) return;
         try {
@@ -331,7 +373,6 @@
                 updated_at: new Date().toISOString()
             };
 
-            // A. 最愛單字 (my_favs)
             const localFavs = JSON.parse(localStorage.getItem('my_favs') || '[]');
             const cloudFavs = Array.isArray(data.my_favs) ? data.my_favs : [];
             const mergedFavs = Array.from(new Set([...cloudFavs, ...localFavs]));
@@ -341,7 +382,6 @@
                 needsCloudUpdate = true;
             }
 
-            // B. 英文錯題 (english_mistakes)
             const localMistakes = JSON.parse(localStorage.getItem('english_mistakes') || '[]');
             let cloudMistakes = [];
             if (Array.isArray(data.english_mistakes)) {
@@ -356,7 +396,6 @@
                 needsCloudUpdate = true;
             }
 
-            // C. 簽到天數與最後簽到日期 (profiles.checkin_count, profiles.last_checkin_date)
             const localCheckinDays = parseInt(localStorage.getItem('logic_learn_checkin_days') || '0', 10);
             const localCheckinDate = localStorage.getItem('logic_learn_checkin_date') || null;
             const cloudCheckinDays = profile?.checkin_count || 0;
@@ -382,7 +421,6 @@
                 if (checkinError) throw checkinError;
             }
 
-            // D. 英文下載教材 (english_downloads)
             const localDownloads = JSON.parse(localStorage.getItem('logic_learn_english_downloads') || '[]');
             const cloudDownloads = Array.isArray(data.english_downloads) ? data.english_downloads : [];
             const mergedDownloads = mergeCourseLists(cloudDownloads, localDownloads);
@@ -392,7 +430,6 @@
                 needsCloudUpdate = true;
             }
 
-            // E. 英文書架 (english_shelves)
             const localShelves = JSON.parse(localStorage.getItem('logic_learn_course_shelves') || '[]');
             const cloudShelves = Array.isArray(data.english_shelves) && data.english_shelves.length > 0
                 ? data.english_shelves
@@ -404,7 +441,6 @@
                 needsCloudUpdate = true;
             }
 
-            // F. 國文下載教材 (chinese_downloads)
             const localChDL = JSON.parse(localStorage.getItem('logic_learn_chinese_downloads') || '[]');
             const cloudChDL = Array.isArray(data.chinese_downloads) ? data.chinese_downloads : [];
             const mergedChDL = mergeCourseLists(cloudChDL, localChDL);
@@ -414,7 +450,6 @@
                 needsCloudUpdate = true;
             }
 
-            // G. 國文書架 (chinese_shelves)
             const localChShelves = JSON.parse(localStorage.getItem('logic_learn_chinese_shelves') || '[]');
             const cloudChShelves = Array.isArray(data.chinese_shelves) && data.chinese_shelves.length > 0
                 ? data.chinese_shelves
@@ -433,7 +468,6 @@
                 if (progressError) throw progressError;
             }
 
-            // 通知各頁面 UI 同步完成並立即重繪最新數據
             window.dispatchEvent(new CustomEvent('logic-cloud-synced', {
                 detail: { userId: user.id }
             }));
