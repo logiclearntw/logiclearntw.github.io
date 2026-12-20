@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學單字知識王 1v1 即時對戰，支援校內課次與 7000 單字分級競技。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>單字知識王｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 單字知識王 1v1 即時對戰 (english/battle.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #0b76d1;
+            --subject-dark: #075da8;
+            --subject-light: #eaf5ff;
+            --subject-border: #bfdbfe;
+            --battle-accent: #d16a5d;
+            --battle-accent-light: #fef2f2;
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+        }
+
+        .page-container {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+        }
+
+        .view-section { display: none; }
+        .view-section.active-view { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 1. 大廳入口 (Hub) --- */
+        .battle-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            padding: 34px 32px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .battle-hero-card::before {
+            content: ""; position: absolute; top: -60px; right: -50px;
+            width: 210px; height: 210px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.055); pointer-events: none;
+        }
+        .battle-hero-card::after {
+            content: ""; position: absolute; bottom: -80px; left: -55px;
+            width: 190px; height: 190px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035); pointer-events: none;
+        }
+
+        .hero-left { position: relative; z-index: 1; max-width: 520px; }
+        .hero-pill {
+            display: inline-flex; align-items: center; padding: 3px 10px;
+            border-radius: 999px; background: var(--subject-light); color: var(--subject-color);
+            font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; margin-bottom: 10px;
+        }
+        .hero-left h1 { margin: 0 0 8px; font-size: 28px; font-weight: 850; color: var(--color-text); line-height: 1.25; }
+        .hero-left p { margin: 0; font-size: 14.5px; color: var(--color-text-secondary); line-height: 1.6; }
+
+        .hero-actions { position: relative; z-index: 1; display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .btn-battle {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 24px; border-radius: 12px; font-size: 14.5px; font-weight: 800;
+            border: 1.5px solid transparent; cursor: pointer; transition: all var(--transition-fast);
+        }
+        .btn-battle svg { width: 17px !important; height: 17px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+        .btn-battle-primary {
+            background: var(--subject-color); color: #fff;
+            box-shadow: 0 4px 14px rgba(11, 118, 209, 0.25);
+        }
+        .btn-battle-primary:hover:not(:disabled) { background: var(--subject-dark); transform: translateY(-2px); }
+        .btn-battle-outline {
+            background: #fff; color: var(--color-text); border-color: var(--color-border);
+        }
+        .btn-battle-outline:hover:not(:disabled) { border-color: var(--subject-color); color: var(--subject-color); background: var(--subject-light); }
+        .btn-battle:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+        .hub-two-col {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 26px 24px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .panel-title {
+            margin: 0 0 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 16.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .panel-title-left { display: flex; align-items: center; gap: 8px; }
+        .panel-title-left svg { width: 18px !important; height: 18px !important; stroke: var(--subject-color); fill: none; stroke-width: 2.2px; }
+
+        .rule-list { display: flex; flex-direction: column; gap: 12px; }
+        .rule-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 12px 14px; background: #f8fafc; border-radius: 12px;
+        }
+        .rule-no {
+            width: 24px; height: 24px; border-radius: 8px;
+            background: var(--subject-light); color: var(--subject-color);
+            font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .rule-text strong { display: block; font-size: 13.5px; color: var(--color-text); margin-bottom: 2px; }
+        .rule-text span { font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.5; }
+
+        /* 排行榜 */
+        .lb-list { display: flex; flex-direction: column; gap: 8px; }
+        .lb-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 14px; border-radius: 10px; background: #fafcff; border: 1px solid #f1f5f9;
+        }
+        .lb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .lb-rank {
+            width: 24px; height: 24px; border-radius: 7px; font-size: 12px; font-weight: 900;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            background: #f1f5f9; color: var(--color-text-secondary); font-family: monospace;
+        }
+        .lb-rank.top-1 { background: #fef3c7; color: #b45309; }
+        .lb-rank.top-2 { background: #e2e8f0; color: #475569; }
+        .lb-rank.top-3 { background: #ffedd5; color: #c2410c; }
+        .lb-name { font-size: 14px; font-weight: 750; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lb-score { font-size: 15px; font-weight: 900; color: var(--subject-color); font-family: monospace; }
+
+        /* --- 2. 創房 / 加房表單 --- */
+        .form-card { max-width: 620px; margin: 0 auto; }
+        .form-group { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+        .form-label { font-size: 13px; font-weight: 800; color: var(--color-text-secondary); display: flex; justify-content: space-between; align-items: center; }
+        .form-control {
+            width: 100%; padding: 11px 14px; border-radius: 10px;
+            border: 1.5px solid var(--color-border); background: #f8fafc;
+            font-size: 15px; font-weight: 650; color: var(--color-text); outline: none;
+            transition: all var(--transition-fast);
+        }
+        .form-control:focus { border-color: var(--subject-color); background: #fff; box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12); }
+
+        .seg-bar { display: flex; background: #f1f5f9; padding: 4px; border-radius: 11px; gap: 4px; }
+        .seg-btn {
+            flex: 1; border: none; background: transparent; padding: 8px 10px; border-radius: 8px;
+            font-size: 13px; font-weight: 750; color: var(--color-text-secondary); cursor: pointer; transition: var(--transition-fast);
+        }
+        .seg-btn.active { background: #fff; color: var(--subject-color); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+        .scope-chips-box {
+            background: #f8fafc; border: 1px solid var(--color-border);
+            border-radius: 12px; padding: 14px; max-height: 220px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .scope-group-title { font-size: 11.5px; font-weight: 850; color: var(--color-text-muted); margin-bottom: 6px; }
+        .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+        .chip-btn {
+            padding: 6px 12px; border-radius: 8px; border: 1px solid var(--color-border);
+            background: #fff; color: var(--color-text-secondary); font-size: 12.5px; font-weight: 750;
+            cursor: pointer; transition: var(--transition-fast);
+        }
+        .chip-btn:hover { border-color: var(--subject-color); color: var(--subject-color); }
+        .chip-btn.selected { background: var(--subject-color); border-color: var(--subject-color); color: #fff; }
+
+        .code-input {
+            text-align: center; font-size: 26px !important; font-weight: 900 !important;
+            letter-spacing: 0.25em; font-family: monospace;
+        }
+
+        /* --- 3. 等待大廳 (Lobby) --- */
+        .lobby-card {
+            max-width: 600px; margin: 0 auto; text-align: center;
+            position: relative; overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0; border-radius: var(--radius-large); padding: 36px 28px;
+            box-shadow: var(--shadow-small);
+        }
+        .room-code-display {
+            display: inline-flex; align-items: center; gap: 12px;
+            background: #fff; border: 1.5px solid var(--subject-border);
+            border-radius: 14px; padding: 12px 24px; margin: 12px 0 26px;
+            box-shadow: var(--shadow-small);
+        }
+        .room-code-num { font-size: 32px; font-weight: 900; letter-spacing: 0.16em; color: var(--subject-color); font-family: monospace; }
+        .btn-copy-code {
+            border: none; background: var(--subject-light); color: var(--subject-color);
+            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+
+        .players-vs-row {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+            margin-bottom: 26px;
+        }
+        .player-slot {
+            background: #fff; border: 1.5px solid var(--color-border);
+            border-radius: 16px; padding: 20px 14px;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .player-slot.ready { border-color: var(--subject-color); box-shadow: 0 4px 14px rgba(11, 118, 209, 0.1); }
+        .player-avatar-circle {
+            width: 52px; height: 52px; border-radius: 50%;
+            background: var(--subject-light); color: var(--subject-color);
+            display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
+        }
+        .player-slot-name { font-size: 15px; font-weight: 850; color: var(--color-text); }
+        .vs-badge { font-size: 16px; font-weight: 900; color: var(--battle-accent); background: var(--battle-accent-light); padding: 6px 12px; border-radius: 999px; }
+
+        /* --- 4. 即時對戰競技場 (Arena) --- */
+        .arena-hud {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px;
+            background: var(--color-surface); border: 1px solid var(--color-border);
+            border-radius: var(--radius-large); padding: 14px 20px; margin-bottom: 18px;
+            box-shadow: var(--shadow-small);
+        }
+        .hud-player { display: flex; flex-direction: column; gap: 2px; }
+        .hud-player.opp { text-align: right; align-items: flex-end; }
+        .hud-p-name { font-size: 13px; font-weight: 800; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; }
+        .hud-p-score { font-size: 24px; font-weight: 900; color: var(--subject-color); font-family: monospace; line-height: 1.1; }
+        .hud-player.opp .hud-p-score { color: var(--battle-accent); }
+
+        .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; display: inline-block; }
+        .status-dot.done { background: var(--success-color); }
+
+        .hud-center { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .round-pill { font-size: 11px; font-weight: 850; color: var(--color-text-muted); letter-spacing: 0.05em; }
+        .timer-ring {
+            width: 50px; height: 50px; border-radius: 50%;
+            border: 3.5px solid var(--subject-border); background: var(--subject-light);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 17px; font-weight: 900; color: var(--subject-color); font-family: monospace;
+        }
+        .timer-ring.danger { border-color: #fca5a5; background: var(--danger-light); color: var(--danger-color); }
+
+        .arena-q-card {
+            background: var(--color-surface); border: 1px solid var(--color-border);
+            border-radius: var(--radius-large); padding: 40px 24px; text-align: center;
+            margin-bottom: 18px; box-shadow: var(--shadow-medium); position: relative;
+        }
+        .btn-arena-speak {
+            position: absolute; top: 16px; right: 16px; width: 36px; height: 36px;
+            border-radius: 9px; border: 1px solid var(--color-border); background: #f8fafc;
+            color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .btn-arena-speak svg { width: 17px !important; height: 17px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .btn-arena-speak:hover { background: var(--subject-light); color: var(--subject-color); }
+
+        .arena-word { font-size: 32px; font-weight: 900; color: var(--color-text); margin: 0 0 8px; }
+        .arena-pos { display: inline-block; font-size: 12px; font-weight: 800; color: var(--color-text-muted); background: #f1f5f9; padding: 2px 10px; border-radius: 6px; }
+        .combo-badge {
+            display: none; margin-left: 8px; font-size: 11.5px; font-weight: 900;
+            background: #fef3c7; color: #b45309; padding: 2px 9px; border-radius: 999px;
+        }
+        .combo-badge.show { display: inline-block; }
+
+        .arena-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .opt-btn {
+            background: var(--color-surface); border: 1.5px solid var(--color-border);
+            border-radius: 14px; padding: 18px 20px; font-size: 16px; font-weight: 750;
+            color: var(--color-text); cursor: pointer; transition: all var(--transition-fast);
+            box-shadow: var(--shadow-small); text-align: center;
+        }
+        .opt-btn:hover:not(:disabled) { border-color: var(--subject-color); background: #f8fbff; transform: translateY(-2px); }
+        .opt-btn.correct { background: var(--success-light) !important; border-color: var(--success-color) !important; color: #166534 !important; }
+        .opt-btn.wrong { background: var(--danger-light) !important; border-color: var(--danger-color) !important; color: #991b1b !important; }
+        .opt-btn:disabled { cursor: default; }
+
+        /* --- 5. 全螢幕倒數 / 結算遮罩 --- */
+        .battle-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .battle-overlay-card {
+            width: 100%; max-width: 400px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0; border-radius: var(--radius-large);
+            padding: 36px 28px; text-align: center; box-shadow: var(--shadow-large);
+        }
+        .overlay-big { font-size: 46px; font-weight: 900; color: var(--subject-color); line-height: 1.2; margin-bottom: 8px; }
+        .overlay-sub { font-size: 15px; font-weight: 750; color: var(--color-text-secondary); margin-bottom: 20px; }
+
+        /* --- LogicModal --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .logic-modal-overlay.show { display: flex; }
+        .logic-modal-card {
+            width: 100%; max-width: 380px; background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border); border-radius: var(--radius-large); padding: 30px 26px; text-align: center;
+        }
+        .logic-modal-title { font-size: 18px; font-weight: 850; color: var(--color-text); margin: 0 0 8px; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 22px; line-height: 1.6; }
+
+        @media (max-width: 740px) {
+            .hub-two-col { grid-template-columns: 1fr; }
+            .arena-options { grid-template-columns: 1fr; }
+            .arena-word { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="單字知識王" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 1. 主大廳 -->
+        <section id="view-hub" class="view-section active-view">
+            <div class="battle-hero-card">
+                <div class="hero-left">
+                    <span class="hero-pill">1 VS 1 即時競技</span>
+                    <h1>單字知識王對戰場</h1>
+                    <p>建立專屬房間並分享 6 位數房號給好友，支援校內課程與 7000 單字等級即時連線競速。</p>
+                </div>
+                <div class="hero-actions">
+                    <button type="button" class="btn-battle btn-battle-primary" onclick="openCreateView()">
+                        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>創建對戰房間</span>
+                    </button>
+                    <button type="button" class="btn-battle btn-battle-outline" onclick="switchView('view-join')">
+                        <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                        <span>輸入房號加入</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="hub-two-col">
+                <div class="panel-card">
+                    <h2 class="panel-title">
+                        <span class="panel-title-left">
+                            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                            競技規則說明
+                        </span>
+                    </h2>
+                    <div class="rule-list">
+                        <div class="rule-item">
+                            <span class="rule-no">1</span>
+                            <div class="rule-text">
+                                <strong>雙模式選題</strong>
+                                <span>房主可自由挑選「校內教材課次」或「7000 單字等級」與題數（5 / 10 / 20 題）。</span>
+                            </div>
+                        </div>
+                        <div class="rule-item">
+                            <span class="rule-no">2</span>
+                            <div class="rule-text">
+                                <strong>速度與連擊計分</strong>
+                                <span>每題基礎 500 分，加上剩餘秒數 × 50 加成及連對 Combo × 50 獎勵。</span>
+                            </div>
+                        </div>
+                        <div class="rule-item">
+                            <span class="rule-no">3</span>
+                            <div class="rule-text">
+                                <strong>雙人同步推進</strong>
+                                <span>每回合等待雙方作答完畢（或倒數 10 秒結束）後自動同步進入下一題。</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h2 class="panel-title">
+                        <span class="panel-title-left">
+                            <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                            英雄排行榜
+                        </span>
+                        <button type="button" onclick="loadLeaderboard()" style="background:none;border:none;color:var(--subject-color);font-size:12px;font-weight:750;">重新整理</button>
+                    </h2>
+                    <div class="lb-list" id="leaderboard-root">
+                        <div style="text-align:center; padding:24px; color:var(--color-text-muted); font-size:13px;">載入排行榜中...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 創建房間 -->
+        <section id="view-create" class="view-section">
+            <div class="panel-card form-card">
+                <h2 class="panel-title">
+                    <span class="panel-title-left">
+                        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        設定對戰房間
+                    </span>
+                    <button type="button" onclick="switchView('view-hub')" style="background:none;border:none;color:var(--color-text-muted);font-size:13px;font-weight:750;">返回</button>
+                </h2>
+
+                <div class="form-group">
+                    <label class="form-label" for="host-name">您的顯示名稱</label>
+                    <input type="text" id="host-name" class="form-control" placeholder="請輸入對戰暱稱" maxlength="16">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">題庫來源</label>
+                    <div class="seg-bar">
+                        <button type="button" class="seg-btn active" id="pool-tab-7000" onclick="switchPoolSource('7000')">7000 單字等級</button>
+                        <button type="button" class="seg-btn" id="pool-tab-lessons" onclick="switchPoolSource('lessons')">校內教材課次</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>挑選比賽範圍 (可複選)</span>
+                        <span id="scope-word-count" style="color:var(--subject-color); font-size:12px;">已選 0 個單字</span>
+                    </label>
+                    <div class="scope-chips-box" id="scope-list">
+                        <div style="text-align:center; padding:16px; color:var(--color-text-muted); font-size:13px;">載入題庫範圍中...</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">比賽題數</label>
+                    <div class="seg-bar">
+                        <button type="button" class="seg-btn" onclick="setNumQuestions(5, this)">5 題</button>
+                        <button type="button" class="seg-btn active" onclick="setNumQuestions(10, this)">10 題</button>
+                        <button type="button" class="seg-btn" onclick="setNumQuestions(20, this)">20 題</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-battle btn-battle-primary" id="btn-create-room" style="width:100%; margin-top:8px;" onclick="createRoom()">
+                    <span>產生房間代碼並等待對手</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. 加入房間 -->
+        <section id="view-join" class="view-section">
+            <div class="panel-card form-card">
+                <h2 class="panel-title">
+                    <span class="panel-title-left">
+                        <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                        加入好友房間
+                    </span>
+                    <button type="button" onclick="switchView('view-hub')" style="background:none;border:none;color:var(--color-text-muted);font-size:13px;font-weight:750;">返回</button>
+                </h2>
+
+                <div class="form-group">
+                    <label class="form-label" for="joiner-name">您的顯示名稱</label>
+                    <input type="text" id="joiner-name" class="form-control" placeholder="請輸入挑戰者暱稱" maxlength="16">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="input-code">輸入 6 位數房間代碼</label>
+                    <input type="text" id="input-code" class="form-control code-input" maxlength="6" inputmode="numeric" placeholder="000000">
+                </div>
+
+                <button type="button" class="btn-battle btn-battle-primary" id="btn-search-room" style="width:100%; margin-top:8px;" onclick="joinRoom()">
+                    <span>搜尋並進入房間</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. 等待大廳 -->
+        <section id="view-lobby" class="view-section">
+            <div class="lobby-card">
+                <span class="hero-pill">等待對手連線</span>
+                <h2 style="margin:4px 0 6px; font-size:20px; font-weight:850;">房間已就緒</h2>
+
+                <div class="room-code-display">
+                    <span class="room-code-num" id="display-code">------</span>
+                    <button type="button" class="btn-copy-code" onclick="copyRoomCode()">複製代碼</button>
+                </div>
+
+                <div class="players-vs-row">
+                    <div class="player-slot ready">
+                        <div class="player-avatar-circle" id="lobby-my-badge">P1</div>
+                        <span class="player-slot-name" id="lobby-my-name">我方</span>
+                        <span class="badge badge-success" style="font-size:11px; background:var(--success-light); color:var(--success-color); padding:2px 8px; border-radius:6px;">已就緒</span>
+                    </div>
+
+                    <div class="vs-badge">VS</div>
+
+                    <div class="player-slot" id="opp-slot">
+                        <div class="player-avatar-circle" style="background:#f1f5f9; color:#94a3b8;">P2</div>
+                        <span class="player-slot-name" id="lobby-opp-name">等待加入中...</span>
+                        <span id="opp-ready-tag" style="font-size:11px; color:var(--color-text-muted); font-weight:700;">尚未連線</span>
+                    </div>
+                </div>
+
+                <p id="lobby-status" style="font-size:13.5px; font-weight:750; color:var(--color-text-secondary); margin:0 0 20px;">請將上方 6 位數代碼分享給朋友</p>
+                <button type="button" class="btn-battle btn-battle-outline" onclick="leaveBattle()">離開房間</button>
+            </div>
+        </section>
+
+        <!-- 5. 競技場 -->
+        <section id="view-arena" class="view-section">
+            <div class="arena-hud">
+                <div class="hud-player">
+                    <div class="hud-p-name">
+                        <span class="status-dot" id="dot-my"></span>
+                        <span id="arena-my-name">我方</span>
+                    </div>
+                    <div class="hud-p-score" id="my-score">0000</div>
+                </div>
+
+                <div class="hud-center">
+                    <span class="round-pill" id="arena-progress">ROUND 1 / 10</span>
+                    <div class="timer-ring" id="timer-ring">10</div>
+                </div>
+
+                <div class="hud-player opp">
+                    <div class="hud-p-name">
+                        <span id="arena-opp-name">對手</span>
+                        <span class="status-dot" id="dot-opp"></span>
+                    </div>
+                    <div class="hud-p-score" id="opp-score">0000</div>
+                </div>
+            </div>
+
+            <div class="arena-q-card">
+                <button type="button" class="btn-arena-speak" onclick="speakArenaWord()" title="發音">
+                    <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                </button>
+                <h2 class="arena-word" id="q-word">--</h2>
+                <div>
+                    <span class="arena-pos" id="q-pos">--</span>
+                    <span class="combo-badge" id="combo-badge">Combo ×0</span>
+                </div>
+            </div>
+
+            <div class="arena-options" id="options-grid"></div>
+        </section>
+    </main>
+
+    <!-- 倒數 / 結算遮罩 -->
+    <div id="game-overlay" class="battle-overlay">
+        <div class="battle-overlay-card">
+            <div class="overlay-big" id="over-main">3</div>
+            <div class="overlay-sub" id="over-sub">準備開始對戰</div>
+            <div id="over-actions" style="display:none; gap:10px; justify-content:center;">
+                <button type="button" class="btn-battle btn-battle-primary" onclick="location.reload()">回到大廳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂提示視窗 -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+            <p class="logic-modal-desc" id="logic-modal-desc"></p>
+            <button type="button" class="btn-battle btn-battle-primary" style="width:100%;" onclick="closeNoticeModal()">我知道了</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+
+    <script>
+        const LEVEL_URLS = [1, 2, 3, 4, 5, 6].map(lv => ({
+            id: `lv${lv}`,
+            label: `7000 單字 LV ${lv}`,
+            url: `https://raw.githubusercontent.com/coollearningtw/cool-learning-data/refs/heads/main/vocabulary/level${lv}.json`
+        }));
+
+        const state = {
+            supabase: null,
+            authUser: null,
+            clientId: (crypto.randomUUID ? crypto.randomUUID() : 'p_' + Math.random().toString(36).slice(2)),
+
+            poolSource: '7000',
+            selectedLevels: new Set(['lv1']),
+            selectedLessonIds: new Set(),
+            levelCache: new Map(),
+            dbSources: [],
+            dbLessons: [],
+            numQuestions: 10,
+
+            channel: null,
+            roomId: null,
+            myName: '挑戰者',
+            oppName: '對手',
+            isHost: false,
+            quizPool: [],
+            currentIndex: 0,
+            myDone: false,
+            oppDone: false,
+            canClick: false,
+            roundAdvancing: false,
+            roundEndsAt: 0,
+            timerRaf: null,
+
+            myScore: 0,
+            oppScore: 0,
+            myCombo: 0,
+            correctCount: 0
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            const auth = await window.LogicAuth.ready();
+            state.supabase = auth.supabase;
+            state.authUser = auth.user;
+
+            if (auth.profile?.username) {
+                document.getElementById('host-name').value = auth.profile.username;
+                document.getElementById('joiner-name').value = auth.profile.username;
+            }
+
+            loadLeaderboard();
+        }
+
+        function showNotice(title, desc) {
+            document.getElementById('logic-modal-title').textContent = title;
+            document.getElementById('logic-modal-desc').textContent = desc;
+            document.getElementById('logic-modal-overlay').classList.add('show');
+        }
+
+        function closeNoticeModal() {
+            document.getElementById('logic-modal-overlay').classList.remove('show');
+        }
+
+        function switchView(id) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active-view');
+        }
+
+        async function openCreateView() {
+            switchView('view-create');
+            await renderScopeOptions();
+        }
+
+        async function loadLeaderboard() {
+            const root = document.getElementById('leaderboard-root');
+            if (!state.supabase) return;
+
+            try {
+                const { data, error } = await state.supabase
+                    .from('leaderboard')
+                    .select('username, score, accuracy, created_at')
+                    .order('score', { ascending: false })
+                    .limit(8);
+
+                if (error) throw error;
+                if (!data || data.length === 0) {
+                    root.innerHTML = `<div style="text-align:center; padding:24px; color:var(--color-text-muted); font-size:13px;">尚無對戰排行紀錄，搶先開戰奪得第一名！</div>`;
+                    return;
+                }
+
+                root.innerHTML = data.map((row, i) => `
+                    <div class="lb-row">
+                        <div class="lb-left">
+                            <span class="lb-rank ${i < 3 ? 'top-' + (i + 1) : ''}">${i + 1}</span>
+                            <span class="lb-name">${escapeHtml(row.username)}</span>
+                        </div>
+                        <span class="lb-score">${row.score}</span>
+                    </div>
+                `).join('');
+            } catch (e) {
+                root.innerHTML = `<div style="text-align:center; padding:24px; color:var(--color-text-muted); font-size:13px;">暫時無法載入排行榜</div>`;
+            }
+        }
+
+        async function switchPoolSource(mode) {
+            state.poolSource = mode;
+            document.getElementById('pool-tab-7000').classList.toggle('active', mode === '7000');
+            document.getElementById('pool-tab-lessons').classList.toggle('active', mode === 'lessons');
+            await renderScopeOptions();
+        }
+
+        async function renderScopeOptions() {
+            const box = document.getElementById('scope-list');
+
+            if (state.poolSource === '7000') {
+                box.innerHTML = `
+                    <div>
+                        <div class="scope-group-title">教育部 7000 單字等級</div>
+                        <div class="chips-wrap">
+                            ${LEVEL_URLS.map(lv => `
+                                <button type="button" class="chip-btn ${state.selectedLevels.has(lv.id) ? 'selected' : ''}" onclick="toggleLevelChip('${lv.id}', this)">
+                                    ${lv.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                await updateWordScopeCount();
+            } else {
+                if (state.dbLessons.length === 0 && state.supabase) {
+                    box.innerHTML = `<div style="text-align:center; padding:16px; color:var(--color-text-muted); font-size:13px;">讀取校內教材中...</div>`;
+                    const [srcRes, lesRes] = await Promise.all([
+                        state.supabase.from('english_sources').select('id, name').order('name', { ascending: true }),
+                        state.supabase.from('english_lessons').select('id, source_id, unit_name, title, vocabulary').eq('is_published', true)
+                    ]);
+                    state.dbSources = srcRes.data || [];
+                    state.dbLessons = (lesRes.data || []).filter(l => Array.isArray(l.vocabulary) && l.vocabulary.length >= 4);
+                }
+
+                if (state.dbLessons.length === 0) {
+                    box.innerHTML = `<div style="text-align:center; padding:16px; color:var(--color-text-muted); font-size:13px;">目前資料庫尚無足夠單字數之課程，請改選「7000 單字等級」。</div>`;
+                    document.getElementById('scope-word-count').textContent = '已選 0 個單字';
+                    return;
+                }
+
+                const grouped = new Map();
+                const srcMap = new Map(state.dbSources.map(s => [s.id, s.name]));
+                state.dbLessons.forEach(l => {
+                    const sName = srcMap.get(l.source_id) || '其他教材';
+                    if (!grouped.has(sName)) grouped.set(sName, []);
+                    grouped.get(sName).push(l);
+                });
+
+                let html = '';
+                grouped.forEach((lessons, srcName) => {
+                    html += `
+                        <div>
+                            <div class="scope-group-title">${escapeHtml(srcName)}</div>
+                            <div class="chips-wrap">
+                                ${lessons.map(l => `
+                                    <button type="button" class="chip-btn ${state.selectedLessonIds.has(l.id) ? 'selected' : ''}" onclick="toggleLessonChip('${l.id}', this)">
+                                        ${escapeHtml(l.unit_name)} · ${escapeHtml(l.title)} (${l.vocabulary.length})
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                box.innerHTML = html;
+                await updateWordScopeCount();
+            }
+        }
+
+        async function toggleLevelChip(id, btn) {
+            if (state.selectedLevels.has(id)) state.selectedLevels.delete(id);
+            else state.selectedLevels.add(id);
+            btn.classList.toggle('selected', state.selectedLevels.has(id));
+            await updateWordScopeCount();
+        }
+
+        async function toggleLessonChip(id, btn) {
+            if (state.selectedLessonIds.has(id)) state.selectedLessonIds.delete(id);
+            else state.selectedLessonIds.add(id);
+            btn.classList.toggle('selected', state.selectedLessonIds.has(id));
+            await updateWordScopeCount();
+        }
+
+        function setNumQuestions(n, btn) {
+            state.numQuestions = n;
+            btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        async function buildPoolWords() {
+            const words = [];
+            if (state.poolSource === '7000') {
+                const selectedIds = Array.from(state.selectedLevels);
+                await Promise.all(selectedIds.map(async (id) => {
+                    if (!state.levelCache.has(id)) {
+                        const meta = LEVEL_URLS.find(l => l.id === id);
+                        if (meta) {
+                            const data = await fetch(meta.url).then(r => r.json());
+                            state.levelCache.set(id, Array.isArray(data) ? data : []);
+                        }
+                    }
+                    const list = state.levelCache.get(id) || [];
+                    list.forEach(w => {
+                        if (w.word && (w.ch || w.chinese)) {
+                            words.push({ word: w.word, pos: w.pos || '', chinese: w.ch || w.chinese });
+                        }
+                    });
+                }));
+            } else {
+                state.dbLessons.forEach(l => {
+                    if (state.selectedLessonIds.has(l.id)) {
+                        (l.vocabulary || []).forEach(v => {
+                            if (v.word && v.chinese) {
+                                words.push({ word: v.word, pos: v.pos || '', chinese: v.chinese });
+                            }
+                        });
+                    }
+                });
+            }
+            return words;
+        }
+
+        async function updateWordScopeCount() {
+            const badge = document.getElementById('scope-word-count');
+            badge.textContent = '計算題數中...';
+            try {
+                const pool = await buildPoolWords();
+                badge.textContent = `已選 ${pool.length} 個單字`;
+            } catch (e) {
+                badge.textContent = '無法載入單字庫';
+            }
+        }
+
+        // =========================================================
+        // 房間創建與加入
+        // =========================================================
+        async function createRoom() {
+            if (!state.supabase) return showNotice('連線尚未就緒', '請重新整理頁面後再試。');
+
+            state.myName = document.getElementById('host-name').value.trim() || '房主';
+            const btn = document.getElementById('btn-create-room');
+            btn.disabled = true;
+
+            try {
+                const pool = await buildPoolWords();
+                if (pool.length < 4) {
+                    btn.disabled = false;
+                    return showNotice('單字數量不足', '請至少選取包含 4 個以上單字的範圍！');
+                }
+
+                state.quizPool = shuffle([...pool]).slice(0, Math.min(state.numQuestions, pool.length));
+                state.numQuestions = state.quizPool.length;
+                state.roomId = Math.floor(100000 + Math.random() * 900000).toString();
+
+                const { error } = await state.supabase.from('active_rooms').insert([{
+                    room_code: state.roomId,
+                    host_name: state.myName,
+                    host_id: state.authUser ? state.authUser.id : null,
+                    settings: { num: state.numQuestions, source: state.poolSource },
+                    status: 'waiting'
+                }]);
+
+                if (error) throw error;
+
+                state.isHost = true;
+                startConnection();
+            } catch (err) {
+                showNotice('建立房間失敗', err.message || '請確認網路或資料庫權限設定。');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function joinRoom() {
+            if (!state.supabase) return showNotice('連線尚未就緒', '請重新整理頁面後再試。');
+
+            const code = document.getElementById('input-code').value.trim();
+            state.myName = document.getElementById('joiner-name').value.trim() || '挑戰者';
+
+            if (!/^\d{6}$/.test(code)) {
+                return showNotice('代碼格式錯誤', '請輸入 6 位數字房間代碼。');
+            }
+
+            const btn = document.getElementById('btn-search-room');
+            btn.disabled = true;
+
+            try {
+                const { data: roomData, error } = await state.supabase
+                    .from('active_rooms')
+                    .select('*')
+                    .eq('room_code', code)
+                    .maybeSingle();
+
+                if (error || !roomData) {
+                    return showNotice('找不到該房間', '請確認房間代碼是否正確，或房主尚未關閉房間。');
+                }
+
+                if (roomData.status !== 'waiting') {
+                    return showNotice('房間已開賽', '此房間目前已額滿或正在對戰中，請更換其他房號。');
+                }
+
+                state.roomId = code;
+                state.numQuestions = roomData.settings?.num || 10;
+                state.isHost = false;
+                startConnection();
+            } catch (err) {
+                showNotice('加入失敗', err.message || '伺服器連線異常。');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function copyRoomCode() {
+            if (!state.roomId) return;
+            navigator.clipboard?.writeText(state.roomId).catch(() => {});
+        }
+
+        // =========================================================
+        // Supabase Realtime 即時同步
+        // =========================================================
+        function startConnection() {
+            switchView('view-lobby');
+            document.getElementById('display-code').textContent = state.roomId;
+            document.getElementById('lobby-my-name').textContent = state.myName;
+            document.getElementById('lobby-my-badge').textContent = state.myName.slice(0, 2);
+
+            let matchStarted = false;
+
+            state.channel = state.supabase.channel(`battle_${state.roomId}`, {
+                config: { presence: { key: state.clientId } }
+            });
+
+            state.channel
+                .on('presence', { event: 'sync' }, async () => {
+                    if (matchStarted) return;
+                    const pState = state.channel.presenceState();
+                    const keys = Object.keys(pState);
+
+                    if (keys.length >= 2) {
+                        const oppKey = keys.find(k => k !== state.clientId);
+                        const oppMeta = oppKey && pState[oppKey]?.[0] ? pState[oppKey][0] : { name: '對手' };
+                        state.oppName = oppMeta.name || '對手';
+
+                        document.getElementById('opp-slot').classList.add('ready');
+                        document.getElementById('lobby-opp-name').textContent = state.oppName;
+                        document.getElementById('opp-ready-tag').textContent = '已就緒';
+                        document.getElementById('lobby-status').textContent = '雙方已就緒，即將進入對戰...';
+
+                        matchStarted = true;
+
+                        if (state.isHost) {
+                            await state.supabase.from('active_rooms').update({ status: 'playing' }).eq('room_code', state.roomId);
+                            state.channel.send({
+                                type: 'broadcast',
+                                event: 'sync_quiz',
+                                payload: { quiz: state.quizPool, hostName: state.myName }
+                            });
+                            startCountdown();
+                        }
+                    }
+                })
+                .on('broadcast', { event: 'sync_quiz' }, (msg) => {
+                    if (!state.isHost && msg.payload?.quiz) {
+                        state.quizPool = msg.payload.quiz;
+                        state.numQuestions = state.quizPool.length;
+                        if (msg.payload.hostName) state.oppName = msg.payload.hostName;
+                        startCountdown();
+                    }
+                })
+                .on('broadcast', { event: 'report_stat' }, (msg) => {
+                    const p = msg.payload;
+                    if (p && p.clientId !== state.clientId && p.round === state.currentIndex) {
+                        state.oppScore = p.score;
+                        state.oppDone = p.isDone;
+                        updateArenaHUD();
+                        checkRoundSync();
+                    }
+                })
+                .subscribe(async (status) => {
+                    if (status === 'SUBSCRIBED') {
+                        await state.channel.track({
+                            clientId: state.clientId,
+                            name: state.myName,
+                            online_at: new Date().toISOString()
+                        });
+                    }
+                });
+        }
+
+        function leaveBattle() {
+            if (state.channel) {
+                state.channel.unsubscribe();
+                state.channel = null;
+            }
+            if (state.isHost && state.roomId && state.supabase) {
+                state.supabase.from('active_rooms').delete().eq('room_code', state.roomId);
+            }
+            switchView('view-hub');
+        }
+
+        // =========================================================
+        // 遊戲核心循環
+        // =========================================================
+        function startCountdown() {
+            const overlay = document.getElementById('game-overlay');
+            const main = document.getElementById('over-main');
+            const sub = document.getElementById('over-sub');
+            document.getElementById('over-actions').style.display = 'none';
+
+            overlay.style.display = 'flex';
+            let sec = 3;
+            main.textContent = sec;
+            sub.textContent = `${state.myName} VS ${state.oppName}`;
+
+            const cd = setInterval(() => {
+                sec--;
+                if (sec > 0) {
+                    main.textContent = sec;
+                } else {
+                    clearInterval(cd);
+                    main.textContent = 'GO';
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        switchView('view-arena');
+                        document.getElementById('arena-my-name').textContent = state.myName;
+                        document.getElementById('arena-opp-name').textContent = state.oppName;
+                        state.myScore = 0;
+                        state.oppScore = 0;
+                        state.myCombo = 0;
+                        state.correctCount = 0;
+                        state.currentIndex = 0;
+                        nextRound();
+                    }, 600);
+                }
+            }, 900);
+        }
+
+        function nextRound() {
+            if (state.currentIndex >= state.quizPool.length) {
+                showResult();
+                return;
+            }
+
+            state.myDone = false;
+            state.oppDone = false;
+            state.canClick = true;
+            state.roundAdvancing = false;
+            state.roundEndsAt = Date.now() + 10000;
+
+            updateArenaHUD();
+            renderQuestion();
+            startTimerLoop();
+            syncMyStatus();
+        }
+
+        function renderQuestion() {
+            const q = state.quizPool[state.currentIndex];
+            document.getElementById('q-word').textContent = q.word;
+            document.getElementById('q-pos').textContent = q.pos || '單字';
+            document.getElementById('arena-progress').textContent = `ROUND ${state.currentIndex + 1} / ${state.quizPool.length}`;
+
+            const comboBadge = document.getElementById('combo-badge');
+            comboBadge.classList.toggle('show', state.myCombo >= 2);
+            comboBadge.textContent = `Combo ×${state.myCombo}`;
+
+            const distractors = shuffle(
+                Array.from(new Set(state.quizPool.map(w => w.chinese).filter(c => c !== q.chinese)))
+            ).slice(0, 3);
+            const options = shuffle([q.chinese, ...distractors]);
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'opt-btn';
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswer(opt, q.chinese, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selected, correct, btn) {
+            if (!state.canClick) return;
+            state.canClick = false;
+            state.myDone = true;
+            cancelAnimationFrame(state.timerRaf);
+
+            const secLeft = Math.max(0, (state.roundEndsAt - Date.now()) / 1000);
+
+            if (selected === correct) {
+                const earned = 500 + Math.floor(secLeft * 50) + (state.myCombo * 50);
+                state.myScore += earned;
+                state.myCombo++;
+                state.correctCount++;
+                if (btn) btn.classList.add('correct');
+            } else {
+                state.myCombo = 0;
+                if (btn) btn.classList.add('wrong');
+                document.querySelectorAll('.opt-btn').forEach(b => {
+                    if (b.textContent === correct) b.classList.add('correct');
+                });
+            }
+
+            document.querySelectorAll('.opt-btn').forEach(b => { b.disabled = true; });
+
+            updateArenaHUD();
+            syncMyStatus();
+            checkRoundSync();
+        }
+
+        function startTimerLoop() {
+            cancelAnimationFrame(state.timerRaf);
+            const ring = document.getElementById('timer-ring');
+
+            const tick = () => {
+                const remainingMs = Math.max(0, state.roundEndsAt - Date.now());
+                const sec = Math.ceil(remainingMs / 1000);
+                ring.textContent = sec;
+                ring.classList.toggle('danger', sec <= 3);
+
+                if (remainingMs <= 0) {
+                    if (!state.myDone) {
+                        handleAnswer(null, state.quizPool[state.currentIndex].chinese, null);
+                    }
+                    return;
+                }
+                state.timerRaf = requestAnimationFrame(tick);
+            };
+            state.timerRaf = requestAnimationFrame(tick);
+        }
+
+        function checkRoundSync() {
+            if (state.myDone && state.oppDone && !state.roundAdvancing) {
+                state.roundAdvancing = true;
+                setTimeout(() => {
+                    state.currentIndex++;
+                    nextRound();
+                }, 1300);
+            }
+        }
+
+        function syncMyStatus() {
+            if (!state.channel) return;
+            state.channel.send({
+                type: 'broadcast',
+                event: 'report_stat',
+                payload: {
+                    clientId: state.clientId,
+                    round: state.currentIndex,
+                    score: state.myScore,
+                    isDone: state.myDone
+                }
+            });
+        }
+
+        function updateArenaHUD() {
+            document.getElementById('my-score').textContent = state.myScore.toString().padStart(4, '0');
+            document.getElementById('opp-score').textContent = state.oppScore.toString().padStart(4, '0');
+            document.getElementById('dot-my').className = `status-dot ${state.myDone ? 'done' : ''}`;
+            document.getElementById('dot-opp').className = `status-dot ${state.oppDone ? 'done' : ''}`;
+        }
+
+        function speakArenaWord() {
+            const q = state.quizPool[state.currentIndex];
+            if (!q || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(q.word);
+            u.lang = 'en-US';
+            window.speechSynthesis.speak(u);
+        }
+
+        async function showResult() {
+            cancelAnimationFrame(state.timerRaf);
+            const overlay = document.getElementById('game-overlay');
+            const main = document.getElementById('over-main');
+            const sub = document.getElementById('over-sub');
+            const actions = document.getElementById('over-actions');
+
+            overlay.style.display = 'flex';
+            actions.style.display = 'flex';
+
+            if (state.myScore > state.oppScore) {
+                main.textContent = '勝利';
+                main.style.color = 'var(--success-color)';
+                sub.textContent = `${state.myScore} 分擊敗 ${state.oppName} (${state.oppScore} 分)`;
+            } else if (state.myScore < state.oppScore) {
+                main.textContent = '落敗';
+                main.style.color = 'var(--danger-color)';
+                sub.textContent = `最終得分 ${state.myScore} 分，對手 ${state.oppScore} 分`;
+            } else {
+                main.textContent = '平手';
+                main.style.color = 'var(--subject-color)';
+                sub.textContent = `雙方皆獲得 ${state.myScore} 分`;
+            }
+
+            if (state.supabase) {
+                const accuracy = state.quizPool.length > 0
+                    ? Math.round((state.correctCount / state.quizPool.length) * 100)
+                    : 0;
+
+                await state.supabase.from('leaderboard').insert([{
+                    user_id: state.authUser ? state.authUser.id : null,
+                    username: state.myName,
+                    score: Math.min(30000, Math.max(0, state.myScore)),
+                    accuracy,
+                    room_code: state.roomId
+                }]);
+
+                if (state.isHost) {
+                    await state.supabase.from('active_rooms').delete().eq('room_code', state.roomId);
+                }
+            }
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
