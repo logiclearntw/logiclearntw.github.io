@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="單字背誦與精讀，包含詳細例句、說明與語音朗讀。">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
     <title>單字學習｜樂知學</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/components/header.css">
     <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 單字學習 (對齊全新資料表與即時雲端同步版)
+           樂知學 - 單字學習 (100% 純雲端資料庫版)
            ========================================================= */
 
         :root {
@@ -285,14 +289,12 @@
             margin-top: 6px;
             line-height: 1.4;
         }
-        .word-chinese.hidden-mode {
-            display: none;
-        }
+        .word-chinese.hidden-mode { display: none; }
 
         .word-detail-section {
             margin-top: 10px;
             padding-top: 10px;
-            border-top: 1px dashed var(--color-border);
+            border-top: 1px solid #f1f5f9;
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -354,15 +356,10 @@
             stroke-width: 2px;
         }
 
-        .ex-ch {
-            font-size: 12.5px;
-            color: #64748b;
-        }
-        .ex-ch.hidden-mode {
-            display: none;
-        }
+        .ex-ch { font-size: 12.5px; color: #64748b; }
+        .ex-ch.hidden-mode { display: none; }
 
-        /* --- 底部懸浮播放列 (三欄式絕對置中) --- */
+        /* --- 底部懸浮播放列 --- */
         .audio-dock {
             position: fixed;
             bottom: 24px;
@@ -383,25 +380,9 @@
             gap: 12px;
         }
 
-        .dock-left-slot {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 6px;
-        }
-
-        .dock-center-slot {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .dock-right-slot {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 6px;
-        }
+        .dock-left-slot { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+        .dock-center-slot { display: flex; align-items: center; justify-content: center; }
+        .dock-right-slot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
         .btn-dock-action {
             background: transparent;
@@ -417,15 +398,8 @@
             border-radius: 8px;
             transition: var(--transition-fast);
         }
-        .btn-dock-action:hover {
-            color: var(--subject-color);
-            background: var(--subject-light);
-        }
-        .btn-dock-action.active {
-            color: var(--subject-color);
-            background: var(--subject-light);
-            border-color: var(--subject-border);
-        }
+        .btn-dock-action:hover { color: var(--subject-color); background: var(--subject-light); }
+        .btn-dock-action.active { color: var(--subject-color); background: var(--subject-light); border-color: var(--subject-border); }
         .btn-dock-action svg {
             width: 15px !important;
             height: 15px !important;
@@ -434,11 +408,7 @@
             stroke-width: 2.2px;
             flex-shrink: 0;
         }
-
-        .btn-dock-stop:hover {
-            color: var(--color-danger);
-            background: #fef2f2;
-        }
+        .btn-dock-stop:hover { color: var(--color-danger); background: #fef2f2; }
 
         .btn-play-trigger {
             width: 44px;
@@ -454,10 +424,7 @@
             box-shadow: 0 4px 12px rgba(11, 118, 209, 0.3);
             transition: var(--transition-fast);
         }
-        .btn-play-trigger:hover {
-            background: var(--color-primary-dark);
-            transform: scale(1.05);
-        }
+        .btn-play-trigger:hover { background: var(--color-primary-dark); transform: scale(1.05); }
         .btn-play-trigger svg {
             width: 18px !important;
             height: 18px !important;
@@ -478,12 +445,14 @@
             cursor: pointer;
         }
 
-        /* --- 未選課空狀態 --- */
+        /* --- 未選課空狀態 (簽到卡 DNA) --- */
         .empty-prompt-state {
-            background: var(--color-surface);
-            border: 2px dashed var(--color-border);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
             border-radius: var(--radius-large);
-            padding: 80px 20px;
+            padding: 72px 24px;
             text-align: center;
             display: none;
             flex-direction: column;
@@ -493,23 +462,21 @@
             margin: 40px auto 0;
             max-width: 580px;
         }
-        .empty-prompt-state svg {
-            color: var(--color-text-muted);
-            margin-bottom: 16px;
-            stroke-width: 1.5;
+        .empty-prompt-state::before {
+            content: ""; position: absolute; top: -50px; right: -45px;
+            width: 170px; height: 170px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
         }
-        .empty-prompt-state h3 {
-            font-size: 19px;
-            color: var(--color-text);
-            margin: 0 0 8px;
-            font-weight: 800;
+        .empty-prompt-state::after {
+            content: ""; position: absolute; bottom: -60px; left: -50px;
+            width: 180px; height: 180px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035); pointer-events: none;
         }
-        .empty-prompt-state p {
-            font-size: 14px;
-            margin: 0 0 24px;
-            color: var(--color-text-secondary);
-        }
+        .empty-prompt-state svg { color: var(--subject-color); margin-bottom: 16px; stroke-width: 1.8; position: relative; z-index: 1; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 850; position: relative; z-index: 1; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); position: relative; z-index: 1; }
         .btn-return-shelf {
+            position: relative; z-index: 1;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -522,10 +489,7 @@
             text-decoration: none;
             transition: var(--transition-fast);
         }
-        .btn-return-shelf:hover {
-            background: var(--color-primary-dark);
-            transform: translateY(-1px);
-        }
+        .btn-return-shelf:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
 
         .status-state {
             display: flex;
@@ -537,6 +501,40 @@
             font-weight: 600;
             gap: 12px;
         }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 9999; display: none; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+        }
+        .logic-modal-overlay.show { display: flex; opacity: 1; }
+        .logic-modal-card {
+            width: 100%; max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-large);
+            position: relative; overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
+        .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logic-modal-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--color-primary-light); color: var(--color-primary);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; transform: rotate(-5deg);
+        }
+        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
+        .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
+        .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
+        .btn-logic-cancel { flex: 1; padding: 11px; border-radius: 10px; border: none; background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer; }
+        .btn-logic-confirm { flex: 1; padding: 11px; border-radius: 10px; border: none; background: var(--color-primary); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2); }
 
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
@@ -644,14 +642,62 @@
         </div>
     </div>
 
-    <!-- 核心腳本 -->
+    <!-- 自訂互動視窗 (Logic Modal) -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <div class="logic-modal-content">
+                <div class="logic-modal-icon" id="logic-modal-icon"></div>
+                <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
+                <p class="logic-modal-desc" id="logic-modal-desc"></p>
+                <div class="logic-modal-actions">
+                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../js/supabase-config.js"></script>
     <script src="../../js/utils.js"></script>
     <script src="../../js/components.js"></script>
 
     <script>
+        const LogicModal = {
+            show: function(options) {
+                const overlay = document.getElementById('logic-modal-overlay');
+                const title = document.getElementById('logic-modal-title');
+                const desc = document.getElementById('logic-modal-desc');
+                const icon = document.getElementById('logic-modal-icon');
+                const cancelBtn = document.getElementById('logic-modal-cancel');
+                const confirmBtn = document.getElementById('logic-modal-confirm');
+
+                title.textContent = options.title || '提示';
+                desc.innerHTML = options.desc || '';
+                icon.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+
+                cancelBtn.style.display = (options.showCancel === false) ? 'none' : 'block';
+                confirmBtn.textContent = options.confirmText || '確定';
+                cancelBtn.textContent = options.cancelText || '取消';
+
+                const cleanup = () => {
+                    overlay.classList.remove('show');
+                    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = () => { cleanup(); if (options.onCancel) options.onCancel(); };
+                confirmBtn.onclick = () => { cleanup(); if (options.onConfirm) options.onConfirm(); };
+
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+            }
+        };
+
         const state = {
+            isLoggedIn: false,
             rawWords: [],
             displayedWords: [],
             favs: new Set(),
@@ -671,9 +717,6 @@
             stepTimer: null
         };
 
-        const STORAGE_KEY_FAVS = 'my_favs';
-        const STORAGE_KEY_MISTAKES = 'english_mistakes';
-
         const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
         const SVG_STAR = `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
         const SVG_ALERT = `<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
@@ -681,16 +724,9 @@
         document.addEventListener('DOMContentLoaded', init);
 
         async function init() {
-            state.favs = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || '[]'));
-            state.mistakes = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_MISTAKES) || '[]'));
-
             const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
             let selLessons = [];
-            try {
-                selLessons = sessionRaw ? JSON.parse(sessionRaw) : [];
-            } catch (e) {
-                selLessons = [];
-            }
+            try { selLessons = sessionRaw ? JSON.parse(sessionRaw) : []; } catch (e) { selLessons = []; }
 
             if (!Array.isArray(selLessons) || selLessons.length === 0) {
                 showEmptyPrompt("尚未選取學習課程", "請先返回書架勾選您想要學習的課程單元。");
@@ -698,24 +734,36 @@
             }
 
             try {
-                if (!window.supabaseClient) {
-                    throw new Error("Supabase 客戶端尚未初始化。");
+                const auth = await window.LogicAuth.ready();
+                state.isLoggedIn = Boolean(auth.user);
+
+                const targetIds = selLessons.map(l => (typeof l === 'string' ? l : l.id)).filter(Boolean);
+                if (targetIds.length === 0) {
+                    showEmptyPrompt("課程識別碼遺失", "請返回書架重新勾選課程單元。");
+                    return;
                 }
 
-                // 提取所選取的課程唯一識別碼
-                const targetIds = selLessons.map(l => (typeof l === 'string' ? l : l.id)).filter(Boolean);
+                const [progress, lessonsRes] = await Promise.all([
+                    state.isLoggedIn ? window.LogicDB.getProgress() : Promise.resolve(null),
+                    auth.supabase
+                        .from('english_lessons')
+                        .select('id, unit_name, title, vocabulary')
+                        .in('id', targetIds)
+                        .eq('is_published', true)
+                ]);
 
-                // 直接查詢全新獨立表：english_lessons
-                const { data: dbLessons, error } = await window.supabaseClient
-                    .from('english_lessons')
-                    .select('id, unit_name, title, vocabulary')
-                    .in('id', targetIds)
-                    .eq('is_published', true);
+                if (lessonsRes.error) throw lessonsRes.error;
 
-                if (error) throw error;
+                if (progress) {
+                    state.favs = new Set(Array.isArray(progress.my_favs) ? progress.my_favs : []);
+                    const rawMistakes = Array.isArray(progress.english_mistakes)
+                        ? progress.english_mistakes
+                        : (progress.english_mistakes && typeof progress.english_mistakes === 'object' ? Object.values(progress.english_mistakes) : []);
+                    state.mistakes = new Set(rawMistakes);
+                }
 
                 state.rawWords = [];
-                (dbLessons || []).forEach(l => {
+                (lessonsRes.data || []).forEach(l => {
                     if (Array.isArray(l.vocabulary)) {
                         l.vocabulary.forEach(v => {
                             state.rawWords.push({
@@ -733,7 +781,6 @@
                     return;
                 }
 
-                // 綁定操作監聽
                 document.getElementById('search-input').addEventListener('input', (e) => {
                     state.searchQuery = e.target.value.trim().toLowerCase();
                     applyFilters();
@@ -757,7 +804,7 @@
 
             } catch (err) {
                 console.error("單字載入失敗:", err);
-                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${err.message || "教材連線失敗。"}</span>`;
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${escapeHtml(err.message || "教材連線失敗。")}</span>`;
             }
         }
 
@@ -824,7 +871,7 @@
                         <div class="detail-example">
                             <div class="ex-en-row">
                                 <span class="ex-en">${escapeHtml(w.sentence_en)}</span>
-                                <button class="btn-speak-ex" onclick="playAudio('${w.sentence_en.replace(/'/g, "\\'")}')" title="朗讀例句">
+                                <button class="btn-speak-ex" data-text="${escapeHtml(w.sentence_en)}" onclick="playAudio(this.dataset.text)" title="朗讀例句">
                                     ${SVG_SPEAKER}
                                 </button>
                             </div>
@@ -851,13 +898,13 @@
                             ${showPhraseBadge ? `<span class="phrase-pill">片語</span>` : ''}
                         </div>
                         <div class="card-btn-group">
-                            <button class="btn-card-action" onclick="playAudio('${w.word.replace(/'/g, "\\'")}')" title="發音">
+                            <button class="btn-card-action" data-word="${escapeHtml(w.word)}" onclick="playAudio(this.dataset.word)" title="發音">
                                 ${SVG_SPEAKER}
                             </button>
-                            <button class="btn-card-action ${isFav ? 'active-star' : ''}" onclick="toggleFav('${w.word.replace(/'/g, "\\'")}')" title="標記為最愛">
+                            <button class="btn-card-action ${isFav ? 'active-star' : ''}" data-word="${escapeHtml(w.word)}" onclick="toggleFav(this.dataset.word)" title="標記為最愛">
                                 ${SVG_STAR}
                             </button>
-                            <button class="btn-card-action ${isMistake ? 'active-mistake' : ''}" onclick="toggleMistake('${w.word.replace(/'/g, "\\'")}')" title="標記為常錯">
+                            <button class="btn-card-action ${isMistake ? 'active-mistake' : ''}" data-word="${escapeHtml(w.word)}" onclick="toggleMistake(this.dataset.word)" title="標記為常錯">
                                 ${SVG_ALERT}
                             </button>
                         </div>
@@ -903,64 +950,66 @@
             });
         }
 
-        // 即時雙向同步最愛單字至 Supabase
         async function toggleFav(word) {
-            if (state.favs.has(word)) state.favs.delete(word);
-            else state.favs.add(word);
-
-            const arr = Array.from(state.favs);
-            localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(arr));
-
-            if (window.LogicSync && typeof window.LogicSync.syncFavs === 'function') {
-                await window.LogicSync.syncFavs(arr);
-            } else if (window.supabaseClient) {
-                try {
-                    const { data: { user } } = await window.supabaseClient.auth.getUser();
-                    if (user) {
-                        await window.supabaseClient
-                            .from('user_progress')
-                            .upsert({ user_id: user.id, my_favs: arr, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-                    }
-                } catch (e) {
-                    console.error("同步最愛單字失敗:", e);
-                }
+            if (!word) return;
+            if (!state.isLoggedIn) {
+                LogicModal.show({
+                    title: '請先登入帳號',
+                    desc: '登入樂知學帳號即可將最愛單字同步保存於雲端！',
+                    confirmText: '前往登入',
+                    onConfirm: () => { window.location.href = '../../auth/login.html'; }
+                });
+                return;
             }
 
+            const wasFav = state.favs.has(word);
+            if (wasFav) state.favs.delete(word);
+            else state.favs.add(word);
             applyFilters();
+
+            try {
+                await window.LogicDB.updateProgress({ my_favs: Array.from(state.favs) });
+            } catch (e) {
+                if (wasFav) state.favs.add(word);
+                else state.favs.delete(word);
+                applyFilters();
+                LogicModal.show({ title: '同步失敗', desc: '無法更新雲端最愛單字，請檢查網路連線。', showCancel: false });
+            }
         }
 
-        // 即時雙向同步常錯單字至 Supabase
         async function toggleMistake(word) {
-            if (state.mistakes.has(word)) state.mistakes.delete(word);
-            else state.mistakes.add(word);
-
-            const arr = Array.from(state.mistakes);
-            localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(arr));
-
-            if (window.LogicSync && typeof window.LogicSync.syncEnglishMistakes === 'function') {
-                await window.LogicSync.syncEnglishMistakes(arr);
-            } else if (window.supabaseClient) {
-                try {
-                    const { data: { user } } = await window.supabaseClient.auth.getUser();
-                    if (user) {
-                        await window.supabaseClient
-                            .from('user_progress')
-                            .upsert({ user_id: user.id, english_mistakes: arr, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-                    }
-                } catch (e) {
-                    console.error("同步常錯單字失敗:", e);
-                }
+            if (!word) return;
+            if (!state.isLoggedIn) {
+                LogicModal.show({
+                    title: '請先登入帳號',
+                    desc: '登入樂知學帳號即可將常錯單字記錄至您的錯題中心！',
+                    confirmText: '前往登入',
+                    onConfirm: () => { window.location.href = '../../auth/login.html'; }
+                });
+                return;
             }
 
+            const wasMistake = state.mistakes.has(word);
+            if (wasMistake) state.mistakes.delete(word);
+            else state.mistakes.add(word);
             applyFilters();
+
+            try {
+                await window.LogicDB.updateProgress({ english_mistakes: Array.from(state.mistakes) });
+            } catch (e) {
+                if (wasMistake) state.mistakes.add(word);
+                else state.mistakes.delete(word);
+                applyFilters();
+                LogicModal.show({ title: '同步失敗', desc: '無法更新雲端錯題紀錄，請檢查網路連線。', showCancel: false });
+            }
         }
 
         // =========================================================
-        // 核心音訊引擎：終止 vs 暫停/繼續
+        // 底部語音播放引擎
         // =========================================================
 
         function playAudio(text) {
-            if (!('speechSynthesis' in window)) return;
+            if (!('speechSynthesis' in window) || !text) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'en-US';

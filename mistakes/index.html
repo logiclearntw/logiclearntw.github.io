@@ -5,14 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="樂知學集中式錯題紀錄中心，追蹤各學科答錯弱點，支援單字抽查、發音與智慧消除。">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
     <title>錯題紀錄中心｜樂知學</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/components/header.css">
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 錯題紀錄中心 (mistakes/index.html)
-           承襲簽到卡 DNA：145° 空氣感微漸層 + 雙幾何光暈 + 純粹線性向量
+           樂知學 - 錯題紀錄中心 (100% 純雲端資料庫版)
            ========================================================= */
 
         :root {
@@ -170,7 +173,6 @@
             flex-wrap: wrap;
         }
 
-        /* 學科切換標籤列 */
         .subject-filter-tabs {
             display: flex;
             gap: 6px;
@@ -192,10 +194,7 @@
             transition: var(--transition-fast);
         }
 
-        .btn-subj-tab:hover {
-            border-color: var(--subject-color);
-            color: var(--subject-color);
-        }
+        .btn-subj-tab:hover { border-color: var(--subject-color); color: var(--subject-color); }
 
         .btn-subj-tab.active {
             background: var(--subject-color);
@@ -337,11 +336,7 @@
             color: var(--color-text-muted);
         }
 
-        .card-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .card-actions { display: flex; align-items: center; gap: 6px; }
 
         .btn-card-action {
             width: 32px;
@@ -377,12 +372,7 @@
             stroke-width: 2.2px;
         }
 
-        .word-chinese {
-            font-size: 15px;
-            font-weight: 750;
-            color: var(--subject-color);
-            line-height: 1.4;
-        }
+        .word-chinese { font-size: 15px; font-weight: 750; color: var(--subject-color); line-height: 1.4; }
 
         .example-box {
             background: #f8fafc;
@@ -394,11 +384,7 @@
             margin-top: 2px;
         }
 
-        .example-en {
-            color: #1e293b;
-            font-weight: 500;
-            margin-bottom: 2px;
-        }
+        .example-en { color: #1e293b; font-weight: 500; margin-bottom: 2px; }
 
         /* --- 4. 視圖二：卡片翻牌模式 (Flashcard Mode) --- */
         .flashcard-view {
@@ -427,9 +413,7 @@
             box-shadow: var(--shadow-medium);
         }
 
-        .flashcard-stage.flipped .flashcard-inner {
-            transform: rotateY(180deg);
-        }
+        .flashcard-stage.flipped .flashcard-inner { transform: rotateY(180deg); }
 
         .card-face {
             position: absolute;
@@ -446,62 +430,16 @@
             border: 1.5px solid var(--color-border);
         }
 
-        .card-front {
-            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
-        }
+        .card-front { background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%); }
+        .card-back { background: #ffffff; transform: rotateY(180deg); border-color: var(--subject-border); }
 
-        .card-back {
-            background: #ffffff;
-            transform: rotateY(180deg);
-            border-color: var(--subject-border);
-        }
+        .fc-word-title { font-size: 32px; font-weight: 900; color: var(--color-text); margin: 0 0 10px; letter-spacing: -0.01em; }
+        .fc-pos-badge { font-size: 12px; font-weight: 800; background: #fff; border: 1px solid var(--color-border); padding: 3px 10px; border-radius: 6px; color: var(--color-text-muted); }
+        .fc-tap-hint { margin-top: 24px; font-size: 12px; color: var(--color-text-muted); font-weight: 700; }
+        .fc-chinese { font-size: 24px; font-weight: 850; color: var(--subject-color); margin: 0 0 12px; }
+        .fc-example { font-size: 13.5px; color: #64748b; line-height: 1.5; max-width: 90%; }
 
-        .fc-word-title {
-            font-size: 32px;
-            font-weight: 900;
-            color: var(--color-text);
-            margin: 0 0 10px;
-            letter-spacing: -0.01em;
-        }
-
-        .fc-pos-badge {
-            font-size: 12px;
-            font-weight: 800;
-            background: #fff;
-            border: 1px solid var(--color-border);
-            padding: 3px 10px;
-            border-radius: 6px;
-            color: var(--color-text-muted);
-        }
-
-        .fc-tap-hint {
-            margin-top: 24px;
-            font-size: 12px;
-            color: var(--color-text-muted);
-            font-weight: 700;
-        }
-
-        .fc-chinese {
-            font-size: 24px;
-            font-weight: 850;
-            color: var(--subject-color);
-            margin: 0 0 12px;
-        }
-
-        .fc-example {
-            font-size: 13.5px;
-            color: #64748b;
-            line-height: 1.5;
-            max-width: 90%;
-        }
-
-        .flashcard-nav-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            gap: 12px;
-        }
+        .flashcard-nav-row { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px; }
 
         .btn-fc-nav {
             flex: 1;
@@ -522,19 +460,17 @@
         .btn-fc-nav:hover { background: #f8fafc; border-color: var(--subject-color); color: var(--subject-color); }
         .btn-fc-nav svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
 
-        .btn-fc-clear {
-            background: #eaf8f0;
-            border-color: #bbf7d0;
-            color: #166534;
-        }
+        .btn-fc-clear { background: #eaf8f0; border-color: #bbf7d0; color: #166534; }
         .btn-fc-clear:hover { background: #dcfce7; border-color: #86efac; color: #15803d; }
 
-        /* --- 5. 空狀態提示 --- */
+        /* --- 5. 空狀態／未登入提示 (簽到卡 DNA) --- */
         .empty-prompt-state {
-            background: var(--color-surface);
-            border: 2px dashed var(--color-border);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
             border-radius: var(--radius-large);
-            padding: 80px 20px;
+            padding: 72px 24px;
             text-align: center;
             display: none;
             flex-direction: column;
@@ -543,27 +479,24 @@
             box-shadow: var(--shadow-small);
             margin-top: 10px;
         }
-
-        .empty-prompt-state svg {
-            color: var(--color-success, #2e9b62);
-            margin-bottom: 16px;
-            stroke-width: 1.8;
+        .empty-prompt-state::before {
+            content: ""; position: absolute; top: -50px; right: -45px;
+            width: 170px; height: 170px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .empty-prompt-state::after {
+            content: ""; position: absolute; bottom: -60px; left: -50px;
+            width: 180px; height: 180px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035); pointer-events: none;
         }
 
-        .empty-prompt-state h3 {
-            font-size: 19px;
-            color: var(--color-text);
-            margin: 0 0 8px;
-            font-weight: 800;
-        }
-
-        .empty-prompt-state p {
-            font-size: 14px;
-            margin: 0 0 24px;
-            color: var(--color-text-secondary);
-        }
+        .empty-prompt-state svg { color: var(--color-success, #2e9b62); margin-bottom: 16px; stroke-width: 1.8; position: relative; z-index: 1; }
+        .empty-prompt-state.login-prompt svg { color: var(--subject-color); }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 850; position: relative; z-index: 1; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); position: relative; z-index: 1; }
 
         .btn-go-learn {
+            position: relative; z-index: 1;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -599,7 +532,6 @@
             transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
-
         .logic-modal-card::before {
             content: ""; position: absolute; top: -50px; right: -50px;
             width: 150px; height: 150px; border-radius: 50%;
@@ -619,25 +551,12 @@
             margin-bottom: 16px; transform: rotate(-5deg);
         }
         .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
-        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
         .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
-
         .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
-        .btn-logic-cancel {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
-            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
-        }
-        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
-        .btn-logic-confirm {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: var(--color-primary); color: #fff; font-size: 14px;
-            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
-            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
-        }
-        .btn-logic-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-logic-cancel { flex: 1; padding: 11px; border-radius: 10px; border: none; background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer; }
+        .btn-logic-confirm { flex: 1; padding: 11px; border-radius: 10px; border: none; background: var(--color-primary); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2); }
         .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
-        .btn-logic-confirm.danger:hover { background: #dc2626; }
 
         .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
@@ -662,7 +581,7 @@
             <div class="hero-left">
                 <span class="hero-pill">弱點強攻專區</span>
                 <h1 class="hero-title">錯題紀錄庫</h1>
-                <p class="hero-desc">彙整您在單字測驗中未掌握的題目，支援卡片翻牌抽考與精通標記。</p>
+                <p class="hero-desc">彙整您在單字測驗中未掌握的題目，支援卡片翻牌抽考與雲端精通標記。</p>
             </div>
             <div class="hero-stats-wrap">
                 <div class="hero-stat-box">
@@ -673,9 +592,8 @@
         </section>
 
         <!-- 工具列中樞 -->
-        <div class="toolbar-sticky">
+        <div class="toolbar-sticky" id="toolbar-sticky" style="display: none;">
             <div class="toolbar-card">
-                <!-- 第一排：學科切換標籤 -->
                 <div class="toolbar-row-top">
                     <div class="subject-filter-tabs">
                         <button type="button" class="btn-subj-tab active" data-subject="all" onclick="filterBySubject('all', this)">全部學科</button>
@@ -696,7 +614,6 @@
                     </div>
                 </div>
 
-                <!-- 第二排：搜尋框 -->
                 <div class="search-box">
                     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <input type="text" id="search-input" class="search-input" placeholder="搜尋錯題單字或中文..." oninput="handleSearch(this.value)">
@@ -707,10 +624,21 @@
         <!-- 載入中 -->
         <div id="loading-state" class="status-state">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
-            <div>正在檢索您的錯題字庫並同步雲端...</div>
+            <div>正在從雲端檢索您的錯題紀錄...</div>
         </div>
 
-        <!-- 空狀態 (完美無錯題 / 智慧動態導向) -->
+        <!-- 未登入提示 -->
+        <div id="login-required-state" class="empty-prompt-state login-prompt">
+            <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <h3>登入以查看錯題紀錄</h3>
+            <p>您的弱點與錯題紀錄皆安全儲存於雲端帳號，請先登入後查看或進行翻牌複習。</p>
+            <a href="../auth/login.html" class="btn-go-learn">前往登入帳號</a>
+        </div>
+
+        <!-- 空狀態 -->
         <div id="empty-state" class="empty-prompt-state">
             <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -772,7 +700,6 @@
         </div>
     </div>
 
-    <!-- 腳本 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/supabase-config.js"></script>
     <script src="../js/utils.js"></script>
@@ -819,15 +746,8 @@
                     cancelBtn.onclick = null;
                 };
 
-                cancelBtn.onclick = () => {
-                    cleanup();
-                    if (options.onCancel) options.onCancel();
-                };
-
-                confirmBtn.onclick = () => {
-                    cleanup();
-                    if (options.onConfirm) options.onConfirm();
-                };
+                cancelBtn.onclick = () => { cleanup(); if (options.onCancel) options.onCancel(); };
+                confirmBtn.onclick = () => { cleanup(); if (options.onConfirm) options.onConfirm(); };
 
                 overlay.style.display = 'flex';
                 void overlay.offsetWidth;
@@ -836,114 +756,74 @@
         };
 
         const state = {
-            activeSubject: 'all',    // 'all' | 'english' | 'chinese' | 'science'
-            mistakeKeys: [],         // 儲存英文單字字串
-            mistakeWordObjs: [],     // 關聯查出的詳細單字物件
+            activeSubject: 'all',
+            mistakeKeys: [],
+            mistakeWordObjs: [],
             filteredList: [],
-            viewMode: 'list',        // 'list' | 'flashcard'
+            viewMode: 'list',
             searchQuery: '',
-            fcIndex: 0,
-            currentUser: null
+            fcIndex: 0
         };
 
-        const STORAGE_KEY_MISTAKES = 'english_mistakes';
         const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
         const SVG_CHECK = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
         document.addEventListener('DOMContentLoaded', init);
 
         async function init() {
-            if (window.supabaseClient) {
-                const { data: { user } } = await window.supabaseClient.auth.getUser();
-                state.currentUser = user;
-            }
-
-            // 雙向無損同步：載入並合併本機與雲端錯題紀錄
-            await loadAndSyncMistakes();
-
-            // 查詢詳細單字資訊
-            await resolveWordDetails();
-
-            document.getElementById('loading-state').style.display = 'none';
-            applyFilter();
-        }
-
-        // =========================================================
-        // 核心修復：雙向無損合併，確保本機進度不被空資料覆蓋，並回寫 Supabase
-        // =========================================================
-        async function loadAndSyncMistakes() {
-            let localKeys = JSON.parse(localStorage.getItem(STORAGE_KEY_MISTAKES) || '[]');
-            
-            if (state.currentUser && window.supabaseClient) {
-                try {
-                    const { data, error } = await window.supabaseClient
-                        .from('user_progress')
-                        .select('english_mistakes')
-                        .eq('user_id', state.currentUser.id)
-                        .maybeSingle();
-
-                    if (!error && data) {
-                        let cloudKeys = [];
-                        if (Array.isArray(data.english_mistakes)) {
-                            cloudKeys = data.english_mistakes;
-                        } else if (typeof data.english_mistakes === 'object' && data.english_mistakes !== null) {
-                            cloudKeys = Object.values(data.english_mistakes);
-                        }
-
-                        // 雙向合併 (Merge)
-                        const merged = Array.from(new Set([...cloudKeys, ...localKeys]));
-
-                        // 若本機有未同步資料，主動補寫回 Supabase
-                        if (merged.length !== cloudKeys.length) {
-                            await window.supabaseClient
-                                .from('user_progress')
-                                .update({ 
-                                    english_mistakes: merged,
-                                    updated_at: new Date().toISOString()
-                                })
-                                .eq('user_id', state.currentUser.id);
-                        }
-
-                        localKeys = merged;
-                    }
-                } catch (e) {
-                    console.warn("雲端進度讀取失敗，保持本機紀錄：", e);
+            try {
+                const auth = await window.LogicAuth.ready();
+                if (!auth.user) {
+                    document.getElementById('loading-state').style.display = 'none';
+                    document.getElementById('login-required-state').style.display = 'flex';
+                    return;
                 }
-            }
 
-            state.mistakeKeys = localKeys;
-            localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(localKeys));
-            document.getElementById('stat-total-mistakes').innerText = state.mistakeKeys.length;
+                const [progress, lessonsRes] = await Promise.all([
+                    window.LogicDB.getProgress(),
+                    auth.supabase.from('english_lessons').select('vocabulary').eq('is_published', true)
+                ]);
+
+                if (lessonsRes.error) throw lessonsRes.error;
+
+                const rawMistakes = progress?.english_mistakes;
+                if (Array.isArray(rawMistakes)) {
+                    state.mistakeKeys = [...rawMistakes];
+                } else if (rawMistakes && typeof rawMistakes === 'object') {
+                    state.mistakeKeys = Object.values(rawMistakes);
+                } else {
+                    state.mistakeKeys = [];
+                }
+
+                document.getElementById('stat-total-mistakes').innerText = state.mistakeKeys.length;
+                resolveWordDetails(lessonsRes.data || []);
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('toolbar-sticky').style.display = 'block';
+                applyFilter();
+
+            } catch (err) {
+                console.error("錯題中心載入失敗:", err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--danger-color)">${escapeHtml(err.message || "資料庫連線失敗。")}</span>`;
+            }
         }
 
-        async function resolveWordDetails() {
+        function resolveWordDetails(lessons) {
             if (state.mistakeKeys.length === 0) {
                 state.mistakeWordObjs = [];
                 return;
             }
 
             const detailsMap = new Map();
-
-            if (window.supabaseClient) {
-                try {
-                    const { data: lessons } = await window.supabaseClient
-                        .from('english_lessons')
-                        .select('vocabulary')
-                        .eq('is_published', true);
-
-                    if (lessons) {
-                        lessons.forEach(l => {
-                            if (Array.isArray(l.vocabulary)) {
-                                l.vocabulary.forEach(v => {
-                                    if (v.word && !detailsMap.has(v.word.toLowerCase())) {
-                                        detailsMap.set(v.word.toLowerCase(), v);
-                                    }
-                                });
-                            }
-                        });
-                    }
-                } catch (e) {}
-            }
+            lessons.forEach(l => {
+                if (Array.isArray(l.vocabulary)) {
+                    l.vocabulary.forEach(v => {
+                        if (v.word && !detailsMap.has(v.word.toLowerCase())) {
+                            detailsMap.set(v.word.toLowerCase(), v);
+                        }
+                    });
+                }
+            });
 
             state.mistakeWordObjs = state.mistakeKeys.map(k => {
                 const found = detailsMap.get(k.toLowerCase());
@@ -956,35 +836,10 @@
             });
         }
 
-        async function persistMistakes() {
-            localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(state.mistakeKeys));
-            document.getElementById('stat-total-mistakes').innerText = state.mistakeKeys.length;
-
-            if (state.currentUser && window.supabaseClient) {
-                try {
-                    const { error } = await window.supabaseClient
-                        .from('user_progress')
-                        .update({ 
-                            english_mistakes: state.mistakeKeys,
-                            updated_at: new Date().toISOString()
-                        })
-                        .eq('user_id', state.currentUser.id);
-
-                    if (error) throw error;
-                } catch (e) {
-                    console.error("同步雲端錯題失敗：", e);
-                }
-            }
-        }
-
-        // =========================================================
-        // 方案 2：學科切換與智慧導向按鈕
-        // =========================================================
         function filterBySubject(subj, btn) {
             state.activeSubject = subj;
             document.querySelectorAll('.btn-subj-tab').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-
             applyFilter();
         }
 
@@ -1030,7 +885,6 @@
         function applyFilter() {
             const q = state.searchQuery;
 
-            // 目前國文、自然尚未串接錯題，切換時呈現乾淨空狀態
             if (state.activeSubject === 'chinese' || state.activeSubject === 'science') {
                 state.filteredList = [];
             } else {
@@ -1049,16 +903,10 @@
             }
 
             document.getElementById('empty-state').style.display = 'none';
-            if (state.viewMode === 'list') {
-                renderListView();
-            } else {
-                renderFlashcardView();
-            }
+            if (state.viewMode === 'list') renderListView();
+            else renderFlashcardView();
         }
 
-        // =========================================================
-        // 視圖一：清單模式
-        // =========================================================
         function renderListView() {
             const container = document.getElementById('list-view');
             container.innerHTML = '';
@@ -1076,10 +924,10 @@
                             <span class="pos-pill">${escapeHtml(item.pos || '單字')}</span>
                         </div>
                         <div class="card-actions">
-                            <button type="button" class="btn-card-action" onclick="speakWord('${escapeHtml(item.word)}')" title="發音">
+                            <button type="button" class="btn-card-action" data-word="${escapeHtml(item.word)}" onclick="speakWord(this.dataset.word)" title="發音">
                                 ${SVG_SPEAKER}
                             </button>
-                            <button type="button" class="btn-card-action btn-mastered" onclick="confirmRemoveWord('${escapeHtml(item.word)}')" title="標記為已精通 (移出錯題)">
+                            <button type="button" class="btn-card-action btn-mastered" data-word="${escapeHtml(item.word)}" onclick="confirmRemoveWord(this.dataset.word)" title="標記為已精通 (移出錯題)">
                                 ${SVG_CHECK}
                             </button>
                         </div>
@@ -1096,9 +944,6 @@
             });
         }
 
-        // =========================================================
-        // 視圖二：卡片翻牌模式
-        // =========================================================
         function renderFlashcardView() {
             document.getElementById('list-view').style.display = 'none';
             const fcView = document.getElementById('flashcard-view');
@@ -1121,38 +966,14 @@
             document.getElementById('fc-back-ex').innerText = current.sentence_en || '（無例句紀錄）';
         }
 
-        function flipCard() {
-            document.getElementById('fc-stage').classList.toggle('flipped');
-        }
-
-        function nextCard() {
-            if (state.fcIndex < state.filteredList.length - 1) {
-                state.fcIndex++;
-            } else {
-                state.fcIndex = 0;
-            }
-            renderFlashcardView();
-        }
-
-        function prevCard() {
-            if (state.fcIndex > 0) {
-                state.fcIndex--;
-            } else {
-                state.fcIndex = state.filteredList.length - 1;
-            }
-            renderFlashcardView();
-        }
-
+        function flipCard() { document.getElementById('fc-stage').classList.toggle('flipped'); }
+        function nextCard() { state.fcIndex = (state.fcIndex < state.filteredList.length - 1) ? state.fcIndex + 1 : 0; renderFlashcardView(); }
+        function prevCard() { state.fcIndex = (state.fcIndex > 0) ? state.fcIndex - 1 : state.filteredList.length - 1; renderFlashcardView(); }
         function markCurrentCardMastered() {
             const current = state.filteredList[state.fcIndex];
-            if (current) {
-                confirmRemoveWord(current.word);
-            }
+            if (current) confirmRemoveWord(current.word);
         }
 
-        // =========================================================
-        // 互動與移除操作 (無原生彈窗)
-        // =========================================================
         function switchViewMode(mode) {
             state.viewMode = mode;
             document.getElementById('btn-mode-list').classList.toggle('active', mode === 'list');
@@ -1166,7 +987,7 @@
         }
 
         function speakWord(text) {
-            if (!('speechSynthesis' in window)) return;
+            if (!('speechSynthesis' in window) || !text) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'en-US';
@@ -1178,14 +999,32 @@
             LogicModal.show({
                 type: 'success',
                 title: '標記為已精通',
-                desc: `確定已掌握 <strong>${escapeHtml(word)}</strong> 並將其從錯題庫中移除嗎？`,
+                desc: `確定已掌握 <strong>${escapeHtml(word)}</strong> 並將其從雲端錯題庫中移除嗎？`,
                 confirmText: '確認移除',
                 cancelText: '保留',
                 onConfirm: async () => {
+                    const prevKeys = [...state.mistakeKeys];
+                    const prevObjs = [...state.mistakeWordObjs];
+
                     state.mistakeKeys = state.mistakeKeys.filter(k => k.toLowerCase() !== word.toLowerCase());
                     state.mistakeWordObjs = state.mistakeWordObjs.filter(o => o.word.toLowerCase() !== word.toLowerCase());
-                    await persistMistakes();
+                    document.getElementById('stat-total-mistakes').innerText = state.mistakeKeys.length;
                     applyFilter();
+
+                    try {
+                        await window.LogicDB.updateProgress({ english_mistakes: state.mistakeKeys });
+                    } catch (e) {
+                        state.mistakeKeys = prevKeys;
+                        state.mistakeWordObjs = prevObjs;
+                        document.getElementById('stat-total-mistakes').innerText = state.mistakeKeys.length;
+                        applyFilter();
+                        LogicModal.show({
+                            type: 'danger',
+                            title: '更新失敗',
+                            desc: '無法同步移除雲端錯題紀錄，請檢查網路連線。',
+                            showCancel: false
+                        });
+                    }
                 }
             });
         }

@@ -1,6 +1,6 @@
 /**
  * 樂知學｜第二代學習平台 - 全站共用互動邏輯 (js/app.js)
- * 負責：每日簽到系統 (本機與 Supabase 雙向同步)、公告系統觸發、全域互動視窗 (LogicModal)
+ * 負責：純雲端伺服器端每日簽到、公告觸發、全域互動視窗 (LogicModal)
  */
 
 (function () {
@@ -183,12 +183,21 @@
 
     window.LogicModal = LogicModal;
 
-    function getLocalTodayStr() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+    function getTaiwanTodayStr() {
+        try {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Taipei',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(new Date());
+        } catch (e) {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -196,29 +205,39 @@
         initAnnouncementTrigger();
     });
 
-    /* 1. 每日簽到系統 (支援本機紀錄 + Supabase 即時雲端同步) */
-    function initCheckinSystem() {
+    /* 1. 每日簽到系統 (100% 純雲端資料庫讀取 + RPC 原子更新) */
+    async function initCheckinSystem() {
         const totalDaysEl = document.getElementById('checkin-total-days');
         const messageEl = document.getElementById('checkin-message');
         const checkinBtn = document.getElementById('checkin-button');
 
         if (!totalDaysEl || !checkinBtn) return;
 
-        let isSyncing = false;
+        let isProcessing = false;
 
-        const readCurrentState = () => {
-            const todayStr = getLocalTodayStr();
-            const totalDays = parseInt(localStorage.getItem('logic_learn_checkin_days') || '0', 10);
-            const lastDate = localStorage.getItem('logic_learn_checkin_date') || '';
-            return {
-                todayStr,
-                totalDays,
-                hasCheckedInToday: lastDate === todayStr
+        const renderGuestView = () => {
+            totalDaysEl.textContent = '0';
+            checkinBtn.disabled = false;
+            checkinBtn.textContent = '登入以簽到';
+            checkinBtn.style.background = '';
+            checkinBtn.style.color = '';
+            checkinBtn.style.boxShadow = '';
+            if (messageEl) {
+                messageEl.textContent = '登入帳號即可儲存每日簽到紀錄。';
+                messageEl.style.color = '';
+            }
+            checkinBtn.onclick = () => {
+                const loginUrl = window.LogicAuth ? window.LogicAuth.getLoginUrl() : 'auth/login.html';
+                window.location.href = loginUrl;
             };
         };
 
-        const renderUI = () => {
-            const { totalDays, hasCheckedInToday } = readCurrentState();
+        const renderUserView = (profile) => {
+            const todayStr = getTaiwanTodayStr();
+            const totalDays = profile?.checkin_count || 0;
+            const lastDate = profile?.last_checkin_date || '';
+            const hasCheckedInToday = (lastDate === todayStr);
+
             totalDaysEl.textContent = totalDays;
 
             if (hasCheckedInToday) {
@@ -228,9 +247,10 @@
                 checkinBtn.style.color = '#60717d';
                 checkinBtn.style.boxShadow = 'none';
                 if (messageEl) {
-                    messageEl.textContent = `已完成今日簽到，目前累積學習 ${totalDays} 天。`;
+                    messageEl.textContent = `今日已完成簽到，累積學習 ${totalDays} 天。`;
                     messageEl.style.color = 'var(--color-success)';
                 }
+                checkinBtn.onclick = null;
             } else {
                 checkinBtn.disabled = false;
                 checkinBtn.textContent = '簽到';
@@ -241,44 +261,77 @@
                     messageEl.textContent = '今天也一起學習吧。';
                     messageEl.style.color = '';
                 }
+                checkinBtn.onclick = async () => {
+                    if (isProcessing || !window.LogicDB) return;
+                    isProcessing = true;
+                    checkinBtn.disabled = true;
+                    checkinBtn.textContent = '簽到中...';
+
+                    try {
+                        const result = await window.LogicDB.performCheckin();
+                        renderUserView({
+                            checkin_count: result.checkin_count,
+                            last_checkin_date: result.last_checkin_date
+                        });
+
+                        if (result.already_checked_in) {
+                            LogicModal.show({
+                                type: 'info',
+                                title: '今日已簽到',
+                                desc: `您今天已經完成簽到囉！目前累積學習 <strong>${result.checkin_count}</strong> 天。`,
+                                showCancel: false,
+                                confirmText: '我知道了'
+                            });
+                        } else {
+                            LogicModal.show({
+                                type: 'success',
+                                title: '簽到成功',
+                                desc: `您已累積學習 <strong>${result.checkin_count}</strong> 天，紀錄已安全同步至資料庫。`,
+                                showCancel: false,
+                                confirmText: '繼續學習'
+                            });
+                        }
+                    } catch (err) {
+                        console.error("簽到失敗:", err);
+                        checkinBtn.disabled = false;
+                        checkinBtn.textContent = '簽到';
+                        LogicModal.show({
+                            type: 'danger',
+                            title: '簽到失敗',
+                            desc: err.message || '伺服器連線異常，請稍後再試。',
+                            showCancel: false,
+                            confirmText: '我知道了'
+                        });
+                    } finally {
+                        isProcessing = false;
+                    }
+                };
             }
         };
 
-        renderUI();
+        // 載入初期顯示等待狀態，避免誤閃
+        totalDaysEl.textContent = '--';
+        checkinBtn.disabled = true;
+        checkinBtn.textContent = '同步中...';
+        if (messageEl) messageEl.textContent = '正在連線資料庫讀取簽到狀態...';
 
-        // 監聽 components.js 雲端資料合併完成事件，即時更新畫面數字與狀態
-        window.addEventListener('logic-cloud-synced', renderUI);
+        if (!window.LogicAuth) {
+            renderGuestView();
+            return;
+        }
 
-        checkinBtn.onclick = async () => {
-            if (isSyncing) return;
-            const { todayStr, totalDays, hasCheckedInToday } = readCurrentState();
-            if (hasCheckedInToday) return;
+        const auth = await window.LogicAuth.ready();
+        if (auth.user && auth.profile) {
+            renderUserView(auth.profile);
+        } else {
+            renderGuestView();
+        }
 
-            isSyncing = true;
-            const nextDays = totalDays + 1;
-
-            localStorage.setItem('logic_learn_checkin_days', String(nextDays));
-            localStorage.setItem('logic_learn_checkin_date', todayStr);
-            renderUI();
-
-            // 同步回寫至 Supabase profiles 資料表
-            let syncedToCloud = false;
-            if (window.LogicSync && typeof window.LogicSync.syncCheckin === 'function') {
-                syncedToCloud = await window.LogicSync.syncCheckin(nextDays, todayStr);
-            }
-
-            isSyncing = false;
-
-            LogicModal.show({
-                type: 'success',
-                title: '簽到成功',
-                desc: syncedToCloud
-                    ? `您已連續學習 <strong>${nextDays}</strong> 天，紀錄已自動同步至雲端帳號。`
-                    : `您已連續學習 <strong>${nextDays}</strong> 天，請繼續保持這份熱情。`,
-                showCancel: false,
-                confirmText: '我知道了'
-            });
-        };
+        window.addEventListener('logic-auth-changed', (e) => {
+            const detail = e.detail || {};
+            if (detail.user && detail.profile) renderUserView(detail.profile);
+            else renderGuestView();
+        });
     }
 
     /* 2. 最新公告彈窗觸發備援 */

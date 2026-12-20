@@ -4,13 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
     <title>單字測驗｜樂知學</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/components/header.css">
     <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 單字與片語積木測驗 (無原生彈窗版)
+           樂知學 - 單字與片語積木測驗 (100% 純雲端資料庫版)
            ========================================================= */
 
         :root {
@@ -44,10 +48,10 @@
         .config-label {
             font-size: 13px; font-weight: 800; color: var(--color-text-muted);
             text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
         }
 
-        .scope-counter { font-size: 12px; color: var(--subject-color); background: var(--subject-light); padding: 2px 8px; border-radius: 6px; }
+        .scope-counter { font-size: 12px; color: var(--subject-color); background: var(--subject-light); padding: 2px 10px; border-radius: 6px; font-weight: 800; }
 
         .segmented-bar { display: flex; background: #f1f5f9; padding: 4px; border-radius: 12px; gap: 4px; }
         .seg-btn {
@@ -158,29 +162,12 @@
             transform: scale(1);
         }
 
-        .tile-content {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
+        .tile-content { display: flex; flex-direction: column; gap: 2px; }
+        .tile-title { font-size: 15px; font-weight: 800; color: var(--color-text); line-height: 1.3; }
+        .mode-tile.selected .tile-title { color: var(--subject-dark, #075da8); }
+        .tile-desc { font-size: 11.5px; color: var(--color-text-muted); font-weight: 650; }
 
-        .tile-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--color-text);
-            line-height: 1.3;
-        }
-        .mode-tile.selected .tile-title {
-            color: var(--subject-dark, #075da8);
-        }
-
-        .tile-desc {
-            font-size: 11.5px;
-            color: var(--color-text-muted);
-            font-weight: 650;
-        }
-
-        .switch-row { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px dashed var(--color-border); }
+        .switch-row { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid #f1f5f9; }
         .switch-text strong { font-size: 14px; color: var(--color-text); font-weight: 750; display: block; }
         .switch-text small { font-size: 12px; color: var(--color-text-muted); }
 
@@ -274,7 +261,7 @@
         .spell-stage { display: none; width: 100%; margin: 0 auto 24px; text-align: center; }
         .phrase-blocks-wrapper {
             display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-            gap: 10px 12px; padding: 20px; background: #f8fafc; border: 1px dashed var(--color-border);
+            gap: 10px 12px; padding: 20px; background: #f8fafc; border: 1px solid var(--color-border);
             border-radius: var(--radius-medium); margin-bottom: 12px; min-height: 90px;
         }
         .block-fixed-text {
@@ -282,7 +269,6 @@
             border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 9px; user-select: none;
         }
 
-        /* 填空框：動態字元寬度 + max-width 保護 + 水平滾動防爆 */
         .block-input-blank {
             width: auto;
             min-width: 90px;
@@ -426,15 +412,31 @@
         .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
         .btn-logic-confirm.danger:hover { background: #dc2626; }
 
+        /* 空狀態 (簽到卡 DNA) */
         .empty-prompt-state {
-            background: var(--color-surface); border: 2px dashed var(--color-border); border-radius: var(--radius-large);
-            padding: 80px 20px; text-align: center; display: none; flex-direction: column; align-items: center; justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            padding: 72px 24px; text-align: center; display: none; flex-direction: column; align-items: center; justify-content: center;
             box-shadow: var(--shadow-small); margin: 40px auto 0; max-width: 580px;
         }
-        .empty-prompt-state svg { color: var(--color-text-muted); margin-bottom: 16px; stroke-width: 1.5; }
-        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; }
-        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); }
+        .empty-prompt-state::before {
+            content: ""; position: absolute; top: -50px; right: -45px;
+            width: 170px; height: 170px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .empty-prompt-state::after {
+            content: ""; position: absolute; bottom: -60px; left: -50px;
+            width: 180px; height: 180px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035); pointer-events: none;
+        }
+        .empty-prompt-state svg { color: var(--subject-color); margin-bottom: 16px; stroke-width: 1.8; position: relative; z-index: 1; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 850; position: relative; z-index: 1; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); position: relative; z-index: 1; }
         .btn-return-shelf {
+            position: relative; z-index: 1;
             display: inline-flex; align-items: center; gap: 6px; background: var(--subject-color); color: #fff;
             padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: 750; text-decoration: none; transition: var(--transition-fast);
         }
@@ -502,10 +504,20 @@
 
             <div class="config-card">
                 <div class="config-label">
+                    <span>測驗範圍</span>
+                    <span class="scope-counter" id="scope-count-badge">0 個單字可測驗</span>
+                </div>
+                <div class="segmented-bar">
+                    <button type="button" class="seg-btn active" id="seg-all" onclick="setScope('all')">全部單字</button>
+                    <button type="button" class="seg-btn" id="seg-fav" onclick="setScope('fav')">僅最愛單字</button>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <div class="config-label">
                     <span>包含題型 (可複選)</span>
                 </div>
                 <div class="mode-tile-grid">
-                    <!-- 英選中 -->
                     <div class="mode-tile selected" id="tile-en2ch" onclick="toggleModeTile('en2ch')">
                         <div class="tile-top">
                             <div class="tile-icon-box" style="font-size: 13px; font-weight: 800; font-family: sans-serif; letter-spacing: -1px;">
@@ -519,7 +531,6 @@
                         </div>
                     </div>
 
-                    <!-- 中選英 -->
                     <div class="mode-tile selected" id="tile-ch2en" onclick="toggleModeTile('ch2en')">
                         <div class="tile-top">
                             <div class="tile-icon-box" style="font-size: 13px; font-weight: 800; font-family: sans-serif; letter-spacing: -1px;">
@@ -533,7 +544,6 @@
                         </div>
                     </div>
 
-                    <!-- 拼字 / 積木 -->
                     <div class="mode-tile" id="tile-spell" onclick="toggleModeTile('spell')">
                         <div class="tile-top">
                             <div class="tile-icon-box">
@@ -606,17 +616,14 @@
                 </div>
             </div>
 
-            <!-- 選擇題選項格 -->
             <div class="option-grid" id="option-grid"></div>
 
-            <!-- 片語積木填空與單字拼寫舞台 -->
             <div class="spell-stage" id="spell-stage">
                 <div class="phrase-blocks-wrapper" id="phrase-blocks-wrapper"></div>
                 <div class="spell-hint-text">按 Space / Enter 跳下一格，全部填完按 Enter 送出</div>
                 <div class="spell-ans-reveal" id="spell-ans-reveal"></div>
             </div>
 
-            <!-- 底部動作列 -->
             <div class="stage-footer">
                 <button type="button" class="btn-hud-action btn-reveal-now" id="btn-reveal-now" onclick="revealAnswer(true)" style="display:none;">看答案</button>
                 <button type="button" class="btn-hud-action" onclick="openExitDialog()" style="margin-left: auto;">
@@ -665,14 +672,12 @@
         </div>
     </div>
 
-    <!-- 腳本 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../js/supabase-config.js"></script>
     <script src="../../js/utils.js"></script>
     <script src="../../js/components.js"></script>
 
     <script>
-        // --- Logic Modal 系統 ---
         const LogicModal = {
             show: function(options) {
                 const overlay = document.getElementById('logic-modal-overlay');
@@ -713,25 +718,20 @@
                     cancelBtn.onclick = null;
                 };
 
-                cancelBtn.onclick = () => {
-                    cleanup();
-                    if (options.onCancel) options.onCancel();
-                };
-
-                confirmBtn.onclick = () => {
-                    cleanup();
-                    if (options.onConfirm) options.onConfirm();
-                };
+                cancelBtn.onclick = () => { cleanup(); if (options.onCancel) options.onCancel(); };
+                confirmBtn.onclick = () => { cleanup(); if (options.onConfirm) options.onConfirm(); };
 
                 overlay.style.display = 'flex';
-                void overlay.offsetWidth; // trigger reflow
+                void overlay.offsetWidth;
                 overlay.classList.add('show');
             }
         };
 
         const state = {
+            isLoggedIn: false,
             rawWords: [],
             favs: new Set(),
+            cloudMistakes: new Set(),
 
             scope: 'all',
             modes: new Set(['en2ch', 'ch2en']),
@@ -748,9 +748,6 @@
             sessionMistakes: []
         };
 
-        const STORAGE_KEY_FAVS = 'my_favs';
-        const STORAGE_KEY_MISTAKES = 'english_mistakes';
-
         const GRAMMAR_PLACEHOLDERS = new Set([
             'sb', 'sb.', 'sth', 'sth.', 'oneself', "one's", 'someone', 'something',
             'swh', 'swh.', 'v', 'v.', 'v-ing', 'n', 'n.', 'adj', 'adj.', 'adv', 'adv.',
@@ -760,15 +757,9 @@
         document.addEventListener('DOMContentLoaded', init);
 
         async function init() {
-            state.favs = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || '[]'));
-
             const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
             let selLessons = [];
-            try {
-                selLessons = sessionRaw ? JSON.parse(sessionRaw) : [];
-            } catch (e) {
-                selLessons = [];
-            }
+            try { selLessons = sessionRaw ? JSON.parse(sessionRaw) : []; } catch (e) { selLessons = []; }
 
             if (!Array.isArray(selLessons) || selLessons.length === 0) {
                 document.getElementById('loading-state').style.display = 'none';
@@ -777,25 +768,36 @@
             }
 
             try {
-                if (!window.supabaseClient) throw new Error("資料庫連線尚未就緒。");
+                const auth = await window.LogicAuth.ready();
+                state.isLoggedIn = Boolean(auth.user);
 
-                const targetIds = selLessons
-                    .map(sel => typeof sel === 'string' ? sel : sel.id)
-                    .filter(Boolean);
+                const targetIds = selLessons.map(sel => typeof sel === 'string' ? sel : sel.id).filter(Boolean);
                 if (targetIds.length === 0) throw new Error("課程識別碼遺失，請返回書架重新選取。");
 
-                const { data: dbLessons, error } = await window.supabaseClient
-                    .from('english_lessons')
-                    .select('id, source_id, unit_name, title, vocabulary')
-                    .in('id', targetIds)
-                    .eq('is_published', true);
+                const [progress, lessonsRes] = await Promise.all([
+                    state.isLoggedIn ? window.LogicDB.getProgress() : Promise.resolve(null),
+                    auth.supabase
+                        .from('english_lessons')
+                        .select('id, source_id, unit_name, title, vocabulary')
+                        .in('id', targetIds)
+                        .eq('is_published', true)
+                ]);
 
-                if (error) throw error;
+                if (lessonsRes.error) throw lessonsRes.error;
 
+                if (progress) {
+                    state.favs = new Set(Array.isArray(progress.my_favs) ? progress.my_favs : []);
+                    const rawMistakes = Array.isArray(progress.english_mistakes)
+                        ? progress.english_mistakes
+                        : (progress.english_mistakes && typeof progress.english_mistakes === 'object' ? Object.values(progress.english_mistakes) : []);
+                    state.cloudMistakes = new Set(rawMistakes);
+                }
+
+                const dbLessons = lessonsRes.data || [];
                 state.rawWords = [];
                 selLessons.forEach(sel => {
                     const selectedId = typeof sel === 'string' ? sel : sel.id;
-                    const matched = (dbLessons || []).find(l => l.id === selectedId);
+                    const matched = dbLessons.find(l => l.id === selectedId);
                     if (matched && Array.isArray(matched.vocabulary)) {
                         matched.vocabulary.forEach(v => {
                             state.rawWords.push({
@@ -824,7 +826,7 @@
 
             } catch (err) {
                 console.error("載入失敗:", err);
-                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${err.message || "載入失敗"}</span>`;
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${escapeHtml(err.message || "載入失敗")}</span>`;
             }
         }
 
@@ -869,7 +871,8 @@
 
         function updateEligibleCount() {
             const list = getEligibleWords();
-            document.getElementById('scope-count-badge').innerText = `${list.length} 個單字可測驗`;
+            const badge = document.getElementById('scope-count-badge');
+            if (badge) badge.innerText = `${list.length} 個單字可測驗`;
         }
 
         function startQuizSession() {
@@ -878,7 +881,9 @@
                 LogicModal.show({
                     type: 'danger',
                     title: '無可用單字',
-                    desc: '目前設定範圍內無可用單字！請調整測驗範圍或類型。',
+                    desc: state.scope === 'fav' && !state.isLoggedIn
+                        ? '登入帳號後方可載入並測驗您的雲端最愛單字清單。'
+                        : '目前設定範圍內無可用單字！請調整測驗範圍或類型。',
                     showCancel: false,
                     confirmText: '我知道了'
                 });
@@ -1008,10 +1013,6 @@
             });
         }
 
-        // =========================================================
-        // 智慧片語積木填空與完整寬度適應
-        // =========================================================
-
         function renderSpellOrBlocks(q) {
             const wrapper = document.getElementById('phrase-blocks-wrapper');
             wrapper.innerHTML = '';
@@ -1099,20 +1100,14 @@
             const blanks = Array.from(document.querySelectorAll('.block-input-blank'));
             const idx = blanks.indexOf(currentInput);
 
-            if (idx < blanks.length - 1) {
-                blanks[idx + 1].focus();
-            } else {
-                handleSpellSubmit();
-            }
+            if (idx < blanks.length - 1) blanks[idx + 1].focus();
+            else handleSpellSubmit();
         }
 
         function focusPrevBlank(currentInput) {
             const blanks = Array.from(document.querySelectorAll('.block-input-blank'));
             const idx = blanks.indexOf(currentInput);
-
-            if (idx > 0) {
-                blanks[idx - 1].focus();
-            }
+            if (idx > 0) blanks[idx - 1].focus();
         }
 
         function handleTileAnswer(selected, correct, clickedTile) {
@@ -1129,9 +1124,7 @@
                 clickedTile.classList.add('wrong');
                 recordMistake();
                 document.querySelectorAll('.option-tile').forEach(t => {
-                    if (t.querySelector('.option-text').innerText === correct) {
-                        t.classList.add('correct');
-                    }
+                    if (t.querySelector('.option-text').innerText === correct) t.classList.add('correct');
                 });
             }
 
@@ -1195,7 +1188,6 @@
                     state.currentIndex++;
                     renderStageQuestion();
                 }, allCorrect ? 900 : 2200);
-
             } else {
                 recordMistake();
                 const correct = (state.activeType === 'en2ch') ? state.currentQ.chinese : state.currentQ.word;
@@ -1210,14 +1202,17 @@
         }
 
         function recordMistake() {
-            if (!state.sessionMistakes.some(w => w.word === state.currentQ.word)) {
+            const word = state.currentQ.word;
+            if (!state.sessionMistakes.some(w => w.word === word)) {
                 state.sessionMistakes.push(state.currentQ);
             }
 
-            const mistakes = JSON.parse(localStorage.getItem(STORAGE_KEY_MISTAKES) || '[]');
-            if (!mistakes.includes(state.currentQ.word)) {
-                mistakes.push(state.currentQ.word);
-                localStorage.setItem(STORAGE_KEY_MISTAKES, JSON.stringify(mistakes));
+            if (state.isLoggedIn && word && !state.cloudMistakes.has(word)) {
+                state.cloudMistakes.add(word);
+                // 直接寫入 Supabase 資料庫 (不使用 localStorage)
+                window.LogicDB.updateProgress({
+                    english_mistakes: Array.from(state.cloudMistakes)
+                }).catch(err => console.warn("即時同步錯題失敗:", err));
             }
         }
 
@@ -1229,9 +1224,7 @@
                 state.timeLeft--;
                 text.innerText = `${state.timeLeft}s`;
 
-                if (state.timeLeft <= 3) {
-                    badge.classList.add('danger');
-                }
+                if (state.timeLeft <= 3) badge.classList.add('danger');
 
                 if (state.timeLeft <= 0) {
                     clearInterval(state.timer);
@@ -1294,9 +1287,7 @@
                 const index = keyMap[e.code];
                 if (index !== undefined) {
                     const tiles = document.querySelectorAll('.option-tile');
-                    if (tiles[index] && !state.answered) {
-                        tiles[index].click();
-                    }
+                    if (tiles[index] && !state.answered) tiles[index].click();
                 }
             });
         }
@@ -1309,12 +1300,8 @@
                 desc: '即將終止當前作答進度並直接結算成績。',
                 confirmText: '確認結束',
                 cancelText: '繼續作答',
-                onConfirm: () => {
-                    concludeQuiz();
-                },
-                onCancel: () => {
-                    if (!state.answered) startStageTimer();
-                }
+                onConfirm: () => concludeQuiz(),
+                onCancel: () => { if (!state.answered) startStageTimer(); }
             });
         }
 

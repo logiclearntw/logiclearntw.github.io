@@ -330,12 +330,6 @@ svg {
 
     gap: 28px;
 
-    /*
-     * 桌面版左右兩個區塊等高。
-     *
-     * 右側學科區塊的高度由兩排學科卡片決定，
-     * 左側每日簽到區塊則跟著整個高度延伸。
-     */
     align-items: stretch;
 }
 
@@ -346,30 +340,13 @@ svg {
 
 .checkin-section {
     min-width: 0;
-
-    /*
-     * 不再用 padding-top 人為往下推。
-     *
-     * 卡片會直接與右側第一排學科卡片的上緣對齊。
-     */
     padding-top: 0;
-
-    /*
-     * 讓簽到卡片可以填滿整個左側 Grid row 高度。
-     */
     display: flex;
 }
 
 
 .checkin-card {
     position: relative;
-
-    /*
-     * 直接填滿 checkin-section 的完整高度。
-     *
-     * 因為 home-primary-layout 使用 stretch，
-     * 所以這裡會與右側整個學科區塊上下完全對齊。
-     */
     width: 100%;
     min-height: 0;
     height: 100%;
@@ -558,17 +535,6 @@ svg {
 }
 
 
-/*
- * 桌面版不顯示：
- *
- * 「學科學習」
- * 「選擇一個科目開始學習」
- *
- * 學科卡片直接從區塊頂端開始，
- * 讓它可以與每日簽到卡片上下完全對齊。
- */
-
-
 .section-heading h2 {
     margin: 0;
 
@@ -593,17 +559,6 @@ svg {
 .subject-grid {
     display: grid;
 
-    /*
-     * 6 欄：
-     *
-     * 第一排：
-     * 2 + 2 + 2
-     *
-     * 第二排：
-     * 3 + 3
-     *
-     * 兩排完整填滿整個學科區域。
-     */
     grid-template-columns:
         repeat(6, minmax(0, 1fr));
 
@@ -1221,9 +1176,6 @@ svg {
     }
 
 
-    /*
-     * 平板維持 3 + 2。
-     */
     .subject-grid {
         grid-template-columns:
             repeat(6, minmax(0, 1fr));
@@ -1394,11 +1346,6 @@ svg {
     }
 
 
-    /*
-     * 手機維持 2 欄：
-     *
-     * 2 + 2 + 1
-     */
     .subject-grid {
         grid-template-columns:
             repeat(2, minmax(0, 1fr));
@@ -1639,4 +1586,153 @@ svg {
         animation-iteration-count: 1 !important;
     }
 
+    .loader-logo-wrap,
+    .loader-shadow,
+    .book-page,
+    .loader-progress-bar {
+        animation: none !important;
+    }
+
+}
+
+
+/* =========================================================
+   16. 全站翻書載入動畫 (Site Loader)
+   ========================================================= */
+
+#loading-state > svg {
+    display: none;
+}
+
+.site-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.site-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-logo-wrap {
+    position: relative;
+    width: 120px;
+    animation: bookFloat 2.6s ease-in-out infinite;
+}
+
+.loader-logo-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.loader-shadow {
+    width: 72px;
+    height: 10px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(2, 128, 255, 0.24) 0%,
+        rgba(2, 128, 255, 0) 72%
+    );
+    animation: shadowPulse 2.6s ease-in-out infinite;
+}
+
+.book-page {
+    transform-origin: 120px 208px;
+    will-change: transform, opacity;
+}
+
+.page-outer-left {
+    animation: fanOuterLeft 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.page-inner-left {
+    animation: fanInnerLeft 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: 0.14s;
+}
+
+.page-inner-right {
+    animation: fanInnerRight 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: 0.28s;
+}
+
+.page-outer-right {
+    animation: fanOuterRight 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: 0.42s;
+}
+
+@keyframes bookFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-7px); }
+}
+
+@keyframes shadowPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50%      { transform: scale(0.78); opacity: 0.45; }
+}
+
+@keyframes fanOuterLeft {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    35%      { transform: rotate(-5.5deg) scale(0.985, 1.02); }
+    68%      { transform: rotate(2deg) scale(1.01, 0.99); }
+}
+
+@keyframes fanInnerLeft {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    35%      { transform: rotate(-9deg) scale(0.96, 1.03); opacity: 0.88; }
+    68%      { transform: rotate(4.5deg) scale(1.01, 0.99); opacity: 1; }
+}
+
+@keyframes fanInnerRight {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    35%      { transform: rotate(9deg) scale(0.96, 1.03); opacity: 0.88; }
+    68%      { transform: rotate(-4.5deg) scale(1.01, 0.99); opacity: 1; }
+}
+
+@keyframes fanOuterRight {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    35%      { transform: rotate(5.5deg) scale(0.985, 1.02); }
+    68%      { transform: rotate(-2deg) scale(1.01, 0.99); }
+}
+
+.loader-progress {
+    width: 110px;
+    height: 3px;
+    margin-top: 22px;
+    border-radius: 999px;
+    background-color: #e6f4ff;
+    overflow: hidden;
+}
+
+.loader-progress-bar {
+    width: 42%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8fe0ff 0%, #0280ff 100%);
+    animation: progressSlide 1.5s ease-in-out infinite;
+}
+
+@keyframes progressSlide {
+    0%   { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+}
+
+.loader-text {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #5b8cb8;
 }

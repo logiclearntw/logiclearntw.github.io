@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="管理您的樂知學個人檔案、就學資訊與學習設定。">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
     <title>個人設定與檔案｜樂知學</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/components/header.css">
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 個人檔案中心 (承襲簽到卡 DNA：微漸層 + 幾何光暈 + 呼吸感)
+           樂知學 - 個人檔案中心 (100% 純雲端資料庫版)
            ========================================================= */
 
         :root {
@@ -30,7 +34,7 @@
             gap: 22px;
         }
 
-        /* --- 1. 個人核心概覽卡 (注入簽到卡雙光暈與 145° 空氣感微漸層) --- */
+        /* --- 1. 個人核心概覽卡 (簽到卡 DNA) --- */
         .profile-hero-card {
             position: relative;
             overflow: hidden;
@@ -188,10 +192,7 @@
             box-shadow: var(--shadow-small);
             transition: transform var(--transition-fast), box-shadow var(--transition-fast);
         }
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-medium);
-        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-medium); }
 
         .stat-card::before {
             content: "";
@@ -267,30 +268,11 @@
             align-items: center;
             gap: 10px;
         }
-        .card-heading svg {
-            width: 19px; height: 19px;
-            stroke: var(--color-primary);
-            fill: none;
-            stroke-width: 2.2px;
-        }
+        .card-heading svg { width: 19px; height: 19px; stroke: var(--color-primary); fill: none; stroke-width: 2.2px; }
 
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .form-label {
-            font-size: 12.5px;
-            font-weight: 750;
-            color: var(--color-text-secondary);
-        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-label { font-size: 12.5px; font-weight: 750; color: var(--color-text-secondary); }
 
         .form-input, .form-select {
             width: 100%;
@@ -345,21 +327,13 @@
         .collapsible-trigger:hover { background: #f8fafc; }
 
         .collapsible-icon {
-            width: 16px;
-            height: 16px;
-            stroke: var(--color-text-muted);
-            fill: none;
-            stroke-width: 2.2px;
+            width: 16px; height: 16px;
+            stroke: var(--color-text-muted); fill: none; stroke-width: 2.2px;
             transition: transform var(--transition-fast);
         }
         .collapsible-box.open .collapsible-icon { transform: rotate(180deg); }
 
-        .collapsible-content {
-            padding: 0 18px 18px;
-            display: none;
-            flex-direction: column;
-            gap: 14px;
-        }
+        .collapsible-content { padding: 0 18px 18px; display: none; flex-direction: column; gap: 14px; }
         .collapsible-box.open .collapsible-content { display: flex; }
 
         .action-footer {
@@ -368,8 +342,8 @@
             justify-content: space-between;
             gap: 12px;
             margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px dashed var(--color-border);
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
         }
 
         .btn-save {
@@ -443,7 +417,6 @@
             transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
-
         .logic-modal-card::before {
             content: ""; position: absolute; top: -50px; right: -50px;
             width: 150px; height: 150px; border-radius: 50%;
@@ -463,25 +436,13 @@
             margin-bottom: 16px; transform: rotate(-5deg);
         }
         .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
-        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
         .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
 
         .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
-        .btn-logic-cancel {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
-            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
-        }
-        .btn-logic-cancel:hover { background: #e2e8f0; color: var(--color-text); }
-        .btn-logic-confirm {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: var(--color-primary); color: #fff; font-size: 14px;
-            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
-            box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
-        }
-        .btn-logic-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-logic-cancel { flex: 1; padding: 11px; border-radius: 10px; border: none; background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer; }
+        .btn-logic-confirm { flex: 1; padding: 11px; border-radius: 10px; border: none; background: var(--color-primary); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2); }
         .btn-logic-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
-        .btn-logic-confirm.danger:hover { background: #dc2626; }
 
         @media (max-width: 650px) {
             .page-container { padding: 14px 14px 80px; }
@@ -639,7 +600,6 @@
         </div>
     </div>
 
-    <!-- 腳本 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/components.js"></script>
@@ -685,15 +645,8 @@
                     cancelBtn.onclick = null;
                 };
 
-                cancelBtn.onclick = () => {
-                    cleanup();
-                    if (options.onCancel) options.onCancel();
-                };
-
-                confirmBtn.onclick = () => {
-                    cleanup();
-                    if (options.onConfirm) options.onConfirm();
-                };
+                cancelBtn.onclick = () => { cleanup(); if (options.onCancel) options.onCancel(); };
+                confirmBtn.onclick = () => { cleanup(); if (options.onConfirm) options.onConfirm(); };
 
                 overlay.style.display = 'flex';
                 void overlay.offsetWidth;
@@ -702,40 +655,34 @@
         };
 
         let currentUser = null;
+        let supabaseClient = null;
         let allSchools = [];
         let initialProfile = {};
 
         document.addEventListener('DOMContentLoaded', initProfile);
 
         async function initProfile() {
-            if (!window.supabaseClient) return;
-
             try {
-                // 1. 取得登入用戶資訊
-                const { data: { user } } = await window.supabaseClient.auth.getUser();
-                if (!user) {
-                    window.location.href = 'auth/login.html';
+                const auth = await window.LogicAuth.ready();
+                if (!auth.user || !auth.supabase) {
+                    window.location.replace('auth/login.html');
                     return;
                 }
-                currentUser = user;
+                currentUser = auth.user;
+                supabaseClient = auth.supabase;
 
-                // 2. 平行讀取：學校清單、使用者檔案表、學習進度
-                const [schoolsRes, profileRes, progressRes] = await Promise.all([
-                    window.supabaseClient.from('schools').select('school_code, county, stage, name'),
-                    window.supabaseClient.from('profiles').select('*').eq('id', user.id).single(),
-                    window.supabaseClient.from('user_progress').select('*').eq('user_id', user.id).maybeSingle()
+                const [schoolsRes, profileData, progressData] = await Promise.all([
+                    supabaseClient.from('schools').select('school_code, county, stage, name'),
+                    window.LogicDB.getProfile(),
+                    window.LogicDB.getProgress()
                 ]);
 
                 allSchools = schoolsRes.data || [];
-                initialProfile = profileRes.data || {};
-                const progressData = progressRes.data || {};
+                initialProfile = profileData || {};
 
-                // 3. 填充縣市選項
                 populateCounties();
-
-                // 4. 渲染卡片與數據
-                renderHeroCard(initialProfile, user);
-                renderStats(initialProfile, progressData);
+                renderHeroCard(initialProfile, currentUser);
+                renderStats(initialProfile, progressData || {});
                 fillFormFields(initialProfile);
 
                 document.getElementById('loading-state').style.display = 'none';
@@ -773,7 +720,6 @@
             document.getElementById('hero-custom-id').innerText = `@${customId}`;
             document.getElementById('avatar-img').src = avatarUrl;
 
-            // 依據 school_code 反查學校完整資訊
             let schoolName = '';
             if (p.school_code) {
                 const school = allSchools.find(s => s.school_code === p.school_code);
@@ -784,21 +730,20 @@
         }
 
         function renderStats(profile, progress) {
-            // 簽到天數依據新架構直接從 profiles.checkin_count 讀取
             const checkins = profile.checkin_count || 0;
             const favs = Array.isArray(progress.my_favs) ? progress.my_favs.length : 0;
-            const downloads = Array.isArray(progress.english_downloads) ? progress.english_downloads.length : 0;
+            const enDownloads = Array.isArray(progress.english_downloads) ? progress.english_downloads.length : 0;
+            const cnDownloads = Array.isArray(progress.chinese_downloads) ? progress.chinese_downloads.length : 0;
 
             document.getElementById('stat-checkin').innerText = checkins;
             document.getElementById('stat-favs').innerText = favs;
-            document.getElementById('stat-downloads').innerText = downloads;
+            document.getElementById('stat-downloads').innerText = enDownloads + cnDownloads;
         }
 
         function fillFormFields(p) {
             document.getElementById('prof-username').value = p.username || '';
             document.getElementById('prof-custom-id').value = p.custom_id || '';
 
-            // 若有綁定學校，反查出縣市與階段自動帶入下拉選單
             if (p.school_code) {
                 const school = allSchools.find(s => s.school_code === p.school_code);
                 if (school) {
@@ -819,11 +764,9 @@
             stageSelect.disabled = !county;
             schoolSelect.disabled = true;
 
-            if (county) {
-                if (prefillStage) {
-                    stageSelect.value = prefillStage;
-                    handleStageChange(prefillSchoolCode);
-                }
+            if (county && prefillStage) {
+                stageSelect.value = prefillStage;
+                handleStageChange(prefillSchoolCode);
             }
         }
 
@@ -878,27 +821,21 @@
             try {
                 if (newPassword) {
                     if (newPassword.length < 6) throw new Error("密碼長度需至少 6 位數！");
-                    const { error: pwdErr } = await window.supabaseClient.auth.updateUser({ password: newPassword });
+                    const { error: pwdErr } = await supabaseClient.auth.updateUser({ password: newPassword });
                     if (pwdErr) throw pwdErr;
                 }
 
-                // 嚴格對齊全新 profiles 結構：只更新 username 與 school_code
                 const updatePayload = {
                     username: username || '學習者',
                     school_code: schoolCode || null
                 };
 
-                const { error: profErr } = await window.supabaseClient
+                const { error: profErr } = await supabaseClient
                     .from('profiles')
                     .update(updatePayload)
                     .eq('id', currentUser.id);
 
                 if (profErr) throw profErr;
-
-                // 更新本機快照預覽
-                const cachedUser = JSON.parse(localStorage.getItem('logic_learn_user_preview') || '{}');
-                cachedUser.username = username;
-                localStorage.setItem('logic_learn_user_preview', JSON.stringify(cachedUser));
 
                 LogicModal.show({
                     type: 'success',
@@ -946,17 +883,17 @@
                 const fileExt = file.name.split('.').pop();
                 const filePath = `${currentUser.id}/avatar.${fileExt}`;
 
-                const { error: uploadErr } = await window.supabaseClient.storage
+                const { error: uploadErr } = await supabaseClient.storage
                     .from('avatars')
                     .upload(filePath, file, { upsert: true });
 
                 if (uploadErr) throw uploadErr;
 
-                const { data: { publicUrl } } = window.supabaseClient.storage
+                const { data: { publicUrl } } = supabaseClient.storage
                     .from('avatars')
                     .getPublicUrl(filePath);
 
-                await window.supabaseClient
+                await supabaseClient
                     .from('profiles')
                     .update({ avatar_url: publicUrl })
                     .eq('id', currentUser.id);
@@ -991,9 +928,8 @@
                 confirmText: '確定登出',
                 cancelText: '取消',
                 onConfirm: async () => {
-                    await window.supabaseClient.auth.signOut();
+                    await supabaseClient.auth.signOut();
                     sessionStorage.clear();
-                    localStorage.removeItem('logic_learn_user_preview');
                     window.location.href = 'auth/login.html';
                 }
             });

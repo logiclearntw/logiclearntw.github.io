@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學國文成語圖鑑，收錄高頻必考成語、逐字注音、出處典故、褒貶義辨析與隨堂測驗。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>成語圖鑑｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 國文成語圖鑑與隨堂抽考 (chinese/idioms.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #d16a5d;
+            --subject-dark: #b54f43;
+            --subject-light: #fef2f2;
+            --subject-border: #fecaca;
+
+            --sent-pos-bg: #eaf8f0;
+            --sent-pos-text: #166534;
+            --sent-pos-border: #bbf7d0;
+
+            --sent-neu-bg: #eaf5ff;
+            --sent-neu-text: #0b76d1;
+            --sent-neu-border: #bfdbfe;
+
+            --sent-neg-bg: #fff1ef;
+            --sent-neg-text: #b91c1c;
+            --sent-neg-border: #fecaca;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 120px;
+        }
+
+        /* --- 1. 頂部概覽 Hero 卡 (簽到卡 DNA) --- */
+        .idiom-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 28px 32px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .idiom-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -45px;
+            width: 195px;
+            height: 195px;
+            border-radius: 50%;
+            background: rgba(209, 106, 93, 0.055);
+            pointer-events: none;
+        }
+
+        .idiom-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -75px;
+            left: -55px;
+            width: 185px;
+            height: 185px;
+            border-radius: 50%;
+            background: rgba(209, 106, 93, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--subject-light);
+            color: var(--subject-color);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .mode-seg {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            background: rgba(241, 245, 249, 0.9);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .btn-page-mode {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-page-mode svg {
+            width: 15px !important;
+            height: 15px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .btn-page-mode.active {
+            background: #fff;
+            color: var(--subject-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* --- 2. 頂部常駐控制中樞 --- */
+        .toolbar-sticky {
+            position: sticky;
+            top: 72px;
+            z-index: 100;
+            background: rgba(245, 247, 250, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 6px 0 14px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 14px;
+            width: 17px !important;
+            height: 17px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+            box-sizing: border-box;
+        }
+
+        .search-input:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(209, 106, 93, 0.12);
+        }
+
+        .toolbar-quick-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-tool-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-tool-pill:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-color);
+            background: var(--subject-light);
+        }
+
+        .btn-tool-pill.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+        }
+
+        .count-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--subject-color);
+            background: var(--subject-light);
+            padding: 6px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .sentiment-segmented {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 9px;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .btn-sent {
+            border: none;
+            background: transparent;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-sent.active {
+            background: #fff;
+            color: var(--subject-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .tabs-scroll-wrap {
+            flex: 1;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            padding: 2px 0;
+            min-width: 0;
+            cursor: grab;
+            user-select: none;
+        }
+        .tabs-scroll-wrap::-webkit-scrollbar { display: none; }
+        .tabs-scroll-wrap.grabbing { cursor: grabbing; }
+        .tabs-scroll-wrap.grabbing .btn-cat-tab { pointer-events: none; }
+
+        .btn-cat-tab {
+            padding: 6px 13px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-cat-tab:hover { border-color: var(--subject-color); color: var(--subject-color); background: #fff; }
+        .btn-cat-tab.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(209, 106, 93, 0.2);
+        }
+
+        /* --- 3. 成語卡片列表 --- */
+        .idiom-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .idiom-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 18px 22px;
+            box-shadow: var(--shadow-small);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .idiom-card:hover {
+            border-color: #e2c5c1;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .idiom-card.expanded {
+            border-color: var(--subject-color);
+            box-shadow: 0 8px 24px rgba(209, 106, 93, 0.08);
+        }
+
+        .card-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .idiom-head-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .idiom-word {
+            font-size: 21px;
+            font-weight: 850;
+            color: var(--color-text);
+            letter-spacing: 0.06em;
+            line-height: 1.5;
+        }
+
+        .idiom-word ruby { ruby-position: over; }
+        .idiom-word rt {
+            font-size: 0.48em;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            letter-spacing: 0;
+            user-select: none;
+        }
+
+        body.hide-zhuyin .idiom-word rt { display: none; }
+
+        .sent-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+        .sent-positive { background: var(--sent-pos-bg); color: var(--sent-pos-text); border-color: var(--sent-pos-border); }
+        .sent-neutral  { background: var(--sent-neu-bg); color: var(--sent-neu-text); border-color: var(--sent-neu-border); }
+        .sent-negative { background: var(--sent-neg-bg); color: var(--sent-neg-text); border-color: var(--sent-neg-border); }
+
+        .cat-pill {
+            font-size: 11px;
+            font-weight: 750;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+        }
+
+        .card-actions-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-speak {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-speak:hover {
+            background: var(--subject-light);
+            border-color: var(--subject-border);
+            color: var(--subject-color);
+        }
+
+        .btn-speak svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .expand-arrow {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            transition: transform var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .idiom-card.expanded .expand-arrow {
+            transform: rotate(180deg);
+            stroke: var(--subject-color);
+        }
+
+        .idiom-meaning {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--subject-dark);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        /* 展開詳情區 */
+        .idiom-detail {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            user-select: text;
+        }
+
+        .idiom-card.expanded .idiom-detail {
+            display: flex;
+            animation: slideDown 0.22s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-block {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-block-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .detail-block-body {
+            font-size: 14px;
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        .detail-note-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 3.5px solid #d97706;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            color: #92400e;
+            line-height: 1.6;
+        }
+
+        .example-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .relation-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+        }
+
+        .rel-label {
+            font-weight: 800;
+            color: var(--color-text-muted);
+        }
+
+        .rel-chip {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 750;
+            background: #f1f5f9;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .rel-chip:hover {
+            background: var(--subject-light);
+            color: var(--subject-color);
+        }
+
+        /* --- 4. 隨堂抽考模式 --- */
+        .quiz-stage {
+            display: none;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .quiz-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .hud-progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .hud-progress-labels { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 750; color: var(--color-text-secondary); }
+        .hud-progress-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .hud-progress-bar { height: 100%; width: 0%; background: var(--subject-color); border-radius: 999px; transition: width 0.3s ease; }
+
+        .stage-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 34px 26px;
+            box-shadow: var(--shadow-medium);
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .stage-q-type {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--subject-color);
+            background: var(--subject-light);
+            border: 1px solid var(--subject-border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .stage-q-text {
+            font-size: 24px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .option-tile {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: 14px;
+            padding: 15px 18px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            box-shadow: var(--shadow-small);
+        }
+
+        .option-tile:hover:not(:disabled) {
+            border-color: var(--subject-color);
+            background: #fffafa;
+            transform: translateY(-2px);
+        }
+
+        .option-text { font-size: 14.5px; font-weight: 700; color: var(--color-text); line-height: 1.5; }
+        .option-key-badge {
+            font-size: 11px; font-weight: 800; color: var(--color-text-muted);
+            background: #f1f5f9; border: 1px solid #e2e8f0;
+            width: 22px; height: 22px; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+
+        .option-tile.correct { border-color: #2e9b62 !important; background: #eaf8f0 !important; }
+        .option-tile.correct .option-text { color: #166534; }
+        .option-tile.correct .option-key-badge { background: #2e9b62; color: #fff; border-color: #2e9b62; }
+
+        .option-tile.wrong { border-color: #d95c5c !important; background: #fff1ef !important; }
+        .option-tile.wrong .option-text { color: #991b1b; }
+        .option-tile.wrong .option-key-badge { background: #d95c5c; color: #fff; border-color: #d95c5c; }
+
+        .quiz-feedback-box {
+            display: none;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--color-text-secondary);
+        }
+        .quiz-feedback-box.show { display: block; }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-quiz-next {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: var(--subject-color);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .quiz-result-card {
+            display: none;
+            max-width: 560px;
+            margin: 0 auto;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 28px;
+            box-shadow: var(--shadow-small);
+            text-align: center;
+        }
+
+        .result-score-ring {
+            width: 92px; height: 92px; border-radius: 50%;
+            background: var(--subject-light); border: 4px solid var(--subject-color);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; font-size: 26px; font-weight: 900; color: var(--subject-color);
+        }
+
+        .empty-prompt-state {
+            background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 60px 20px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            gap: 8px;
+        }
+
+        @media (max-width: 700px) {
+            .page-container { padding: 12px 14px 100px; }
+            .idiom-hero-card { padding: 20px 18px; }
+            .toolbar-sticky { top: 60px; }
+            .toolbar-card { padding: 12px 14px; }
+            .idiom-card { padding: 15px 16px; }
+            .idiom-word { font-size: 19px; }
+            .option-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="成語圖鑑" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部概覽與模式切換 -->
+        <section class="idiom-hero-card">
+            <div class="hero-left">
+                <span class="hero-pill">必考成語典故庫</span>
+                <h1 class="hero-title">國文成語圖鑑</h1>
+                <p class="hero-desc">收錄常見考試核心成語，提供逐字注音、典故出處、褒貶義與易錯字音辨析。</p>
+            </div>
+            <div class="mode-seg">
+                <button type="button" class="btn-page-mode active" id="mode-btn-browse" onclick="switchPageMode('browse')">
+                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>圖鑑瀏覽</span>
+                </button>
+                <button type="button" class="btn-page-mode" id="mode-btn-quiz" onclick="switchPageMode('quiz')">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>隨堂抽考</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 視圖一：圖鑑瀏覽 -->
+        <section id="browse-view">
+            <div class="toolbar-sticky">
+                <div class="toolbar-card">
+                    <div class="search-row">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" id="idiom-search" class="search-input" placeholder="搜尋成語、注音、釋義、出處或近反義詞..." autocomplete="off">
+                        </div>
+
+                        <div class="toolbar-quick-btns">
+                            <button type="button" class="btn-tool-pill" id="btn-toggle-zhuyin" onclick="toggleZhuyin()">隱藏注音</button>
+                            <button type="button" class="btn-tool-pill" id="btn-toggle-expand-all" onclick="toggleExpandAll()">展開全部</button>
+                            <span class="count-badge" id="count-badge">0 / 0</span>
+                        </div>
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="sentiment-segmented">
+                            <button type="button" class="btn-sent active" onclick="setSentiment('all', this)">全部</button>
+                            <button type="button" class="btn-sent" onclick="setSentiment('positive', this)">褒義</button>
+                            <button type="button" class="btn-sent" onclick="setSentiment('neutral', this)">中性</button>
+                            <button type="button" class="btn-sent" onclick="setSentiment('negative', this)">貶義</button>
+                        </div>
+                        <div class="tabs-scroll-wrap" id="category-tabs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-prompt-state" id="empty-state">
+                <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <h3>查無符合條件的成語</h3>
+                <p>請嘗試更換搜尋關鍵字或調整分類／褒貶篩選條件。</p>
+            </div>
+
+            <div class="idiom-list" id="idiom-list"></div>
+        </section>
+
+        <!-- 視圖二：隨堂抽考 -->
+        <section id="quiz-view" class="quiz-stage">
+            <div class="quiz-hud">
+                <div class="hud-progress-wrap">
+                    <div class="hud-progress-labels">
+                        <span>成語隨堂抽考進度</span>
+                        <span id="quiz-progress-text">1 / 10</span>
+                    </div>
+                    <div class="hud-progress-track">
+                        <div class="hud-progress-bar" id="quiz-progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stage-card">
+                <span class="stage-q-type" id="quiz-q-type">看成語選釋義</span>
+                <div class="stage-q-text" id="quiz-q-text">--</div>
+            </div>
+
+            <div class="option-grid" id="quiz-option-grid"></div>
+
+            <div class="quiz-feedback-box" id="quiz-feedback-box"></div>
+
+            <div class="quiz-footer">
+                <button type="button" class="btn-tool-pill" onclick="switchPageMode('browse')">返回圖鑑</button>
+                <button type="button" class="btn-quiz-next" id="btn-quiz-next" onclick="nextQuizQuestion()">下一題</button>
+            </div>
+        </section>
+
+        <!-- 抽考結算卡 -->
+        <section id="quiz-result-card" class="quiz-result-card">
+            <div class="result-score-ring" id="quiz-result-ring">0%</div>
+            <h2 id="quiz-result-title" style="margin:0 0 6px; font-size:22px; font-weight:850;">抽考完成</h2>
+            <p id="quiz-result-desc" style="margin:0 0 22px; font-size:14px; color:var(--color-text-secondary);">--</p>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" class="btn-tool-pill" onclick="startIdiomQuiz()">再測 10 題</button>
+                <button type="button" class="btn-tool-pill active" onclick="switchPageMode('browse')">回到成語圖鑑</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js"></script>
+    <script src="../js/utils.js"></script>
+    <script>
+        const BUILTIN_IDIOMS = [
+            { word: "破釜沉舟", zhuyin: "ㄆㄛˋ ㄈㄨˇ ㄔㄣˊ ㄓㄡ", sentiment: "positive", category: "勤學勵志", meaning: "比喻下定決心，不顧一切地奮鬥到底。", origin: "《史記·項羽本紀》", story: "秦末項羽率軍渡過漳水救援鉅鹿，下令將士沉沒渡船、砸破煮飯的鍋具，只帶三日乾糧，示無退路，最終大敗秦軍。", example: "面對即將到來的會考，他抱著破釜沉舟的決心，每天規律複習到深夜。", syn: ["背水一戰", "孤注一擲"], ant: ["猶豫不決", "畏縮不前"], note: "「釜」意為古代煮飯的鍋子，讀作「ㄈㄨˇ」，勿誤寫為「斧」。" },
+            { word: "臥薪嘗膽", zhuyin: "ㄨㄛˋ ㄒㄧㄣ ㄔㄤˊ ㄉㄢˇ", sentiment: "positive", category: "勤學勵志", meaning: "形容人刻苦自勵，發憤圖強以雪前恥。", origin: "《史記·越王勾踐世家》", story: "春秋時越王勾踐被吳王夫差打敗後忍辱歸國，睡在柴草上，並在座位旁掛一顆苦膽，飲食睡前皆先嘗之，最終滅吳復國。", example: "球隊去年輸掉冠軍後臥薪嘗膽苦練一年，今年終於順利奪回金盃。", syn: ["發憤圖強", "枕戈待旦"], ant: ["醉生夢死", "不思進取"], note: "「嘗」可作「嚐」，教育部標準詞條以「臥薪嘗膽」為主。" },
+            { word: "韋編三絕", zhuyin: "ㄨㄟˊ ㄅㄧㄢ ㄙㄢ ㄐㄩㄝˊ", sentiment: "positive", category: "治學才華", meaning: "形容讀書極為勤奮刻苦。", origin: "《史記·孔子世家》", story: "古代竹簡用熟牛皮繩（韋）串聯成冊（編）。孔子晚年反覆研讀《易經》，致使串聯竹簡的皮繩斷裂了多次（三絕）。", example: "老師治學嚴謹，書架上的經典幾乎達到韋編三絕的程度。", syn: ["手不釋卷", "懸梁刺股"], ant: ["不學無術", "束之高閣"], note: "「韋」音「ㄨㄟˊ」，指熟牛皮；「三」是虛數，表示多次。" },
+            { word: "懸梁刺股", zhuyin: "ㄒㄩㄢˊ ㄌㄧㄤˊ ㄘˋ ㄍㄨˇ", sentiment: "positive", category: "勤學勵志", meaning: "形容刻苦自勵、勤奮向學。", origin: "《戰國策·秦策一》與《太平御覽》引《漢書》", story: "戰國蘇秦讀書困倦時以錐刺大腿（刺股）提神；東漢孫敬讀書時以繩繫髮懸於屋梁（懸梁）防止打瞌睡。", example: "古人懸梁刺股的苦讀精神固然令人敬佩，但現代更講求規律作息與學習效率。", syn: ["囊螢映雪", "鑿壁偷光"], ant: ["遊手好閒", "荒廢學業"], note: "「股」指大腿，並非屁股。" },
+            { word: "囊螢映雪", zhuyin: "ㄋㄤˊ ㄧㄥˊ ㄧㄥˋ ㄒㄩㄝˇ", sentiment: "positive", category: "勤學勵志", meaning: "形容家境貧寒卻仍刻苦讀書。", origin: "《晉書·車胤傳》與《初學記》引《宋齊語》", story: "晉代車胤家貧買不起燈油，夏夜用白紗布袋裝數十隻螢火蟲照亮書卷；孫康則在冬夜利用雪地反光苦讀。", example: "他雖處於資源匱乏的環境，仍如古人囊螢映雪般努力自修。", syn: ["懸梁刺股", "韋編三絕"], ant: ["飽食終日", "得過且過"], note: "「囊」音「ㄋㄤˊ」，動詞用法為「用袋子裝」。" },
+            { word: "舉一反三", zhuyin: "ㄐㄩˇ ㄧ ㄈㄢˇ ㄙㄢ", sentiment: "positive", category: "治學才華", meaning: "從一件事情類推而了解其他同類的事理。", origin: "《論語·述而》", story: "孔子說：「舉一隅不以三隅反，則不復也。」意指教導學生一個角落的道理，學生應能類推其餘三個角落。", example: "這套數學解題思路只要弄懂原理，便能舉一反三應付各種變化題。", syn: ["觸類旁通", "聞一知十"], ant: ["一知半解", "墨守成規"], note: "偏重在「類推領悟」，與單純勤奮讀書不同。" },
+            { word: "畫龍點睛", zhuyin: "ㄏㄨㄚˋ ㄌㄨㄥˊ ㄉㄧㄢˇ ㄐㄧㄥ", sentiment: "positive", category: "治學才華", meaning: "比喻在關鍵處加上精闢的一筆，使整體生動傳神。", origin: "唐·張彥遠《歷代名畫記》", story: "南朝畫家張僧繇在安樂寺牆上畫龍不點眼睛，眾人不信，他點上兩條龍的眼睛後，頓時雷電交加，龍破壁騰空飛去。", example: "這篇文章結尾那句名言引用得恰到好處，堪稱畫龍點睛之筆。", syn: ["錦上添花", "點石成金"], ant: ["畫蛇添足", "弄巧成拙"], note: "「睛」指眼珠，勿誤寫成「晴」或「精」。" },
+            { word: "實事求是", zhuyin: "ㄕˊ ㄕˋ ㄑㄧㄡˊ ㄕˋ", sentiment: "positive", category: "處世修養", meaning: "務實求真，從實際情況出發探討事物真相。", origin: "《漢書·河間獻王劉德傳》", story: "漢武帝之兄劉德愛好古籍善本，對每件文物史料都講求證據與真偽，班固讚譽他「修學好古，實事求是」。", example: "科學實驗必須秉持實事求是的態度，容不得半點造假與馬虎。", syn: ["腳踏實地", "精益求精"], ant: ["敷衍塞責", "虛張聲勢"], note: "為正面讚美求真精神之褒義成語。" },
+            { word: "聞雞起舞", zhuyin: "ㄨㄣˊ ㄐㄧ ㄑㄧˇ ㄨˇ", sentiment: "positive", category: "勤學勵志", meaning: "比喻有志之士及時奮起、勤奮鍛鍊。", origin: "《晉書·祖逖傳》", story: "東晉祖逖與劉琨胸懷報國大志，半夜聽到雞啼便起身到院子舞劍練武，不敢懈怠。", example: "選手們在賽前數月便每日聞雞起舞，積極調整體能與節奏。", syn: ["發憤圖強", "夙興夜寐"], ant: ["蹉跎歲月", "安於現狀"], note: "比喻有志氣的人及早努力，無「早起跳舞」字面意。" },
+            { word: "刮目相看", zhuyin: "ㄍㄨㄚ ㄇㄨˋ ㄒㄧㄤ ㄎㄢˋ", sentiment: "positive", category: "治學才華", meaning: "用新的眼光來看待他人，表示對對方進步的讚賞。", origin: "《三國志·吳書·呂蒙傳》裴注", story: "三國吳將呂蒙原本不愛讀書，聽從孫權勸學後博覽群書，魯肅與之談論後大為驚嘆，呂蒙笑道：「士別三日，即更刮目相待。」", example: "他這學期改變讀書方法後成績大幅躍進，讓全班同學都刮目相看。", syn: ["另眼相看", "脫胎換骨"], ant: ["吳下阿蒙", "故步自封"], note: "通常用來形容「別人」取得顯著進步，反義詞為「吳下阿蒙」。" },
+            { word: "負荊請罪", zhuyin: "ㄈㄨˋ ㄐㄧㄥ ㄑㄧㄥˇ ㄗㄨㄟˋ", sentiment: "positive", category: "品行氣節", meaning: "背著荊條向對方賠罪，形容主動坦誠認錯。", origin: "《史記·廉頗藺相如列傳》", story: "戰國時趙將廉頗屢次想羞辱上卿藺相如，藺相如為國家大局處處忍讓。廉頗知情後深感愧疚，袒露上身背負荊條到藺府請罪。", example: "知道自己誤會朋友的苦心後，他決定立刻登門負荊請罪。", syn: ["引咎自責", "改過自新"], ant: ["文過飾非", "死不認錯"], note: "僅用於「主動向他人真誠認錯」，不可替他人做這件事。" },
+            { word: "完璧歸趙", zhuyin: "ㄨㄢˊ ㄅㄧˋ ㄍㄨㄟ ㄓㄠˋ", sentiment: "positive", category: "品行氣節", meaning: "比喻將借來或託管的物品完好無損地歸還原主。", origin: "《史記·廉頗藺相如列傳》", story: "秦昭王假意以十五座城換趙國和氏璧，藺相如識破陰謀後機智周旋，成功將寶玉完好送回趙國。", example: "感謝你出借這本絕版參考書，考完試後我一定完璧歸趙。", syn: ["原封不動", "物歸原主"], ant: ["破鏡難圓", "一去不返"], note: "「璧」指美玉，底部為「玉」，勿寫成「壁」。" },
+            { word: "洛陽紙貴", zhuyin: "ㄌㄨㄛˋ ㄧㄤˊ ㄓˇ ㄍㄨㄟˋ", sentiment: "positive", category: "治學才華", meaning: "比喻著作極受歡迎、流傳甚廣。", origin: "《晉書·左思傳》", story: "西晉文學家左思費時十年寫成〈三都賦〉，出版後洛陽城裡士人爭相傳抄，導致當地紙張供不應求、價格上漲。", example: "這本科普新書深入淺出，上市不到一週便造成洛陽紙貴的搶購熱潮。", syn: ["風行一時", "膾炙人口"], ant: ["無人問津", "乏人問津"], note: "專用於形容「文章、書籍或作品極受歡迎」，不可用於其他商品。" },
+            { word: "才高八斗", zhuyin: "ㄘㄞˊ ㄍㄠ ㄅㄚ ㄉㄡˇ", sentiment: "positive", category: "治學才華", meaning: "形容人的文采極高、學識淵博。", origin: "南朝宋·謝靈運語（見《釋常談》）", story: "詩人謝靈運曾讚嘆：「天下才共一石，曹子建（曹植）獨得八斗，我得一斗，自古及今共用一斗。」", example: "曹植才高八斗，七步成詩的佳話至今仍為後人津津樂道。", syn: ["博學多聞", "學富五車"], ant: ["胸無點墨", "才疏學淺"], note: "「斗」為古代容量單位，十斗為一石（ㄉㄢˋ）。" },
+            { word: "愚公移山", zhuyin: "ㄩˊ ㄍㄨㄥ ㄧˊ ㄕㄢ", sentiment: "positive", category: "勤學勵志", meaning: "比喻只要有恆心與毅力，克服困難終能成功。", origin: "《列子·湯問》", story: "北山愚公嫌太行、王屋二山阻礙出入，決定率領子孫世代挖山，天帝受其堅毅精神感動，命大力神將山移走。", example: "改善社區環境需要愚公移山的耐心，一點一滴累積成果。", syn: ["精衛填海", "持之以恆"], ant: ["半途而廢", "功虧一簣"], note: "為歌頌堅定意志的正面典故。" },
+            { word: "精衛填海", zhuyin: "ㄐㄧㄥ ㄨㄟˋ ㄊㄧㄢˊ ㄏㄞˇ", sentiment: "positive", category: "勤學勵志", meaning: "比喻立志堅定、不畏艱難而堅持不懈。", origin: "《山海經·北山經》", story: "炎帝小女兒女娃在東海溺水身亡後化為精衛鳥，每天銜著西山的木石投入東海，立志要將大海填平。", example: "研究團隊秉持精衛填海的毅力，經過無數次失敗後終於完成突破。", syn: ["愚公移山", "百折不撓"], ant: ["淺嘗輒止", "知難而退"], note: "常用於褒揚明知艱難仍堅定努力的精神。" },
+            { word: "飲水思源", zhuyin: "ㄧㄣˇ ㄕㄨㄟˇ ㄙ ㄩㄢˊ", sentiment: "positive", category: "品行氣節", meaning: "喝水的時候想起水的源頭，比喻不忘本。", origin: "北周·庾信〈徵調曲〉", story: "古人於詩歌中寫道「落其實者思其樹，飲其流者懷其源」，提醒世人在享受成果時莫忘前人恩澤。", example: "畢業後即使走向不同領域，我們仍應飲水思源，感謝師長多年的栽培。", syn: ["知恩圖報", "不忘根本"], ant: ["忘恩負義", "過河拆橋"], note: "強調感恩與不忘根本的美德。" },
+            { word: "曲突徙薪", zhuyin: "ㄑㄩ ㄊㄨˊ ㄒㄧˇ ㄒㄧㄣ", sentiment: "positive", category: "處世修養", meaning: "比喻事先採取防範措施，消除潛在禍患。", origin: "《漢書·霍光傳》", story: "客人見主人家的煙囪（突）筆直且旁邊堆滿木柴（薪），勸他改曲煙囪並搬開木柴以防火災，主人不聽，後來果然失火。", example: "定期檢視系統備份與資安權限，就是最好的曲突徙薪之道。", syn: ["防患未然", "未雨綢繆"], ant: ["臨渴掘井", "亡羊補牢"], note: "「突」在此指煙囪；「徙」音「ㄒㄧˇ」，意為遷移。" },
+            { word: "世外桃源", zhuyin: "ㄕˋ ㄨㄞˋ ㄊㄠˊ ㄩㄢˊ", sentiment: "positive", category: "寓言典故", meaning: "比喻不受外界戰亂紛擾、和平安樂的美好境界。", origin: "晉·陶淵明〈桃花源記〉", story: "武陵漁人沿溪划船迷路，誤入一片夾岸開滿桃花的山林，穿過山洞後發現裡頭居民與世隔絕、安居樂業。", example: "這座位於群山環抱中的寧靜村莊，宛如陶淵明筆下的世外桃源。", syn: ["人間仙境", "安居樂業"], ant: ["人間煉獄", "水深火熱"], note: "出自〈桃花源記〉，常與「豁然開朗」搭配學習。" },
+            { word: "豁然開朗", zhuyin: "ㄏㄨㄛˋ ㄖㄢˊ ㄎㄞ ㄌㄤˇ", sentiment: "positive", category: "寓言典故", meaning: "原指空間突然變得寬廣明亮；現多比喻心境或思緒突然領悟通達。", origin: "晉·陶淵明〈桃花源記〉", story: "漁人從狹窄僅容一人通行的山洞口走了幾十步後，眼前景象突然變得開闊明亮。", example: "聽完老師重新拆解這個文法結構後，我頓時有豁然開朗的感覺。", syn: ["茅塞頓開", "恍然大悟"], ant: ["百思不解", "一籌莫展"], note: "「豁」音「ㄏㄨㄛˋ」，開闊通達之意。" },
+            { word: "差強人意", zhuyin: "ㄔㄚ ㄑㄧㄤˊ ㄖㄣˊ ㄧˋ", sentiment: "positive", category: "處世修養", meaning: "大致上還算能夠讓人滿意。", origin: "《後漢書·吳漢傳》", story: "東漢名將吳漢在軍情危急時仍鎮定整頓軍備，光武帝讚嘆道：「吳公差強人意，隱若一敵國矣。」", example: "這次模擬考雖有一兩題失常，但整體表現還算差強人意。", syn: ["尚稱滿意", "頗合人意"], ant: ["大失所望", "一無是處"], note: "【超高頻陷阱】此詞原意為「尚可令人振奮滿意」（偏褒／中），絕非「讓人很失望」！且「差」讀「ㄔㄚ」。" },
+            { word: "亡羊補牢", zhuyin: "ㄨㄤˊ ㄧㄤˊ ㄅㄨˇ ㄌㄠˊ", sentiment: "neutral", category: "寓言典故", meaning: "羊逃跑後再修補羊圈；比喻犯錯或受損後及時補救，猶未為晚。", origin: "《戰國策·楚策四》", story: "莊辛勸諫楚襄王說：「見兔而顧犬，未為晚也；亡羊而補牢，未為遲也。」", example: "發現筆記漏記重點後立刻補齊並重做題庫，這就是亡羊補牢的積極態度。", syn: ["知錯能改", "迷途知返"], ant: ["執迷不悟", "為時已晚"], note: "「亡」在此作「逃失、丟失」解；「牢」指關牲畜的圈欄。" },
+            { word: "塞翁失馬", zhuyin: "ㄙㄞˋ ㄨㄥ ㄕ ㄇㄚˇ", sentiment: "neutral", category: "寓言典故", meaning: "比喻事情的禍福常相互轉化，一時失意未必是壞事。", origin: "西漢·劉安《淮南子·人間訓》", story: "邊塞老翁走失一匹馬，鄰人來安慰，他卻說焉知非福；不久馬竟帶回駿馬，兒子騎馬摔斷腿，老翁又說焉知非福，後來果然因腿傷免於戰死。", example: "比賽失利讓你提早發現技術盲點，塞翁失馬，焉知非福？", syn: ["因禍得福", "禍福相倚"], ant: ["雪上加霜", "樂極生悲"], note: "「塞」作邊界解，必讀「ㄙㄞˋ」，勿讀為「ㄙㄜˋ」或「ㄙㄞ」。" },
+            { word: "退避三舍", zhuyin: "ㄊㄨㄟˋ ㄅㄧˋ ㄙㄢ ㄕㄜˋ", sentiment: "neutral", category: "品行氣節", meaning: "主動退讓九十里；比喻為人處世對他人禮讓，或自愧不如而迴避。", origin: "《左傳·僖公二十三年》", story: "春秋時晉公子重耳流亡楚國時，曾承諾若兩國交戰將退兵三舍（古代行軍三十里為一舍）。後來晉文公果然遵守諾言撤軍九十里才交戰。", example: "面對他的強大專業實力與氣勢，不少對手紛紛選擇退避三舍。", syn: ["禮讓三分", "敬而遠之"], ant: ["針鋒相對", "寸步不讓"], note: "「舍」讀「ㄕㄜˋ」；「三舍」指九十里。" },
+            { word: "望梅止渴", zhuyin: "ㄨㄤˋ ㄇㄟˊ ㄓˇ ㄎㄜˇ", sentiment: "neutral", category: "寓言典故", meaning: "比喻以空想或虛幻的希望來安慰自己。", origin: "南朝宋·劉義慶《世說新語·假譎》", story: "曹操率軍行軍找不到水源，士兵口渴難耐，曹操便欺騙眾人前方有一大片酸甜梅林，士兵想起酸梅口水直流，遂解了燃眉之急。", example: "光靠空想而不付諸行動，就像望梅止渴般無法解決實際問題。", syn: ["畫餅充飢", "聊以自慰"], ant: ["腳踏實地", "名副其實"], note: "多帶有「以空想暫解眼前急迫」之中性或微貶語氣。" },
+            { word: "水落石出", zhuyin: "ㄕㄨㄟˇ ㄌㄨㄛˋ ㄕˊ ㄔㄨ", sentiment: "neutral", category: "寓言典故", meaning: "原指枯水期水位下降，河底石頭顯現；後比喻事情真相完全大白。", origin: "宋·歐陽脩〈醉翁亭記〉", story: "歐陽脩以「風霜高潔，水落而石出者，山間之四時也」描寫秋冬景色，後世衍伸為查明事件真相之意。", example: "經過工程師逐行檢視系統日誌後，故障原因終於水落石出。", syn: ["真相大白", "昭然若揭"], ant: ["撲朔迷離", "霧裡看花"], note: "原始出處為寫景，現代多用於事件真相揭曉。" },
+            { word: "滄海一粟", zhuyin: "ㄘㄤ ㄏㄞˇ ㄧˊ ㄙㄨˋ", sentiment: "neutral", category: "處世修養", meaning: "大海中的一粒小米；比喻極為渺小、微不足道。", origin: "宋·蘇軾〈前赤壁賦〉", story: "蘇軾夜遊赤壁感嘆宇宙無窮、人生短暫，寫下「寄蜉蝣於天地，渺滄海之一粟」。", example: "在浩瀚無垠的宇宙星系之中，地球宛如滄海一粟。", syn: ["微不足道", "九牛一毛"], ant: ["舉足輕重", "龐然大物"], note: "「粟」讀「ㄙㄨˋ」，指小米；勿寫成「栗」（ㄌㄧˋ，栗子）。" },
+            { word: "臨渴掘井", zhuyin: "ㄌㄧㄣˊ ㄎㄜˇ ㄐㄩㄝˊ ㄐㄧㄥˇ", sentiment: "negative", category: "警示戒懼", meaning: "口渴了才開始挖井；比喻平時不做準備，事到臨頭才慌忙應付。", origin: "《素問·四氣調神大論》", story: "醫書中比喻疾病已成形才用藥如同「渴而穿井，鬥而鑄錐，不亦晚乎」。", example: "考前一個月就應開始整理重點，切忌抱持臨渴掘井的僥倖心態。", syn: ["臨陣磨槍", "抱佛腳"], ant: ["未雨綢繆", "防患未然"], note: "注意與「曲突徙薪」、「未雨綢繆」形成正反對比。" },
+            { word: "守株待兔", zhuyin: "ㄕㄡˇ ㄓㄨ ㄉㄞˋ ㄊㄨˋ", sentiment: "negative", category: "警示戒懼", meaning: "守在樹樁旁等兔子再撞死；比喻不知變通，只想不勞而獲。", origin: "《韓非子·五蠹》", story: "宋國農夫偶然見到一隻兔子撞死在田邊樹樁上，便放下農具天天守在樹樁旁等兔子，結果田地荒蕪，兔子再也沒出現。", example: "市場趨勢瞬息萬變，若只懂守株待兔很快就會被時代淘汰。", syn: ["墨守成規", "坐享其成"], ant: ["隨機應變", "自力更生"], note: "「株」指露出地面的樹樁。" },
+            { word: "刻舟求劍", zhuyin: "ㄎㄜˋ ㄓㄡ ㄑㄧㄡˊ ㄐㄧㄢˋ", sentiment: "negative", category: "警示戒懼", meaning: "在移動的船舷刻記號找掉入水中的劍；比喻思想僵化、不知隨環境變化調整做法。", origin: "《呂氏春秋·察今》", story: "楚國人乘船渡江時劍掉進水裡，立刻在船邊刻下位置，說：「這是我的劍掉下去的地方。」船停後便從刻記號處下水尋找。", example: "環境與規則早已更新，若仍套用舊經驗無異於刻舟求劍。", syn: ["墨守成規", "膠柱鼓瑟"], ant: ["因時制宜", "隨機應變"], note: "常用於批評僵化不知變通的思想或方法。" },
+            { word: "畫蛇添足", zhuyin: "ㄏㄨㄚˋ ㄕㄜˊ ㄊㄧㄢ ㄗㄨˊ", sentiment: "negative", category: "警示戒懼", meaning: "畫好蛇又多畫上腳；比喻多此一舉，反而弄巧成拙。", origin: "《戰國策·齊策二》", story: "幾名門客比賽畫蛇以贏得一壺酒，最先畫完的人得意地幫蛇加上了腳，結果被後畫完的人以「蛇本無腳」為由奪走了酒。", example: "你的報告原本條理分明，最後加上的那段贅述反而成了畫蛇添足。", syn: ["多此一舉", "弄巧成拙"], ant: ["畫龍點睛", "恰如其分"], note: "與「畫龍點睛」為最常見的正反義詞組。" },
+            { word: "掩耳盜鈴", zhuyin: "ㄧㄢˇ ㄦˇ ㄉㄠˋ ㄌㄧㄥˊ", sentiment: "negative", category: "警示戒懼", meaning: "摀住自己的耳朵去偷鈴鐺；比喻自欺欺人。", origin: "《呂氏春秋·自知》", story: "有人想偷一口大鐘，因太重搬不動想敲碎來拿，怕鐘聲太大招來別人，竟然先摀住自己的耳朵以為這樣別人就聽不到。", example: "面對系統漏洞選擇視而不見，不過是掩耳盜鈴的做法罷了。", syn: ["自欺欺人", "掩人耳目"], ant: ["開誠布公", "實事求是"], note: "比喻「愚蠢地自欺欺人」。" },
+            { word: "紙上談兵", zhuyin: "ㄓˇ ㄕㄤˋ ㄊㄢˊ ㄅㄧㄥ", sentiment: "negative", category: "警示戒懼", meaning: "只會照著兵書空談戰略；比喻脫離實際、空談理論而缺乏實踐能力。", origin: "《史記·廉頗藺相如列傳》", story: "戰國趙將趙奢之子趙括熟讀兵書卻毫無實戰經驗，長平之戰替代廉頗領兵後死搬兵法，導致趙軍大敗、四十萬大軍被坑殺。", example: "寫程式如果不實際動手除錯，光看語法書也只是紙上談兵。", syn: ["空談無補", "不切實際"], ant: ["身體力行", "真才實學"], note: "強調「只說不做／脫離實務」。" },
+            { word: "井底之蛙", zhuyin: "ㄐㄧㄥˇ ㄉㄧˇ ㄓ ㄨㄚ", sentiment: "negative", category: "警示戒懼", meaning: "井底的青蛙只能看見井口大的天空；比喻見識短淺、眼界狹窄之人。", origin: "《莊子·秋水》", story: "淺井裡的青蛙自傲地向東海之龜炫耀自己井裡的快樂，直到東海之龜描述大海的遼闊後，青蛙才自愧不如。", example: "多閱讀不同領域的書籍並接觸新事物，才不會淪為自以為是的井底之蛙。", syn: ["坐井觀天", "管窺蠡測"], ant: ["博古通今", "見多識廣"], note: "「井底之蛙」偏重名詞（指人），「坐井觀天」偏重動詞（指行為）。" },
+            { word: "葉公好龍", zhuyin: "ㄧㄝˋ ㄍㄨㄥ ㄏㄠˋ ㄌㄨㄥˊ", sentiment: "negative", category: "警示戒懼", meaning: "比喻表面上非常喜歡某事物，實際上卻並非真正熱愛甚至害怕它。", origin: "西漢·劉向《新序·雜事》", story: "春秋葉公非常喜歡龍，屋內雕樑畫棟全是龍的圖案。真龍得知後下凡拜訪，把頭伸進窗戶，葉公見狀竟然嚇得魂飛魄散。", example: "他整天說自己熱愛挑戰，真遇到難題時卻臨陣退縮，簡直就是葉公好龍。", syn: ["名不副實", "表裡不一"], ant: ["名副其實", "貨真價實"], note: "「葉」讀作「ㄧㄝˋ」（地名與姓氏）；「好」讀作「ㄏㄠˋ」（喜愛）。" },
+            { word: "杞人憂天", zhuyin: "ㄑㄧˇ ㄖㄣˊ ㄧㄡ ㄊㄧㄢ", sentiment: "negative", category: "警示戒懼", meaning: "比喻為不切實際、毫無根據的事情而擔憂。", origin: "《列子·天瑞》", story: "杞國有個人整天擔心天會塌下來、地會陷下去，吃不下飯也睡不著覺。", example: "這項計畫的風險都已經評估完畢並設有備援，你實在不必再杞人憂天了。", syn: ["庸人自擾", "無病呻吟"], ant: ["泰然自若", "高枕無憂"], note: "「杞」讀「ㄑㄧˇ」，勿讀作「ㄐㄧˇ」。" },
+            { word: "緣木求魚", zhuyin: "ㄩㄢˊ ㄇㄨˋ ㄑㄧㄡˊ ㄩˊ", sentiment: "negative", category: "警示戒懼", meaning: "爬到樹上去抓魚；比喻方法或方向錯誤，不可能達成目的。", origin: "《孟子·梁惠王上》", story: "孟子勸告齊宣王不要用武力稱霸天下，說這就像「以若所為，求若所欲，猶緣木而求魚也」。", example: "不先把基本字彙背熟就想讀懂艱深論文，無異於緣木求魚。", syn: ["南轅北轍", "水中撈月"], ant: ["順水推舟", "事半功倍"], note: "「緣」意為攀爬、順著。" },
+            { word: "狐假虎威", zhuyin: "ㄏㄨˊ ㄐㄧㄚˇ ㄏㄨˇ ㄨㄟ", sentiment: "negative", category: "品行氣節", meaning: "狐狸假借老虎的威風嚇走百獸；比喻倚仗他人勢力欺壓別人。", origin: "《戰國策·楚策一》", story: "老虎捉住狐狸想吃牠，狐狸狡辯自己是天帝派來的百獸之王，要老虎跟在後面看百獸是否逃跑，百獸其實是怕老虎才逃。", example: "他不過是個小跟班，卻仗著主管的信任到處狐假虎威。", syn: ["仗勢欺人", "狗仗人勢"], ant: ["奉公守法", "謙虛謹慎"], note: "「假」讀「ㄐㄧㄚˇ」，意為「借用、憑藉」。" },
+            { word: "附庸風雅", zhuyin: "ㄈㄨˋ ㄩㄥ ㄈㄥ ㄧㄚˇ", sentiment: "negative", category: "品行氣節", meaning: "本身缺乏文化素養，卻硬要裝作高雅或跟隨文人談論藝術。", origin: "清·李寶嘉《官場現形記》", story: "形容缺乏真正鑑賞力的人為了抬高身價，勉強跟隨他人擺設字畫或議論詩文。", example: "若只是為了炫耀而買名畫卻完全不懂欣賞，便容易落入附庸風雅的批評。", syn: ["裝腔作勢", "東施效顰"], ant: ["真才實學", "雅俗共賞"], note: "【高頻陷阱】此詞為貶義成語，不可用來讚美他人熱愛文藝！" },
+            { word: "班門弄斧", zhuyin: "ㄅㄢ ㄇㄣˊ ㄋㄨㄥˋ ㄈㄨˇ", sentiment: "negative", category: "處世修養", meaning: "在巧匠魯班家門口揮舞斧頭；比喻在行家面前賣弄本領，自不量力（亦可用作自謙）。", origin: "唐·柳宗元〈王氏伯仲唱和詩序〉等", story: "魯班（公輸般）是古代最著名的木工宗師，在他門前賣弄木工技藝顯得十分可笑。", example: "在資深文學教授面前評論詩詞格律，我實在不敢班門弄斧。", syn: ["自不量力", "關公面前耍大刀"], ant: ["謙虛謹慎", "大智若愚"], note: "批評他人時為貶義，用於自己（如「不敢班門弄斧」）時為謙詞。" }
+        ];
+
+        const SENTIMENT_MAP = {
+            positive: { label: '褒義', cls: 'sent-positive' },
+            neutral:  { label: '中性', cls: 'sent-neutral' },
+            negative: { label: '貶義', cls: 'sent-negative' }
+        };
+
+        const state = {
+            idioms: [],
+            filtered: [],
+            sentiment: 'all',
+            category: 'all',
+            searchQuery: '',
+            hideZhuyin: false,
+            expandAll: false,
+            pageMode: 'browse',
+
+            // 隨堂抽考狀態
+            quizQueue: [],
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false
+        };
+
+        const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+        const SVG_ARROW = `<svg class="expand-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            // 優先嘗試讀取外部靜態 JSON（若未來擴充 data/idioms.json 可自動載入），否則使用內建精選 40 則成語庫
+            try {
+                const res = await fetch('data/idioms.json');
+                if (res.ok) {
+                    const extData = await res.json();
+                    if (Array.isArray(extData) && extData.length > 0) {
+                        state.idioms = extData;
+                    } else {
+                        state.idioms = BUILTIN_IDIOMS;
+                    }
+                } else {
+                    state.idioms = BUILTIN_IDIOMS;
+                }
+            } catch (e) {
+                state.idioms = BUILTIN_IDIOMS;
+            }
+
+            renderCategoryTabs();
+            initDesktopScroll();
+            bindEvents();
+            applyFilter();
+        }
+
+        function bindEvents() {
+            document.getElementById('idiom-search').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                applyFilter();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (state.pageMode !== 'quiz' || state.quizAnswered) return;
+                if (document.getElementById('quiz-view').style.display !== 'block') return;
+                const map = { KeyA: 0, Digit1: 0, KeyB: 1, Digit2: 1, KeyC: 2, Digit3: 2, KeyD: 3, Digit4: 3 };
+                const idx = map[e.code];
+                if (idx !== undefined) {
+                    const tiles = document.querySelectorAll('#quiz-option-grid .option-tile');
+                    if (tiles[idx]) tiles[idx].click();
+                }
+            });
+        }
+
+        function initDesktopScroll() {
+            const wrap = document.getElementById('category-tabs');
+            if (!wrap) return;
+
+            wrap.addEventListener('wheel', (e) => {
+                if (e.deltaY !== 0 && wrap.scrollWidth > wrap.clientWidth) {
+                    e.preventDefault();
+                    wrap.scrollLeft += e.deltaY * 0.9;
+                }
+            }, { passive: false });
+
+            let isDown = false, startX = 0, scrollLeft = 0, hasMoved = false;
+            wrap.addEventListener('mousedown', (e) => {
+                isDown = true; hasMoved = false;
+                startX = e.pageX - wrap.offsetLeft;
+                scrollLeft = wrap.scrollLeft;
+            });
+            window.addEventListener('mouseup', () => {
+                if (!isDown) return;
+                isDown = false;
+                wrap.classList.remove('grabbing');
+            });
+            wrap.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                const x = e.pageX - wrap.offsetLeft;
+                const walk = (x - startX) * 1.4;
+                if (Math.abs(walk) > 4) {
+                    hasMoved = true;
+                    wrap.classList.add('grabbing');
+                    e.preventDefault();
+                    wrap.scrollLeft = scrollLeft - walk;
+                }
+            });
+            wrap.addEventListener('click', (e) => {
+                if (hasMoved) { e.stopImmediatePropagation(); e.preventDefault(); hasMoved = false; }
+            }, true);
+        }
+
+        function renderCategoryTabs() {
+            const wrap = document.getElementById('category-tabs');
+            const cats = ['all', ...Array.from(new Set(state.idioms.map(i => i.category).filter(Boolean)))];
+
+            wrap.innerHTML = cats.map(c => `
+                <button type="button" class="btn-cat-tab ${state.category === c ? 'active' : ''}" onclick="setCategory('${escapeHtml(c)}', this)">
+                    ${c === 'all' ? '全部分類' : escapeHtml(c)}
+                </button>
+            `).join('');
+        }
+
+        function setSentiment(sent, btn) {
+            state.sentiment = sent;
+            document.querySelectorAll('.btn-sent').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyFilter();
+        }
+
+        function setCategory(cat, btn) {
+            state.category = cat;
+            document.querySelectorAll('.btn-cat-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyFilter();
+        }
+
+        function toggleZhuyin() {
+            state.hideZhuyin = !state.hideZhuyin;
+            document.body.classList.toggle('hide-zhuyin', state.hideZhuyin);
+            const btn = document.getElementById('btn-toggle-zhuyin');
+            btn.classList.toggle('active', state.hideZhuyin);
+            btn.textContent = state.hideZhuyin ? '顯示注音' : '隱藏注音';
+        }
+
+        function toggleExpandAll() {
+            state.expandAll = !state.expandAll;
+            const btn = document.getElementById('btn-toggle-expand-all');
+            btn.classList.toggle('active', state.expandAll);
+            btn.textContent = state.expandAll ? '收合全部' : '展開全部';
+            document.querySelectorAll('.idiom-card').forEach(c => c.classList.toggle('expanded', state.expandAll));
+        }
+
+        function applyFilter() {
+            const q = state.searchQuery;
+
+            state.filtered = state.idioms.filter(item => {
+                if (state.sentiment !== 'all' && item.sentiment !== state.sentiment) return false;
+                if (state.category !== 'all' && item.category !== state.category) return false;
+                if (q) {
+                    const haystack = [
+                        item.word,
+                        item.zhuyin,
+                        item.meaning,
+                        item.origin,
+                        item.story,
+                        ...(item.syn || []),
+                        ...(item.ant || [])
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('count-badge').textContent = `${state.filtered.length} / ${state.idioms.length}`;
+            renderIdiomList();
+        }
+
+        function renderRubyWord(word, zhuyinStr) {
+            const chars = Array.from(String(word || ''));
+            const zList = String(zhuyinStr || '').trim().split(/\s+/);
+            return chars.map((ch, idx) => {
+                const zy = zList[idx] || '';
+                return zy ? `<ruby>${escapeHtml(ch)}<rt>${escapeHtml(zy)}</rt></ruby>` : escapeHtml(ch);
+            }).join('');
+        }
+
+        function renderIdiomList() {
+            const container = document.getElementById('idiom-list');
+            const emptyEl = document.getElementById('empty-state');
+
+            if (state.filtered.length === 0) {
+                container.innerHTML = '';
+                emptyEl.style.display = 'flex';
+                return;
+            }
+
+            emptyEl.style.display = 'none';
+            container.innerHTML = '';
+
+            const frag = document.createDocumentFragment();
+            state.filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `idiom-card ${state.expandAll ? 'expanded' : ''}`;
+
+                card.onclick = (e) => {
+                    if (e.target.closest('.btn-speak') || e.target.closest('.rel-chip')) return;
+                    card.classList.toggle('expanded');
+                };
+
+                const sentInfo = SENTIMENT_MAP[item.sentiment] || SENTIMENT_MAP.neutral;
+                const rubyHtml = renderRubyWord(item.word, item.zhuyin);
+
+                let relationsHtml = '';
+                if ((item.syn && item.syn.length) || (item.ant && item.ant.length)) {
+                    relationsHtml = `<div class="relation-row">`;
+                    if (item.syn && item.syn.length) {
+                        relationsHtml += `<span class="rel-label">近義詞</span>`;
+                        item.syn.forEach(s => {
+                            relationsHtml += `<span class="rel-chip" data-term="${escapeHtml(s)}" onclick="jumpToIdiom(this.dataset.term)">${escapeHtml(s)}</span>`;
+                        });
+                    }
+                    if (item.ant && item.ant.length) {
+                        relationsHtml += `<span class="rel-label" style="margin-left:8px;">反義詞</span>`;
+                        item.ant.forEach(a => {
+                            relationsHtml += `<span class="rel-chip" data-term="${escapeHtml(a)}" onclick="jumpToIdiom(this.dataset.term)">${escapeHtml(a)}</span>`;
+                        });
+                    }
+                    relationsHtml += `</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="card-row-top">
+                        <div class="idiom-head-left">
+                            <span class="idiom-word">${rubyHtml}</span>
+                            <span class="sent-pill ${sentInfo.cls}">${sentInfo.label}</span>
+                            <span class="cat-pill">${escapeHtml(item.category || '')}</span>
+                        </div>
+                        <div class="card-actions-right">
+                            <button type="button" class="btn-speak" data-word="${escapeHtml(item.word)}" onclick="speakWord(this.dataset.word, event)" title="朗讀成語">
+                                ${SVG_SPEAKER}
+                            </button>
+                            ${SVG_ARROW}
+                        </div>
+                    </div>
+
+                    <div class="idiom-meaning">${escapeHtml(item.meaning)}</div>
+
+                    <div class="idiom-detail">
+                        <div class="detail-block">
+                            <span class="detail-block-title">出處典故 · ${escapeHtml(item.origin || '')}</span>
+                            <div class="detail-block-body">${escapeHtml(item.story || '')}</div>
+                        </div>
+
+                        ${item.example ? `
+                            <div class="detail-block">
+                                <span class="detail-block-title">造句示範</span>
+                                <div class="example-row">
+                                    <div class="detail-block-body">${escapeHtml(item.example)}</div>
+                                    <button type="button" class="btn-speak" data-word="${escapeHtml(item.example)}" onclick="speakWord(this.dataset.word, event)" title="朗讀例句">
+                                        ${SVG_SPEAKER}
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${item.note ? `<div class="detail-note-box"><strong>辨析提醒：</strong>${escapeHtml(item.note)}</div>` : ''}
+                        ${relationsHtml}
+                    </div>
+                `;
+                frag.appendChild(card);
+            });
+
+            container.appendChild(frag);
+        }
+
+        function jumpToIdiom(term) {
+            const input = document.getElementById('idiom-search');
+            state.sentiment = 'all';
+            state.category = 'all';
+            document.querySelectorAll('.btn-sent').forEach((b, i) => b.classList.toggle('active', i === 0));
+            document.querySelectorAll('.btn-cat-tab').forEach((b, i) => b.classList.toggle('active', i === 0));
+
+            input.value = term;
+            state.searchQuery = term.toLowerCase();
+            applyFilter();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function speakWord(text, e) {
+            if (e) e.stopPropagation();
+            if (!text) return;
+            if (typeof speak === 'function') {
+                speak(text, 'zh-TW', 0.95);
+            } else if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'zh-TW';
+                u.rate = 0.95;
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        // =========================================================
+        // 隨堂抽考模式 (10 題綜合檢定)
+        // =========================================================
+        function switchPageMode(mode) {
+            state.pageMode = mode;
+            document.getElementById('mode-btn-browse').classList.toggle('active', mode === 'browse');
+            document.getElementById('mode-btn-quiz').classList.toggle('active', mode === 'quiz');
+
+            if (mode === 'browse') {
+                document.getElementById('browse-view').style.display = 'block';
+                document.getElementById('quiz-view').style.display = 'none';
+                document.getElementById('quiz-result-card').style.display = 'none';
+            } else {
+                document.getElementById('browse-view').style.display = 'none';
+                startIdiomQuiz();
+            }
+        }
+
+        function startIdiomQuiz() {
+            const pool = shuffle([...state.idioms]).slice(0, Math.min(10, state.idioms.length));
+            state.quizQueue = pool;
+            state.quizIndex = 0;
+            state.quizScore = 0;
+
+            document.getElementById('quiz-result-card').style.display = 'none';
+            document.getElementById('quiz-view').style.display = 'block';
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            state.quizAnswered = false;
+            if (state.quizIndex >= state.quizQueue.length) {
+                showQuizResult();
+                return;
+            }
+
+            const item = state.quizQueue[state.quizIndex];
+            const progress = (state.quizIndex / state.quizQueue.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+            document.getElementById('quiz-progress-text').textContent = `${state.quizIndex + 1} / ${state.quizQueue.length}`;
+
+            const fb = document.getElementById('quiz-feedback-box');
+            fb.classList.remove('show');
+            document.getElementById('btn-quiz-next').style.display = 'none';
+
+            // 隨機題型：0=看成語選釋義, 1=看釋義選成語, 2=判斷感情色彩
+            const qMode = Math.floor(Math.random() * 3);
+            const typeLabel = document.getElementById('quiz-q-type');
+            const qText = document.getElementById('quiz-q-text');
+            const grid = document.getElementById('quiz-option-grid');
+            grid.innerHTML = '';
+
+            let choices = [];
+            if (qMode === 0) {
+                typeLabel.textContent = '看成語選釋義';
+                qText.innerHTML = renderRubyWord(item.word, item.zhuyin);
+                const distractors = shuffle(state.idioms.filter(i => i.word !== item.word)).slice(0, 3);
+                choices = shuffle([
+                    { label: item.meaning, isCorrect: true },
+                    ...distractors.map(d => ({ label: d.meaning, isCorrect: false }))
+                ]);
+            } else if (qMode === 1) {
+                typeLabel.textContent = '看釋義選成語';
+                qText.textContent = item.meaning;
+                const distractors = shuffle(state.idioms.filter(i => i.word !== item.word)).slice(0, 3);
+                choices = shuffle([
+                    { label: item.word, isCorrect: true },
+                    ...distractors.map(d => ({ label: d.word, isCorrect: false }))
+                ]);
+            } else {
+                typeLabel.textContent = '判斷成語感情色彩（褒貶義）';
+                qText.innerHTML = renderRubyWord(item.word, item.zhuyin);
+                choices = [
+                    { label: '褒義（正面讚許）', isCorrect: item.sentiment === 'positive' },
+                    { label: '中性（客觀敘事）', isCorrect: item.sentiment === 'neutral' },
+                    { label: '貶義（負面批評）', isCorrect: item.sentiment === 'negative' }
+                ];
+            }
+
+            const keys = ['A', 'B', 'C', 'D'];
+            choices.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-tile';
+                btn.dataset.correct = opt.isCorrect ? '1' : '0';
+                btn.onclick = () => handleQuizAnswer(opt.isCorrect, btn, item);
+                btn.innerHTML = `
+                    <span class="option-text">${escapeHtml(opt.label)}</span>
+                    <span class="option-key-badge">${keys[i]}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(isCorrect, clickedBtn, item) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            if (isCorrect) {
+                state.quizScore++;
+                clickedBtn.classList.add('correct');
+            } else {
+                clickedBtn.classList.add('wrong');
+                document.querySelectorAll('#quiz-option-grid .option-tile').forEach(b => {
+                    if (b.dataset.correct === '1') b.classList.add('correct');
+                });
+            }
+
+            document.querySelectorAll('#quiz-option-grid .option-tile').forEach(b => { b.disabled = true; });
+
+            const sentLabel = (SENTIMENT_MAP[item.sentiment] || SENTIMENT_MAP.neutral).label;
+            const fb = document.getElementById('quiz-feedback-box');
+            fb.innerHTML = `
+                <strong style="color:${isCorrect ? '#166534' : '#991b1b'};">${isCorrect ? '答對了！' : '答錯了！'}</strong>
+                「${escapeHtml(item.word)}」為<strong>${sentLabel}</strong>成語（${escapeHtml(item.origin || '')}）。<br>
+                ${escapeHtml(item.meaning)}${item.note ? `<br><span style="color:#92400e;">辨析：${escapeHtml(item.note)}</span>` : ''}
+            `;
+            fb.classList.add('show');
+
+            const nextBtn = document.getElementById('btn-quiz-next');
+            nextBtn.textContent = (state.quizIndex >= state.quizQueue.length - 1) ? '查看測驗結果' : '下一題';
+            nextBtn.style.display = 'inline-flex';
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            renderQuizQuestion();
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-view').style.display = 'none';
+            document.getElementById('quiz-result-card').style.display = 'block';
+
+            const pct = state.quizQueue.length > 0 ? Math.round((state.quizScore / state.quizQueue.length) * 100) : 0;
+            document.getElementById('quiz-result-ring').textContent = `${pct}%`;
+            document.getElementById('quiz-result-title').textContent = pct === 100 ? '滿分通關！' : '隨堂抽考完成';
+            document.getElementById('quiz-result-desc').textContent = `本次共答對 ${state.quizScore} / ${state.quizQueue.length} 題成語題目。`;
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

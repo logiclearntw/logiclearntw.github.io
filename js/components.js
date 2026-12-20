@@ -1,18 +1,164 @@
 /**
- * 樂知學 - 全站通用元件、PWA 支援與身分驗證整合核心 (js/components.js)
- * 核心功能：
- * 1. 全站自動注入 PWA Standalone 標籤與註冊 /sw.js
- * 2. 頂部 3 欄 Header 自動注入與登入狀態即時切換 (文字下沉字母防截斷)
- * 3. 雲端資料 (user_progress / profiles) 雙向無損合併 (相容 UUID 陣列與物件格式)
- * 4. 封裝全域資料庫同步引擎 window.LogicSync
+ * 樂知學 - 全站通用元件、智慧過渡載入動畫、PWA 支援與純雲端資料庫引擎 (js/components.js)
+ * 原則：所有個人學習進度 (簽到、書架、下載、最愛、錯題、筆記) 100% 僅存於 Supabase，
+ * 瀏覽器 localStorage 僅保留裝置個別設定 (公告已讀、顯示偏好等)。
  */
 
 (function () {
-    const STORAGE_KEY_USER_PREVIEW = 'logic_learn_user_preview';
     const CURRENT_SCRIPT_SRC = document.currentScript ? document.currentScript.getAttribute('src') || '' : '';
+    const LOADER_DELAY_MS = 280; // 超過 280ms 才顯示翻書過渡動畫，快速載入直接通過
     let supabaseInitPromise = null;
 
-    // 0. 自動注入 PWA Standalone 中繼標籤與註冊 Service Worker
+    let resolveAuthReady = null;
+    const authReadyPromise = new Promise((resolve) => {
+        resolveAuthReady = resolve;
+    });
+    let resolvedAuthPayload = null;
+
+    const LOADER_SVG_HTML = `
+        <div class="loader-logo-wrap">
+            <svg class="loader-logo-svg" viewBox="0 0 240 212" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g class="book-page page-outer-left">
+                    <path d="M 0,27 C 82,25 152,74 144,180 L 120,208 C 86,174 42,164 0,171 Z" fill="#0280FF" />
+                </g>
+                <g class="book-page page-inner-left">
+                    <path d="M 28,0 C 96,9 162,72 158,181 Q 140,196 120,208 C 94,164 62,145 28,143 Z" fill="#6FD8FF" fill-opacity="0.72" />
+                </g>
+                <g class="book-page page-inner-right">
+                    <path d="M 212,0 C 144,9 82,66 82,162 C 95,176 108,190 120,208 C 146,166 178,146 212,143 Z" fill="#35B7FF" fill-opacity="0.76" />
+                    <path d="M 212,28 C 154,40 105,82 96,175 L 120,208 C 146,166 178,146 212,143 Z" fill="#9BE4FF" fill-opacity="0.58" />
+                </g>
+                <g class="book-page page-outer-right">
+                    <path d="M 223,27 L 240,27 L 240,171 C 198,164 154,174 120,208 Q 134,191 144,180 C 172,162 198,154 223,154 Z" fill="#8FE0FF" />
+                </g>
+            </svg>
+        </div>
+        <div class="loader-shadow"></div>
+        <div class="loader-progress"><div class="loader-progress-bar"></div></div>
+        <p class="loader-text" id="site-loader-text">LOADING</p>
+    `;
+
+    // =========================================================
+    // 0. 智慧過渡翻書載入動畫 (快載直接略過、慢載平滑過渡)
+    // =========================================================
+    let loaderDone = false;
+    let loaderShowTimer = null;
+
+    function ensureSiteLoader() {
+        if (!document.body) return null;
+        let loader = document.getElementById('site-loader');
+        if (!loader) {
+            loader = document.createElement('div');
+            loader.id = 'site-loader';
+            // 預設隱藏，避免快速頁面無謂閃爍
+            loader.className = 'site-loader is-hidden';
+            loader.setAttribute('role', 'status');
+            loader.setAttribute('aria-live', 'polite');
+            loader.setAttribute('aria-label', '網頁載入中');
+            loader.innerHTML = LOADER_SVG_HTML;
+            document.body.prepend(loader);
+        }
+        return loader;
+    }
+
+    function hideSiteLoader() {
+        loaderDone = true;
+        if (loaderShowTimer) {
+            clearTimeout(loaderShowTimer);
+            loaderShowTimer = null;
+        }
+        const loader = document.getElementById('site-loader');
+        if (loader) {
+            loader.classList.add('is-hidden');
+        }
+    }
+
+    function showSiteLoader(customText = 'LOADING') {
+        const loader = ensureSiteLoader();
+        if (!loader) return;
+        loaderDone = false;
+        if (loaderShowTimer) {
+            clearTimeout(loaderShowTimer);
+            loaderShowTimer = null;
+        }
+        const txt = document.getElementById('site-loader-text');
+        if (txt) txt.textContent = customText;
+        loader.classList.remove('is-hidden');
+    }
+
+    const LogicLoader = {
+        show: showSiteLoader,
+        hide: hideSiteLoader
+    };
+    window.LogicLoader = LogicLoader;
+
+    // 防止瀏覽器返回 (bfcache) 時遮罩卡住
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) hideSiteLoader();
+    });
+
+    function setupSmartLoaderWatcher() {
+        const loader = ensureSiteLoader();
+        if (!loader) return;
+
+        const loadingStateEl = document.getElementById('loading-state');
+
+        if (loadingStateEl) {
+            const isDone = () => {
+                const style = window.getComputedStyle(loadingStateEl);
+                if (style.display === 'none' || loadingStateEl.style.display === 'none') return true;
+                const hasErrorNode = Boolean(loadingStateEl.querySelector('[style*="danger"], [style*="red"]'));
+                const txt = (loadingStateEl.textContent || '').trim();
+                return hasErrorNode || /(失敗|異常|逾時|錯誤)/.test(txt);
+            };
+
+            if (isDone()) {
+                hideSiteLoader();
+                return;
+            }
+
+            // 只有真正載入超過 280ms 才淡入過渡動畫
+            loaderShowTimer = setTimeout(() => {
+                if (!loaderDone && !isDone()) {
+                    loader.classList.remove('is-hidden');
+                }
+            }, LOADER_DELAY_MS);
+
+            const observer = new MutationObserver(() => {
+                if (isDone()) {
+                    observer.disconnect();
+                    hideSiteLoader();
+                }
+            });
+            observer.observe(loadingStateEl, {
+                attributes: true,
+                attributeFilter: ['style', 'class'],
+                childList: true,
+                subtree: true
+            });
+
+            // 10 秒安全保險逾時
+            setTimeout(() => {
+                observer.disconnect();
+                hideSiteLoader();
+            }, 10000);
+        } else {
+            // 無 #loading-state 的頁面僅在資源載入超過 280ms 時顯示，載入快就直接放行
+            if (document.readyState === 'complete') {
+                hideSiteLoader();
+                return;
+            }
+
+            loaderShowTimer = setTimeout(() => {
+                if (!loaderDone && document.readyState !== 'complete') {
+                    loader.classList.remove('is-hidden');
+                }
+            }, LOADER_DELAY_MS);
+
+            window.addEventListener('load', hideSiteLoader, { once: true });
+        }
+    }
+
     function applyPwaSupport() {
         const head = document.head;
         if (head) {
@@ -51,9 +197,32 @@
         }
     }
 
-    applyPwaSupport();
+    // 清除舊版曾殘留在瀏覽器的個人學習進度 (保留裝置設定如公告已讀、假名顯示偏好)
+    function cleanupLegacyUserStorage() {
+        const legacyProgressKeys = [
+            'logic_learn_user_preview',
+            'my_favs',
+            'logic_learn_favs',
+            'english_mistakes',
+            'logic_learn_mistakes',
+            'logic_learn_checkin_days',
+            'logic_learn_checkin_date',
+            'logic_learn_english_downloads',
+            'logic_learn_course_shelves',
+            'logic_learn_chinese_downloads',
+            'logic_learn_chinese_shelves',
+            'logic_learn_free_notes',
+            'logic_learn_sel_lessons'
+        ];
+        legacyProgressKeys.forEach((k) => {
+            try { localStorage.removeItem(k); } catch (e) {}
+        });
+    }
 
-    // 1. 動態計算當前頁面相對於根目錄的路徑前綴 (相容 Cloudflare Pages 無副檔名路由)
+    applyPwaSupport();
+    cleanupLegacyUserStorage();
+
+    // 1. 動態計算當前頁面相對於根目錄的路徑前綴
     function getRootPath() {
         if (CURRENT_SCRIPT_SRC) {
             const cleaned = CURRENT_SCRIPT_SRC.split('?')[0];
@@ -76,7 +245,7 @@
         return false;
     }
 
-    // 2. 注入 Header 與頭像膠囊的專屬 CSS (修復字尾切斷問題)
+    // 2. 注入 Header 與頭像膠囊樣式
     function injectHeaderStyles() {
         if (document.getElementById('logic-header-dynamic-styles')) return;
         const style = document.createElement('style');
@@ -144,19 +313,6 @@
         const subtitle = headerEl.getAttribute('data-subtitle') || '智慧學習新體驗';
         const backUrl = headerEl.getAttribute('data-back-url') || `${root}index.html`;
 
-        let initialAccountHtml = `<a href="${root}auth/login.html" class="login-button">登入</a>`;
-        try {
-            const cachedUser = JSON.parse(localStorage.getItem(STORAGE_KEY_USER_PREVIEW) || 'null');
-            if (cachedUser && cachedUser.avatar_url) {
-                initialAccountHtml = `
-                    <a href="${root}profile.html" class="header-user-pill" title="個人檔案與設定">
-                        <img src="${cachedUser.avatar_url}" class="header-user-avatar" alt="頭像">
-                        <span class="header-user-name">${escapeHtml(cachedUser.username || '學習者')}</span>
-                    </a>
-                `;
-            }
-        } catch (e) {}
-
         headerEl.innerHTML = `
             <div class="header-container header-grid-layout">
                 <div class="header-left-slot">
@@ -188,14 +344,14 @@
                 </div>
                 <div class="header-right-slot">
                     <div class="header-account" id="header-account">
-                        ${initialAccountHtml}
+                        <a href="${root}auth/login.html" class="login-button">登入</a>
                     </div>
                 </div>
             </div>
         `;
     }
 
-    // 4. 動態安全載入 Supabase 客戶端 (附共享 Promise 鎖避免重複載入)
+    // 4. 動態安全載入 Supabase 客戶端
     async function ensureSupabaseClient() {
         if (window.supabaseClient) return window.supabaseClient;
         if (supabaseInitPromise) return supabaseInitPromise;
@@ -231,7 +387,7 @@
         return client;
     }
 
-    // 5. 更新 Header 右側頭像槽位
+    // 5. 更新 Header 右側頭像槽位 (不保存至 localStorage)
     function updateHeaderSlot(user, profile) {
         const slot = document.getElementById('header-account');
         if (!slot) return;
@@ -242,360 +398,126 @@
             const displayName = profile?.username || user.user_metadata?.username || '學習者';
             const avatarUrl = profile?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.id}`;
 
-            localStorage.setItem(STORAGE_KEY_USER_PREVIEW, JSON.stringify({
-                id: user.id,
-                username: displayName,
-                avatar_url: avatarUrl
-            }));
-
             slot.innerHTML = `
                 <a href="${root}profile.html" class="header-user-pill" title="個人檔案與設定">
-                    <img src="${avatarUrl}" class="header-user-avatar" alt="頭像">
+                    <img src="${escapeHtml(avatarUrl)}" class="header-user-avatar" alt="頭像">
                     <span class="header-user-name">${escapeHtml(displayName)}</span>
                 </a>
             `;
         } else {
-            localStorage.removeItem(STORAGE_KEY_USER_PREVIEW);
             slot.innerHTML = `<a href="${root}auth/login.html" class="login-button">登入</a>`;
         }
     }
 
-    // 輔助函式：取得課程識別鍵 (同時相容 UUID 字串、含 id 物件及舊版 {source, lesson} 物件)
-    function getCourseMergeKey(item) {
-        if (!item) return null;
-        if (typeof item === 'string') return `id:${item}`;
-        if (typeof item === 'object') {
-            if (item.id || item.lesson_id) return `id:${item.id || item.lesson_id}`;
-            if (item.source !== undefined && item.lesson !== undefined) {
-                return `sl:${item.source}|${item.lesson}`;
-            }
-        }
-        return null;
-    }
+    // 6. 全站統一資料庫與驗證存取引擎 (100% 雲端，無瀏覽器進度快取)
+    const LogicAuth = {
+        ready: () => authReadyPromise,
+        getRootPath: getRootPath,
+        getLoginUrl: () => `${getRootPath()}auth/login.html`
+    };
 
-    // 輔助函式：無損合併課程清單
-    function mergeCourseLists(cloudList, localList) {
-        const merged = [];
-        const seen = new Set();
-
-        const appendItems = (list) => {
-            if (!Array.isArray(list)) return;
-            list.forEach(item => {
-                const key = getCourseMergeKey(item);
-                if (key && !seen.has(key)) {
-                    seen.add(key);
-                    merged.push(item);
-                }
-            });
-        };
-
-        appendItems(cloudList);
-        appendItems(localList);
-        return merged;
-    }
-
-    // 輔助函式：無損合併書架清單
-    function mergeShelves(cloudShelves, localShelves) {
-        const baseShelves = Array.isArray(cloudShelves) ? cloudShelves.map(s => ({
-            ...s,
-            courses: Array.isArray(s.courses) ? [...s.courses] : []
-        })) : [];
-
-        if (!Array.isArray(localShelves) || localShelves.length === 0) {
-            return baseShelves;
-        }
-
-        localShelves.forEach(ls => {
-            if (!ls || !ls.id) return;
-            const existing = baseShelves.find(s => s.id === ls.id);
-            if (existing) {
-                existing.courses = mergeCourseLists(existing.courses, ls.courses);
-            } else {
-                baseShelves.push({
-                    ...ls,
-                    courses: Array.isArray(ls.courses) ? [...ls.courses] : []
-                });
-            }
-        });
-        return baseShelves;
-    }
-
-    function clearUserProgressCache() {
-        const keys = [
-            STORAGE_KEY_USER_PREVIEW,
-            'my_favs',
-            'english_mistakes',
-            'logic_learn_checkin_days',
-            'logic_learn_checkin_date',
-            'logic_learn_english_downloads',
-            'logic_learn_course_shelves',
-            'logic_learn_chinese_downloads',
-            'logic_learn_chinese_shelves'
-        ];
-        keys.forEach(k => localStorage.removeItem(k));
-    }
-
-    // 6. 核心架構：雙向無損合併
-    async function syncCloudData(supabase, user) {
-        if (!supabase || !user) return;
-        try {
-            let [
-                { data, error },
-                { data: profile, error: profileError }
-            ] = await Promise.all([
-                supabase
-                    .from('user_progress')
-                    .select('*')
-                    .eq('user_id', user.id)
-                    .maybeSingle(),
-                supabase
-                    .from('profiles')
-                    .select('checkin_count, last_checkin_date')
-                    .eq('id', user.id)
-                    .maybeSingle()
-            ]);
-
-            if (error) throw error;
-            if (profileError) throw profileError;
-
-            if (!data) {
-                const initialRow = {
-                    user_id: user.id,
-                    updated_at: new Date().toISOString()
-                };
-                const { error: insertError } = await supabase.from('user_progress').insert([initialRow]);
-                if (insertError) throw insertError;
-                data = initialRow;
-            }
-
-            let needsCloudUpdate = false;
-            const updatePayload = {
-                updated_at: new Date().toISOString()
-            };
-
-            const localFavs = JSON.parse(localStorage.getItem('my_favs') || '[]');
-            const cloudFavs = Array.isArray(data.my_favs) ? data.my_favs : [];
-            const mergedFavs = Array.from(new Set([...cloudFavs, ...localFavs]));
-            localStorage.setItem('my_favs', JSON.stringify(mergedFavs));
-            if (JSON.stringify(mergedFavs) !== JSON.stringify(cloudFavs)) {
-                updatePayload.my_favs = mergedFavs;
-                needsCloudUpdate = true;
-            }
-
-            const localMistakes = JSON.parse(localStorage.getItem('english_mistakes') || '[]');
-            let cloudMistakes = [];
-            if (Array.isArray(data.english_mistakes)) {
-                cloudMistakes = data.english_mistakes;
-            } else if (typeof data.english_mistakes === 'object' && data.english_mistakes !== null) {
-                cloudMistakes = Object.values(data.english_mistakes);
-            }
-            const mergedMistakes = Array.from(new Set([...cloudMistakes, ...localMistakes]));
-            localStorage.setItem('english_mistakes', JSON.stringify(mergedMistakes));
-            if (JSON.stringify(mergedMistakes) !== JSON.stringify(cloudMistakes)) {
-                updatePayload.english_mistakes = mergedMistakes;
-                needsCloudUpdate = true;
-            }
-
-            const localCheckinDays = parseInt(localStorage.getItem('logic_learn_checkin_days') || '0', 10);
-            const localCheckinDate = localStorage.getItem('logic_learn_checkin_date') || null;
-            const cloudCheckinDays = profile?.checkin_count || 0;
-            const cloudCheckinDate = profile?.last_checkin_date || null;
-
-            const finalDays = Math.max(localCheckinDays, cloudCheckinDays);
-            let finalDate = cloudCheckinDate;
-            if (localCheckinDate && (!cloudCheckinDate || localCheckinDate > cloudCheckinDate)) {
-                finalDate = localCheckinDate;
-            }
-            localStorage.setItem('logic_learn_checkin_days', String(finalDays));
-            if (finalDate) {
-                localStorage.setItem('logic_learn_checkin_date', finalDate);
-            }
-            if (finalDays !== cloudCheckinDays || finalDate !== cloudCheckinDate) {
-                const { error: checkinError } = await supabase
-                    .from('profiles')
-                    .update({
-                        checkin_count: finalDays,
-                        last_checkin_date: finalDate
-                    })
-                    .eq('id', user.id);
-                if (checkinError) throw checkinError;
-            }
-
-            const localDownloads = JSON.parse(localStorage.getItem('logic_learn_english_downloads') || '[]');
-            const cloudDownloads = Array.isArray(data.english_downloads) ? data.english_downloads : [];
-            const mergedDownloads = mergeCourseLists(cloudDownloads, localDownloads);
-            localStorage.setItem('logic_learn_english_downloads', JSON.stringify(mergedDownloads));
-            if (JSON.stringify(mergedDownloads) !== JSON.stringify(cloudDownloads)) {
-                updatePayload.english_downloads = mergedDownloads;
-                needsCloudUpdate = true;
-            }
-
-            const localShelves = JSON.parse(localStorage.getItem('logic_learn_course_shelves') || '[]');
-            const cloudShelves = Array.isArray(data.english_shelves) && data.english_shelves.length > 0
-                ? data.english_shelves
-                : [{ id: 's_default', name: '預設書架', courses: [] }];
-            const mergedShelves = mergeShelves(cloudShelves, localShelves);
-            localStorage.setItem('logic_learn_course_shelves', JSON.stringify(mergedShelves));
-            if (JSON.stringify(mergedShelves) !== JSON.stringify(data.english_shelves || [])) {
-                updatePayload.english_shelves = mergedShelves;
-                needsCloudUpdate = true;
-            }
-
-            const localChDL = JSON.parse(localStorage.getItem('logic_learn_chinese_downloads') || '[]');
-            const cloudChDL = Array.isArray(data.chinese_downloads) ? data.chinese_downloads : [];
-            const mergedChDL = mergeCourseLists(cloudChDL, localChDL);
-            localStorage.setItem('logic_learn_chinese_downloads', JSON.stringify(mergedChDL));
-            if (JSON.stringify(mergedChDL) !== JSON.stringify(cloudChDL)) {
-                updatePayload.chinese_downloads = mergedChDL;
-                needsCloudUpdate = true;
-            }
-
-            const localChShelves = JSON.parse(localStorage.getItem('logic_learn_chinese_shelves') || '[]');
-            const cloudChShelves = Array.isArray(data.chinese_shelves) && data.chinese_shelves.length > 0
-                ? data.chinese_shelves
-                : [{ id: 's_default', name: '預設書架', courses: [] }];
-            const mergedChShelves = mergeShelves(cloudChShelves, localChShelves);
-            localStorage.setItem('logic_learn_chinese_shelves', JSON.stringify(mergedChShelves));
-            if (JSON.stringify(mergedChShelves) !== JSON.stringify(data.chinese_shelves || [])) {
-                updatePayload.chinese_shelves = mergedChShelves;
-                needsCloudUpdate = true;
-            }
-
-            if (needsCloudUpdate) {
-                const { error: progressError } = await supabase
-                    .from('user_progress')
-                    .upsert({ user_id: user.id, ...updatePayload }, { onConflict: 'user_id' });
-                if (progressError) throw progressError;
-            }
-
-            window.dispatchEvent(new CustomEvent('logic-cloud-synced', {
-                detail: { userId: user.id }
-            }));
-        } catch (e) {
-            console.warn("進度同步失敗，保持本機紀錄：", e);
-        }
-    }
-
-    // 7. 封裝全域資料庫同步引擎 (供全站所有頁面直接呼叫)
-    const LogicSync = {
+    const LogicDB = {
         ensureClient: ensureSupabaseClient,
 
-        syncFavs: async function (favsArray) {
-            localStorage.setItem('my_favs', JSON.stringify(favsArray));
-            const supabase = await ensureSupabaseClient();
-            if (!supabase) return false;
-            try {
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                    const { error } = await supabase.from('user_progress').upsert({
-                        user_id: user.id,
-                        my_favs: favsArray,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'user_id' });
-                    if (error) throw error;
-                    return true;
-                }
-            } catch (e) {
-                console.error("同步最愛單字失敗:", e);
+        getProgress: async function () {
+            const auth = await LogicAuth.ready();
+            if (!auth.user || !auth.supabase) return null;
+
+            let { data, error } = await auth.supabase
+                .from('user_progress')
+                .select('*')
+                .eq('user_id', auth.user.id)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (!data) {
+                const defaultRow = {
+                    user_id: auth.user.id,
+                    english_shelves: [{ id: 's_default', name: '預設書架', courses: [] }],
+                    chinese_shelves: [{ id: 's_default', name: '預設書架', courses: [] }],
+                    english_downloads: [],
+                    chinese_downloads: [],
+                    my_favs: [],
+                    english_mistakes: [],
+                    updated_at: new Date().toISOString()
+                };
+                const { data: inserted, error: insErr } = await auth.supabase
+                    .from('user_progress')
+                    .insert([defaultRow])
+                    .select()
+                    .single();
+                if (insErr) throw insErr;
+                data = inserted;
             }
-            return false;
+            return data;
         },
 
-        syncEnglishMistakes: async function (mistakesArray) {
-            localStorage.setItem('english_mistakes', JSON.stringify(mistakesArray));
-            const supabase = await ensureSupabaseClient();
-            if (!supabase) return false;
-            try {
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                    const { error } = await supabase.from('user_progress').upsert({
-                        user_id: user.id,
-                        english_mistakes: mistakesArray,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'user_id' });
-                    if (error) throw error;
-                    return true;
-                }
-            } catch (e) {
-                console.error("同步英文錯題失敗:", e);
+        updateProgress: async function (patch) {
+            const auth = await LogicAuth.ready();
+            if (!auth.user || !auth.supabase) {
+                throw new Error('請先登入帳號');
             }
-            return false;
+            const { data, error } = await auth.supabase
+                .from('user_progress')
+                .upsert({
+                    user_id: auth.user.id,
+                    ...patch,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'user_id' })
+                .select()
+                .single();
+
+            if (error) throw error;
+            return data;
         },
 
-        syncCheckin: async function (daysCount, dateStr) {
-            localStorage.setItem('logic_learn_checkin_days', String(daysCount));
-            localStorage.setItem('logic_learn_checkin_date', dateStr);
-            const supabase = await ensureSupabaseClient();
-            if (!supabase) return false;
-            try {
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                    const { error } = await supabase
-                        .from('profiles')
-                        .update({
-                            checkin_count: daysCount,
-                            last_checkin_date: dateStr
-                        })
-                        .eq('id', user.id);
-                    if (error) throw error;
-                    return true;
-                }
-            } catch (e) {
-                console.error("同步簽到紀錄失敗:", e);
-            }
-            return false;
+        getProfile: async function () {
+            const auth = await LogicAuth.ready();
+            if (!auth.user || !auth.supabase) return null;
+
+            const { data, error } = await auth.supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', auth.user.id)
+                .maybeSingle();
+
+            if (error) throw error;
+            return data;
         },
 
-        syncEnglishMaterials: async function (downloads, shelves) {
-            localStorage.setItem('logic_learn_english_downloads', JSON.stringify(downloads));
-            localStorage.setItem('logic_learn_course_shelves', JSON.stringify(shelves));
-            const supabase = await ensureSupabaseClient();
-            if (!supabase) return false;
-            try {
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                    const { error } = await supabase.from('user_progress').upsert({
-                        user_id: user.id,
-                        english_downloads: downloads,
-                        english_shelves: shelves,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'user_id' });
-                    if (error) throw error;
-                    return true;
-                }
-            } catch (e) {
-                console.error("同步英文教材書架失敗:", e);
+        performCheckin: async function () {
+            const auth = await LogicAuth.ready();
+            if (!auth.user || !auth.supabase) {
+                throw new Error('請先登入帳號');
             }
-            return false;
-        },
-
-        syncChineseMaterials: async function (downloads, shelves) {
-            localStorage.setItem('logic_learn_chinese_downloads', JSON.stringify(downloads));
-            localStorage.setItem('logic_learn_chinese_shelves', JSON.stringify(shelves));
-            const supabase = await ensureSupabaseClient();
-            if (!supabase) return false;
-            try {
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                    const { error } = await supabase.from('user_progress').upsert({
-                        user_id: user.id,
-                        chinese_downloads: downloads,
-                        chinese_shelves: shelves,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'user_id' });
-                    if (error) throw error;
-                    return true;
-                }
-            } catch (e) {
-                console.error("同步國文教材書架失敗:", e);
-            }
-            return false;
+            const { data, error } = await auth.supabase.rpc('perform_daily_checkin');
+            if (error) throw error;
+            return data;
         }
     };
 
+    const LogicSync = {
+        ensureClient: ensureSupabaseClient,
+        syncFavs: async (favsArray) => {
+            try { await LogicDB.updateProgress({ my_favs: favsArray }); return true; } catch (e) { return false; }
+        },
+        syncEnglishMistakes: async (mistakesArray) => {
+            try { await LogicDB.updateProgress({ english_mistakes: mistakesArray }); return true; } catch (e) { return false; }
+        },
+        syncEnglishMaterials: async (downloads, shelves) => {
+            try { await LogicDB.updateProgress({ english_downloads: downloads, english_shelves: shelves }); return true; } catch (e) { return false; }
+        },
+        syncChineseMaterials: async (downloads, shelves) => {
+            try { await LogicDB.updateProgress({ chinese_downloads: downloads, chinese_shelves: shelves }); return true; } catch (e) { return false; }
+        }
+    };
+
+    window.LogicAuth = LogicAuth;
+    window.LogicDB = LogicDB;
     window.LogicSync = LogicSync;
 
-    // 8. 頁面訪問安全閘道
+    // 7. 頁面訪問安全閘道
     function handleRouteProtection(user) {
         const path = window.location.pathname;
         const root = getRootPath();
@@ -605,54 +527,74 @@
 
         if (!user && isProfilePage) {
             window.location.replace(`${root}auth/login.html`);
-        } else if (user && isLoginPage) {
-            window.location.replace(`${root}profile.html`);
+            return true;
         }
+        if (user && isLoginPage) {
+            window.location.replace(`${root}profile.html`);
+            return true;
+        }
+        return false;
     }
 
-    // 9. 核心驗證生命週期初始化
+    // 8. 核心驗證生命週期初始化
     async function initAuthSystem() {
         const supabase = await ensureSupabaseClient();
-        if (!supabase) return;
+        if (!supabase) {
+            resolvedAuthPayload = { user: null, profile: null, supabase: null };
+            resolveAuthReady(resolvedAuthPayload);
+            return;
+        }
 
         try {
             const { data: { user } } = await supabase.auth.getUser();
 
-            handleRouteProtection(user);
+            if (handleRouteProtection(user)) {
+                return;
+            }
 
+            let profile = null;
             if (user) {
-                const { data: profile } = await supabase
+                const { data: prof } = await supabase
                     .from('profiles')
-                    .select('username, avatar_url')
+                    .select('id, username, custom_id, avatar_url, school_code, checkin_count, last_checkin_date, role')
                     .eq('id', user.id)
                     .maybeSingle();
-
+                profile = prof || null;
                 updateHeaderSlot(user, profile);
-                await syncCloudData(supabase, user);
             } else {
                 updateHeaderSlot(null, null);
             }
+
+            resolvedAuthPayload = { user: user || null, profile, supabase };
+            resolveAuthReady(resolvedAuthPayload);
+
+            window.dispatchEvent(new CustomEvent('logic-auth-ready', {
+                detail: resolvedAuthPayload
+            }));
 
             supabase.auth.onAuthStateChange(async (event, session) => {
                 const currentUser = session ? session.user : null;
                 if (event === 'SIGNED_IN' && currentUser) {
                     const { data: prof } = await supabase
                         .from('profiles')
-                        .select('username, avatar_url')
+                        .select('id, username, custom_id, avatar_url, school_code, checkin_count, last_checkin_date, role')
                         .eq('id', currentUser.id)
                         .maybeSingle();
-
                     updateHeaderSlot(currentUser, prof);
-                    await syncCloudData(supabase, currentUser);
+                    resolvedAuthPayload = { user: currentUser, profile: prof || null, supabase };
+                    window.dispatchEvent(new CustomEvent('logic-auth-changed', { detail: resolvedAuthPayload }));
                 } else if (event === 'SIGNED_OUT') {
-                    clearUserProgressCache();
+                    cleanupLegacyUserStorage();
                     updateHeaderSlot(null, null);
+                    resolvedAuthPayload = { user: null, profile: null, supabase };
                     handleRouteProtection(null);
+                    window.dispatchEvent(new CustomEvent('logic-auth-changed', { detail: resolvedAuthPayload }));
                 }
             });
-
         } catch (e) {
             console.warn("驗證系統運行受限：", e);
+            resolvedAuthPayload = { user: null, profile: null, supabase };
+            resolveAuthReady(resolvedAuthPayload);
         }
     }
 
@@ -662,6 +604,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         injectHeader();
+        setupSmartLoaderWatcher();
         initAuthSystem();
     });
 })();

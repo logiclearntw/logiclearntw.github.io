@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="管理您的英文學習書架與教材，支援多書架切換與多樣化測驗。">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
     <title>學習教材與書架｜樂知學</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/components/header.css">
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 英文教材與書架 (對齊全新獨立資料表架構)
+           樂知學 - 英文教材與書架 (100% 純雲端資料庫版)
            ========================================================= */
 
         :root {
@@ -122,10 +126,10 @@
 
         .shelf-tab.add-tab {
             color: var(--subject-color);
-            border-style: dashed;
-            background: transparent;
+            border-color: var(--subject-border);
+            background: var(--subject-light);
         }
-        .shelf-tab.add-tab:hover { background: var(--subject-light); }
+        .shelf-tab.add-tab:hover { background: #dbeafe; }
 
         /* --- 教材群組與網格 --- */
         .materials-container { padding-bottom: 140px; }
@@ -170,13 +174,8 @@
             color: var(--color-text-muted);
         }
 
-        .version-heading:hover .version-chevron {
-            color: var(--subject-color);
-        }
-
-        .version-group.collapsed .version-chevron {
-            transform: rotate(-90deg);
-        }
+        .version-heading:hover .version-chevron { color: var(--subject-color); }
+        .version-group.collapsed .version-chevron { transform: rotate(-90deg); }
 
         .version-count-badge {
             font-size: 11.5px;
@@ -187,9 +186,7 @@
             border-radius: 999px;
         }
 
-        .version-group.collapsed .lesson-grid {
-            display: none !important;
-        }
+        .version-group.collapsed .lesson-grid { display: none !important; }
 
         .btn-select-group {
             background: transparent; border: 1px solid transparent;
@@ -209,7 +206,6 @@
             gap: 14px;
         }
 
-        /* 現代課程卡片 */
         .lesson-card {
             background: var(--color-surface);
             border: 1.5px solid var(--color-border);
@@ -279,13 +275,12 @@
         }
         .shelf-picker button:hover { background: var(--subject-light); color: var(--subject-color); }
 
-        /* 內容標籤列 */
         .content-pills {
             display: flex;
             gap: 6px;
             margin-top: auto;
-            padding-top: 8px;
-            border-top: 1px dashed var(--color-border);
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
             flex-wrap: wrap;
         }
 
@@ -299,15 +294,8 @@
             opacity: 0.4;
             transition: var(--transition-fast);
         }
-        .pill.active {
-            opacity: 1;
-            background: #e2e8f0;
-            color: #475569;
-        }
-        .lesson-card.selected .pill.active {
-            background: #bfdbfe;
-            color: #1e40af;
-        }
+        .pill.active { opacity: 1; background: #e2e8f0; color: #475569; }
+        .lesson-card.selected .pill.active { background: #bfdbfe; color: #1e40af; }
 
         /* --- 底部懸浮操作列 --- */
         .action-bar-wrapper {
@@ -373,18 +361,9 @@
             background: var(--subject-light);
         }
 
-        .btn-test {
-            background: var(--subject-color);
-            color: #fff;
-            border-color: var(--subject-color);
-        }
-        .btn-test:not(:disabled):hover {
-            background: var(--color-primary-dark);
-            border-color: var(--color-primary-dark);
-            color: #fff;
-        }
+        .btn-test { background: var(--subject-color); color: #fff; border-color: var(--subject-color); }
+        .btn-test:not(:disabled):hover { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #fff; }
 
-        /* 測驗下拉選單 */
         .test-dropdown {
             position: absolute; bottom: calc(100% + 14px); right: 0;
             background: #fff; border: 1px solid var(--color-border); border-radius: 16px;
@@ -403,32 +382,47 @@
         .dropdown-item svg {
             width: 16px !important;
             height: 16px !important;
-            min-width: 16px !important;
-            min-height: 16px !important;
             stroke: currentColor;
             fill: none;
             stroke-width: 2.2px;
-            stroke-linecap: round;
-            stroke-linejoin: round;
             flex-shrink: 0;
         }
         .dropdown-item:disabled { color: var(--color-text-muted); cursor: not-allowed; opacity: 0.4; }
         .dropdown-item:not(:disabled):hover { background: var(--subject-light); color: var(--subject-color); }
 
-        /* 狀態與空狀態 */
+        /* 簽到卡 DNA 空白／未登入狀態 */
         .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
         .empty-state {
-            background: var(--color-surface); border: 2px dashed var(--color-border); 
-            border-radius: var(--radius-large); margin-bottom: 30px;
-            padding: 70px 20px; text-align: center; display: none;
-            flex-direction: column; align-items: center; justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            margin-bottom: 30px;
+            padding: 68px 24px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             box-shadow: var(--shadow-small);
         }
-        .empty-state svg { color: var(--color-text-muted); margin-bottom: 14px; stroke-width: 1.5; }
-        .empty-state h3 { font-size: 18px; color: var(--color-text); margin: 0 0 6px; font-weight: 800; }
-        .empty-state p { font-size: 14px; margin-bottom: 20px; color: var(--color-text-secondary); }
+        .empty-state::before {
+            content: ""; position: absolute; top: -50px; right: -45px;
+            width: 170px; height: 170px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .empty-state::after {
+            content: ""; position: absolute; bottom: -60px; left: -50px;
+            width: 180px; height: 180px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035); pointer-events: none;
+        }
+        .empty-state svg { color: var(--subject-color); margin-bottom: 14px; stroke-width: 1.8; position: relative; z-index: 1; }
+        .empty-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 6px; font-weight: 850; position: relative; z-index: 1; }
+        .empty-state p { font-size: 14px; margin: 0 0 22px; color: var(--color-text-secondary); position: relative; z-index: 1; }
+        .empty-state .btn-download { position: relative; z-index: 1; }
 
         /* Toggle Switch */
         .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
@@ -438,7 +432,7 @@
         input:checked + .slider { background-color: var(--subject-color); }
         input:checked + .slider:before { transform: translateX(16px); }
 
-        /* --- 自訂互動視窗 (Logic Modal) --- */
+        /* 自訂互動視窗 (Logic Modal) */
         .logic-modal-overlay {
             position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
             backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -459,7 +453,6 @@
             transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
-
         .logic-modal-card::before {
             content: ""; position: absolute; top: -50px; right: -50px;
             width: 150px; height: 150px; border-radius: 50%;
@@ -479,7 +472,7 @@
             margin-bottom: 16px; transform: rotate(-5deg);
         }
         .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
-        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
         .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
 
         .logic-modal-input-wrap { width: 100%; margin-bottom: 24px; }
@@ -494,19 +487,14 @@
         .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
         .btn-modal-cancel {
             flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
-            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer;
         }
-        .btn-modal-cancel:hover { background: #e2e8f0; color: var(--color-text); }
         .btn-modal-confirm {
             flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: var(--color-primary); color: #fff; font-size: 14px;
-            font-weight: 750; cursor: pointer; transition: var(--transition-fast);
+            background: var(--color-primary); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer;
             box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2);
         }
-        .btn-modal-confirm:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
         .btn-modal-confirm.danger { background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
-        .btn-modal-confirm.danger:hover { background: #dc2626; }
 
         @media (max-width: 768px) {
             .action-bar-wrapper {
@@ -530,18 +518,18 @@
     <header class="site-header" data-subtitle="教材與書架" data-back-url="index.html"></header>
 
     <main class="site-main page-container">
-        <div class="page-header">
+        <div class="page-header" id="page-header-bar">
             <div class="page-title">
                 <h1>我的英文書架</h1>
-                <p>管理您的個人化書架；開啟管理模式，可將已下載課程加入任意書架。</p>
+                <p>管理您的雲端個人化書架；開啟管理模式，可將已下載課程加入任意書架。</p>
             </div>
-            <a href="materials/download.html" class="btn-download">
+            <a href="materials/download.html" class="btn-download" id="top-dl-link">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 前往下載中心
             </a>
         </div>
 
-        <div class="shelf-nav-card">
+        <div class="shelf-nav-card" id="shelf-nav-card" style="display: none;">
             <div class="shelf-nav-header">
                 <div class="shelf-nav-title">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -557,14 +545,27 @@
 
         <div id="loading-state" class="status-state">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
-            <div>正在載入您的書架與教材...</div>
+            <div>正在同步您的雲端書架與教材...</div>
+        </div>
+
+        <!-- 未登入提示狀態 -->
+        <div id="login-required-state" class="empty-state">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <h3>登入以開啟個人書架</h3>
+            <p>您的下載課程與書架分類皆安全儲存於雲端帳號，請先登入後查看或管理。</p>
+            <a href="../auth/login.html" class="btn-download" style="background: var(--color-primary); color: #fff; border-color: var(--color-primary);">
+                前往登入帳號
+            </a>
         </div>
         
         <div id="empty-state" class="empty-state">
-            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
             <h3>書架目前是空的</h3>
             <p>請先前往下載中心獲取您想學習的單字與課文教材。</p>
-            <a href="materials/download.html" class="btn-download" style="background: var(--color-primary); color: #fff;">
+            <a href="materials/download.html" class="btn-download" style="background: var(--color-primary); color: #fff; border-color: var(--color-primary);">
                 立即前往下載中心
             </a>
         </div>
@@ -595,7 +596,6 @@
                 <span>測驗</span>
             </button>
 
-            <!-- 測驗下拉選單 -->
             <div id="test-dropdown" class="test-dropdown">
                 <button class="dropdown-item" id="menu-quiz" disabled onclick="navigate('materials/quiz.html')">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -686,16 +686,10 @@
                     cancelBtn.onclick = null;
                 };
 
-                cancelBtn.onclick = () => {
-                    cleanup();
-                    if (options.onCancel) options.onCancel();
-                };
-
+                cancelBtn.onclick = () => { cleanup(); if (options.onCancel) options.onCancel(); };
                 confirmBtn.onclick = () => {
                     cleanup();
-                    if (options.onConfirm) {
-                        options.onConfirm(options.type === 'prompt' ? input.value : null);
-                    }
+                    if (options.onConfirm) options.onConfirm(options.type === 'prompt' ? input.value : null);
                 };
 
                 overlay.style.display = 'flex';
@@ -707,16 +701,15 @@
         const state = {
             shelves: [],         
             activeShelfId: 'all',
-            downloads: [],       // 儲存課程 ID 陣列
-            allLessons: [],      // 完整課程資料集 (english_lessons + english_sources)
+            downloads: [],       
+            allLessons: [],      
             selectedIds: new Set(),
             isManageMode: false,
-            isLoading: true,
             collapsedSources: new Set()
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            initStorage();
+            sessionStorage.removeItem('logic_learn_active_selection');
             initData();
             
             document.addEventListener('click', (e) => {
@@ -728,93 +721,78 @@
             });
         });
 
-        // 取出課程 ID 輔助函式
         function getCourseId(item) {
             if (!item) return null;
             if (typeof item === 'string') return item;
             return item.id || item.lesson_id || null;
         }
 
-        function initStorage() {
-            sessionStorage.removeItem('logic_learn_active_selection');
-
-            const rawDownloads = JSON.parse(localStorage.getItem('logic_learn_english_downloads') || '[]');
-            state.downloads = rawDownloads.map(getCourseId).filter(Boolean);
-
-            const rawShelves = JSON.parse(localStorage.getItem('logic_learn_course_shelves') || '[]');
-            if (rawShelves.length === 0) {
-                state.shelves = [{ id: 's_default', name: '預設書架', courses: state.downloads }];
-            } else {
-                state.shelves = rawShelves.map(s => ({
-                    ...s,
-                    courses: Array.isArray(s.courses) ? s.courses.map(getCourseId).filter(Boolean) : []
-                }));
-            }
-
-            persistDownloads();
-            saveShelves();
-        }
-
-        function persistDownloads() {
-            localStorage.setItem('logic_learn_english_downloads', JSON.stringify(state.downloads));
-            syncToCloud();
-        }
-
-        function saveShelves() {
-            localStorage.setItem('logic_learn_course_shelves', JSON.stringify(state.shelves));
-            syncToCloud();
-        }
-
-        async function syncToCloud() {
-            if (!window.supabaseClient) return;
+        async function persistToCloud(includeDownloads = false) {
+            const patch = { english_shelves: state.shelves };
+            if (includeDownloads) patch.english_downloads = state.downloads;
             try {
-                const { data: { user } } = await window.supabaseClient.auth.getUser();
-                if (user) {
-                    await window.supabaseClient.from('user_progress').upsert({
-                        user_id: user.id,
-                        english_downloads: state.downloads,
-                        english_shelves: state.shelves,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'user_id' });
-                }
+                await window.LogicDB.updateProgress(patch);
             } catch (err) {
-                console.error("雲端同步失敗", err);
+                console.error("雲端同步失敗:", err);
+                LogicModal.show({
+                    type: 'danger',
+                    title: '儲存失敗',
+                    desc: '無法將變更同步至資料庫，請檢查網路連線。',
+                    showCancel: false
+                });
             }
         }
 
         async function initData() {
-            if (state.downloads.length === 0) {
-                state.allLessons = [];
-                state.selectedIds.clear();
-                document.getElementById('loading-state').style.display = 'none';
-                document.getElementById('empty-state').style.display = 'flex';
-                document.getElementById('materials-container').style.display = 'none';
-                renderTabs();
-                updateActionBar();
-                return;
-            }
-
             try {
-                if (!window.supabaseClient) {
-                    throw new Error("Supabase 客戶端尚未初始化。");
+                const auth = await window.LogicAuth.ready();
+                if (!auth.user) {
+                    document.getElementById('loading-state').style.display = 'none';
+                    document.getElementById('top-dl-link').style.display = 'none';
+                    document.getElementById('login-required-state').style.display = 'flex';
+                    return;
                 }
 
-                // 查詢全新獨立表：english_sources 與 english_lessons
-                const [sourcesRes, lessonsRes] = await Promise.all([
-                    window.supabaseClient.from('english_sources').select('*'),
-                    window.supabaseClient.from('english_lessons').select('*').eq('is_published', true)
+                const [progress, sourcesRes, lessonsRes] = await Promise.all([
+                    window.LogicDB.getProgress(),
+                    auth.supabase.from('english_sources').select('*'),
+                    auth.supabase.from('english_lessons').select('*').eq('is_published', true)
                 ]);
 
                 if (sourcesRes.error) throw sourcesRes.error;
                 if (lessonsRes.error) throw lessonsRes.error;
 
+                const rawDownloads = Array.isArray(progress?.english_downloads) ? progress.english_downloads : [];
+                state.downloads = Array.from(new Set(rawDownloads.map(getCourseId).filter(Boolean)));
+
+                const rawShelves = Array.isArray(progress?.english_shelves) ? progress.english_shelves : [];
+                if (rawShelves.length === 0) {
+                    state.shelves = [{ id: 's_default', name: '預設書架', courses: [] }];
+                } else {
+                    state.shelves = rawShelves.map(s => ({
+                        ...s,
+                        courses: Array.isArray(s.courses) ? s.courses.map(getCourseId).filter(Boolean) : []
+                    }));
+                }
+
+                document.getElementById('shelf-nav-card').style.display = 'block';
+
+                if (state.downloads.length === 0) {
+                    state.allLessons = [];
+                    state.selectedIds.clear();
+                    document.getElementById('loading-state').style.display = 'none';
+                    document.getElementById('empty-state').style.display = 'flex';
+                    document.getElementById('materials-container').style.display = 'none';
+                    renderTabs();
+                    updateActionBar();
+                    return;
+                }
+
                 const sourcesMap = new Map((sourcesRes.data || []).map(s => [s.id, s.name]));
-                const dbLessons = lessonsRes.data || [];
                 const downloadSet = new Set(state.downloads);
 
-                // 組織對應結構
                 state.allLessons = [];
-                dbLessons.forEach(l => {
+                (lessonsRes.data || []).forEach(l => {
                     if (downloadSet.has(l.id)) {
                         state.allLessons.push({
                             id: l.id,
@@ -830,21 +808,19 @@
                     }
                 });
 
-                // 排序：先依版本名稱，再依課號自然排序
                 state.allLessons.sort((a, b) => {
                     const srcCmp = a.sourceName.localeCompare(b.sourceName, 'zh-Hant');
                     if (srcCmp !== 0) return srcCmp;
                     return a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true });
                 });
 
-                state.isLoading = false;
                 renderTabs();
                 renderUI();
                 updateActionBar();
 
             } catch (e) {
                 console.error("資料載入失敗", e);
-                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${e.message || "教材資料庫連線失敗。"}</span>`;
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${escapeHtml(e.message || "教材資料庫連線失敗。")}</span>`;
             }
         }
 
@@ -861,7 +837,7 @@
             state.shelves.forEach(s => {
                 const tab = document.createElement('div');
                 tab.className = `shelf-tab ${state.activeShelfId === s.id ? 'active' : ''}`;
-                tab.innerHTML = `<span>${escapeHtml(s.name)}</span>${state.isManageMode ? ' <small style="opacity:0.7">✎</small>' : ''}`;
+                tab.innerHTML = `<span>${escapeHtml(s.name)}</span>${state.isManageMode ? ' <small style="opacity:0.7">編輯</small>' : ''}`;
                 tab.onclick = () => state.isManageMode ? editShelfName(s) : switchShelf(s.id);
                 root.appendChild(tab);
             });
@@ -875,10 +851,10 @@
                     title: '新增書架',
                     desc: '請為您的新書架命名：',
                     confirmText: '建立',
-                    onConfirm: (name) => {
+                    onConfirm: async (name) => {
                         if (name && name.trim()) {
                             state.shelves.push({ id: 's_' + Date.now(), name: name.trim(), courses: [] });
-                            saveShelves();
+                            await persistToCloud(false);
                             renderTabs();
                         }
                     }
@@ -902,18 +878,19 @@
                 desc: '請輸入新的書架名稱，若留空則會刪除此書架。',
                 defaultVal: shelf.name,
                 confirmText: '儲存',
-                onConfirm: (newName) => {
-                    if (newName === '') {
+                onConfirm: async (newName) => {
+                    if (newName === null) return;
+                    if (newName.trim() === '') {
                         if (state.shelves.length <= 1) {
                             LogicModal.show({ title: '無法刪除', desc: '至少需保留一個書架！', showCancel: false });
                             return;
                         }
                         state.shelves = state.shelves.filter(s => s.id !== shelf.id);
                         state.activeShelfId = 'all';
-                    } else if (newName) {
+                    } else {
                         shelf.name = newName.trim();
                     }
-                    saveShelves();
+                    await persistToCloud(false);
                     renderTabs();
                     renderUI();
                 }
@@ -937,6 +914,8 @@
                 return;
             }
 
+            emptyState.style.display = 'none';
+
             let activeCourses = state.allLessons;
             if (state.activeShelfId !== 'all') {
                 const currentShelf = state.shelves.find(s => s.id === state.activeShelfId);
@@ -953,7 +932,6 @@
             container.style.display = 'block';
             container.innerHTML = '';
 
-            // 按版本分組
             const groupedMap = new Map();
             activeCourses.forEach(c => {
                 if (!groupedMap.has(c.sourceName)) groupedMap.set(c.sourceName, []);
@@ -1038,7 +1016,7 @@
                     removeButton.type = 'button';
                     removeButton.title = state.activeShelfId === 'all' ? '刪除下載課程' : '從此書架移除';
                     removeButton.setAttribute('aria-label', `移除 ${data.sourceName} ${data.unit_name || ''}`);
-                    removeButton.textContent = '✕';
+                    removeButton.textContent = '×';
                     removeButton.addEventListener('click', event => removeCourse(data, event));
                     cardActions.appendChild(removeButton);
 
@@ -1052,23 +1030,15 @@
         }
 
         function toggleCollapseGroup(sourceName) {
-            if (state.collapsedSources.has(sourceName)) {
-                state.collapsedSources.delete(sourceName);
-            } else {
-                state.collapsedSources.add(sourceName);
-            }
+            if (state.collapsedSources.has(sourceName)) state.collapsedSources.delete(sourceName);
+            else state.collapsedSources.add(sourceName);
             const groupEl = document.getElementById(`group-${sourceName}`);
-            if (groupEl) {
-                groupEl.classList.toggle('collapsed', state.collapsedSources.has(sourceName));
-            }
+            if (groupEl) groupEl.classList.toggle('collapsed', state.collapsedSources.has(sourceName));
         }
 
         function toggleLesson(id) {
-            if (state.selectedIds.has(id)) {
-                state.selectedIds.delete(id);
-            } else {
-                state.selectedIds.add(id);
-            }
+            if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+            else state.selectedIds.add(id);
             updateCardVisual(id);
             updateActionBar();
         }
@@ -1086,11 +1056,8 @@
             const allSelected = sourceLessons.every(l => state.selectedIds.has(l.id));
             
             sourceLessons.forEach(l => {
-                if (allSelected) {
-                    state.selectedIds.delete(l.id);
-                } else {
-                    state.selectedIds.add(l.id);
-                }
+                if (allSelected) state.selectedIds.delete(l.id);
+                else state.selectedIds.add(l.id);
                 updateCardVisual(l.id);
             });
             updateActionBar();
@@ -1099,14 +1066,10 @@
         function updateCardVisual(id) {
             const card = document.getElementById(`card-${id}`);
             if (!card) return;
-            if (state.selectedIds.has(id)) {
-                card.classList.add('selected');
-            } else {
-                card.classList.remove('selected');
-            }
+            card.classList.toggle('selected', state.selectedIds.has(id));
         }
 
-        function removeCourse(data, e) {
+        async function removeCourse(data, e) {
             e.stopPropagation();
             const displayLabel = `${data.sourceName} ${data.unit_name || ''}`.trim();
 
@@ -1114,18 +1077,18 @@
                 LogicModal.show({
                     type: 'danger',
                     title: '刪除下載課程',
-                    desc: `確定要刪除已下載的 <strong>${escapeHtml(displayLabel)}</strong> 嗎？<br>這將會從所有書架中一併移除。`,
+                    desc: `確定要刪除已下載的 <strong>${escapeHtml(displayLabel)}</strong> 嗎？<br>這將會從所有雲端書架中一併移除。`,
                     confirmText: '確認刪除',
-                    onConfirm: () => {
+                    onConfirm: async () => {
                         state.downloads = state.downloads.filter(id => id !== data.id);
                         state.shelves.forEach(shelf => {
                             shelf.courses = shelf.courses.filter(id => id !== data.id);
                         });
-                        persistDownloads();
+                        state.allLessons = state.allLessons.filter(l => l.id !== data.id);
                         state.selectedIds.delete(data.id);
-                        saveShelves();
+                        await persistToCloud(true);
                         updateActionBar();
-                        initData();
+                        renderUI();
                     }
                 });
             } else {
@@ -1134,7 +1097,7 @@
                     currentShelf.courses = (currentShelf.courses || []).filter(id => id !== data.id);
                 }
                 state.selectedIds.delete(data.id);
-                saveShelves();
+                await persistToCloud(false);
                 updateActionBar();
                 renderUI();
             }
@@ -1165,10 +1128,10 @@
                 const option = document.createElement('button');
                 option.type = 'button';
                 option.textContent = shelf.name;
-                option.addEventListener('click', event => {
+                option.addEventListener('click', async event => {
                     event.stopPropagation();
                     shelf.courses.push(course.id);
-                    saveShelves();
+                    await persistToCloud(false);
                     renderUI();
                 });
                 picker.appendChild(option);
@@ -1218,7 +1181,6 @@
 
         function navigate(page) {
             if (state.selectedIds.size === 0) return;
-            // 完整打包選取的課程資訊供內頁使用 (同時支援新版 id 與舊版 source/lesson)
             const selectedArr = Array.from(state.selectedIds).map(id => {
                 const item = state.allLessons.find(l => l.id === id);
                 return {

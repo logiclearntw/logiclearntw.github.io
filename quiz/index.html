@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="樂知學全科測驗中心，集中管理英文單字、克漏字、翻譯與國文註釋測驗，隨時檢測學習成果。">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
     <title>測驗中心｜樂知學</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/components/header.css">
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 全科測驗中心 (quiz/index.html)
+           樂知學 - 全科測驗中心 (100% 純雲端資料庫版)
            ========================================================= */
 
         :root {
@@ -109,11 +113,7 @@
             letter-spacing: -0.02em;
         }
 
-        .hero-desc {
-            margin: 0;
-            font-size: 14px;
-            color: var(--color-text-secondary);
-        }
+        .hero-desc { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
 
         .hero-stats-row {
             position: relative;
@@ -155,12 +155,7 @@
         .hero-stat-box.cn .stat-num { color: var(--subject-cn); }
         .hero-stat-box.mistakes .stat-num { color: var(--danger-color); }
 
-        .stat-label {
-            font-size: 11.5px;
-            font-weight: 750;
-            color: var(--color-text-muted);
-            margin-top: 4px;
-        }
+        .stat-label { font-size: 11.5px; font-weight: 750; color: var(--color-text-muted); margin-top: 4px; }
 
         /* --- 2. 學科篩選列 --- */
         .filter-bar {
@@ -231,11 +226,7 @@
             gap: 14px;
         }
 
-        .module-title-group {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+        .module-title-group { display: flex; align-items: center; gap: 14px; }
 
         .module-icon-box {
             width: 48px;
@@ -273,12 +264,7 @@
             line-height: 1.3;
         }
 
-        .module-title-text p {
-            margin: 0;
-            font-size: 13px;
-            color: var(--color-text-secondary);
-            line-height: 1.45;
-        }
+        .module-title-text p { margin: 0; font-size: 13px; color: var(--color-text-secondary); line-height: 1.45; }
 
         .module-badge {
             font-size: 11px;
@@ -296,7 +282,6 @@
             color: var(--subject-cn);
         }
 
-        /* 課程範圍選取區 */
         .scope-selector-box {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -314,12 +299,7 @@
             gap: 8px;
         }
 
-        .scope-box-label {
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--color-text-muted);
-            letter-spacing: 0.03em;
-        }
+        .scope-box-label { font-size: 12px; font-weight: 800; color: var(--color-text-muted); letter-spacing: 0.03em; }
 
         .btn-mini-select-all {
             background: transparent;
@@ -360,26 +340,10 @@
             white-space: nowrap;
         }
 
-        .lesson-chip:hover {
-            border-color: var(--subject-en);
-            color: var(--subject-en);
-        }
-
-        .lesson-chip.selected {
-            background: var(--subject-en);
-            border-color: var(--subject-en);
-            color: #fff;
-        }
-
-        .theme-cn .lesson-chip:hover {
-            border-color: var(--subject-cn);
-            color: var(--subject-cn);
-        }
-        .theme-cn .lesson-chip.selected {
-            background: var(--subject-cn);
-            border-color: var(--subject-cn);
-            color: #fff;
-        }
+        .lesson-chip:hover { border-color: var(--subject-en); color: var(--subject-en); }
+        .lesson-chip.selected { background: var(--subject-en); border-color: var(--subject-en); color: #fff; }
+        .theme-cn .lesson-chip:hover { border-color: var(--subject-cn); color: var(--subject-cn); }
+        .theme-cn .lesson-chip.selected { background: var(--subject-cn); border-color: var(--subject-cn); color: #fff; }
 
         .scope-empty-msg {
             font-size: 13px;
@@ -392,31 +356,13 @@
             flex-wrap: wrap;
         }
 
-        .link-goto-dl {
-            color: var(--subject-en);
-            font-weight: 800;
-            font-size: 12.5px;
-            text-decoration: none;
-        }
+        .link-goto-dl { color: var(--subject-en); font-weight: 800; font-size: 12.5px; text-decoration: none; }
         .link-goto-dl:hover { text-decoration: underline; }
         .theme-cn .link-goto-dl { color: var(--subject-cn); }
 
-        /* 國文測驗額外設定列 */
-        .cn-quiz-options-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+        .cn-quiz-options-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
-        .mini-seg-group {
-            display: flex;
-            background: #f1f5f9;
-            padding: 3px;
-            border-radius: 8px;
-            gap: 2px;
-        }
+        .mini-seg-group { display: flex; background: #f1f5f9; padding: 3px; border-radius: 8px; gap: 2px; }
 
         .btn-mini-seg {
             border: none;
@@ -429,11 +375,7 @@
             cursor: pointer;
             transition: var(--transition-fast);
         }
-        .btn-mini-seg.active {
-            background: #fff;
-            color: var(--subject-cn);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-        }
+        .btn-mini-seg.active { background: #fff; color: var(--subject-cn); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
 
         .module-footer {
             display: flex;
@@ -444,11 +386,7 @@
             border-top: 1px solid #f1f5f9;
         }
 
-        .module-status-text {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--color-text-muted);
-        }
+        .module-status-text { font-size: 12.5px; font-weight: 700; color: var(--color-text-muted); }
 
         .btn-start-module {
             display: inline-flex;
@@ -474,46 +412,14 @@
             box-shadow: 0 6px 16px rgba(11, 118, 209, 0.28);
         }
 
-        .btn-start-module:disabled {
-            background: #e2e8f0;
-            color: #94a3b8;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
+        .btn-start-module:disabled { background: #e2e8f0; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+        .btn-start-module svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+        .theme-cn .btn-start-module { background: var(--subject-cn); box-shadow: 0 4px 12px rgba(209, 106, 93, 0.2); }
+        .theme-cn .btn-start-module:hover:not(:disabled) { background: var(--subject-cn-dark); box-shadow: 0 6px 16px rgba(209, 106, 93, 0.28); }
 
-        .btn-start-module svg {
-            width: 16px !important;
-            height: 16px !important;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.2px;
-            flex-shrink: 0;
-        }
-
-        .theme-cn .btn-start-module {
-            background: var(--subject-cn);
-            box-shadow: 0 4px 12px rgba(209, 106, 93, 0.2);
-        }
-        .theme-cn .btn-start-module:hover:not(:disabled) {
-            background: var(--subject-cn-dark);
-            box-shadow: 0 6px 16px rgba(209, 106, 93, 0.28);
-        }
-
-        /* --- 4. 內建國文註釋測驗舞台 (CN Quiz Stage) --- */
-        .cn-quiz-stage {
-            display: none;
-            max-width: 680px;
-            margin: 0 auto;
-        }
-
-        .quiz-hud {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-
+        /* --- 4. 內建國文註釋測驗舞台 --- */
+        .cn-quiz-stage { display: none; max-width: 680px; margin: 0 auto; }
+        .quiz-hud { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
         .hud-progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
         .hud-progress-labels { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 750; color: var(--color-text-secondary); }
         .hud-progress-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
@@ -553,44 +459,19 @@
         }
 
         .stage-q-type {
-            font-size: 11.5px;
-            font-weight: 800;
-            color: var(--subject-cn);
-            background: var(--subject-cn-light);
-            border: 1px solid var(--subject-cn-border);
-            padding: 3px 10px;
-            border-radius: 999px;
-            margin-bottom: 14px;
-            position: relative;
-            z-index: 1;
+            font-size: 11.5px; font-weight: 800; color: var(--subject-cn);
+            background: var(--subject-cn-light); border: 1px solid var(--subject-cn-border);
+            padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; position: relative; z-index: 1;
         }
 
         .stage-q-title {
-            font-size: 24px;
-            font-weight: 850;
-            color: var(--color-text);
-            margin: 0;
-            line-height: 1.5;
-            position: relative;
-            z-index: 1;
-            word-break: break-word;
+            font-size: 24px; font-weight: 850; color: var(--color-text);
+            margin: 0; line-height: 1.5; position: relative; z-index: 1; word-break: break-word;
         }
 
-        .stage-q-source {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--color-text-muted);
-            margin-top: 10px;
-            position: relative;
-            z-index: 1;
-        }
+        .stage-q-source { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-top: 10px; position: relative; z-index: 1; }
 
-        .option-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
+        .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
 
         .option-tile {
             background: var(--color-surface);
@@ -615,27 +496,13 @@
             box-shadow: var(--shadow-medium);
         }
 
-        .option-text {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--color-text);
-            line-height: 1.5;
-            word-break: break-word;
-        }
+        .option-text { font-size: 14.5px; font-weight: 700; color: var(--color-text); line-height: 1.5; word-break: break-word; }
 
         .option-key-badge {
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--color-text-muted);
-            background: #f1f5f9;
-            border: 1px solid #e2e8f0;
-            width: 22px;
-            height: 22px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+            font-size: 11px; font-weight: 800; color: var(--color-text-muted);
+            background: #f1f5f9; border: 1px solid #e2e8f0;
+            width: 22px; height: 22px; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
 
         .option-tile.correct { border-color: var(--success-color) !important; background: var(--success-light) !important; }
@@ -659,15 +526,10 @@
 
         /* --- 5. 國文測驗結算儀表板 --- */
         .cn-result-card {
-            display: none;
-            max-width: 600px;
-            margin: 0 auto;
-            background: var(--color-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-large);
-            padding: 36px 28px;
-            box-shadow: var(--shadow-small);
-            text-align: center;
+            display: none; max-width: 600px; margin: 0 auto;
+            background: var(--color-surface); border: 1px solid var(--color-border);
+            border-radius: var(--radius-large); padding: 36px 28px;
+            box-shadow: var(--shadow-small); text-align: center;
         }
 
         .result-score-ring {
@@ -693,6 +555,37 @@
         .btn-res-mistakes:hover { background: #fee2e2; }
         .btn-res-hub { grid-column: 1 / -1; background: var(--subject-cn); color: #fff; margin-top: 4px; }
         .btn-res-hub:hover { background: var(--subject-cn-dark); }
+
+        /* --- 未登入狀態卡 (簽到卡 DNA) --- */
+        .empty-prompt-state {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            padding: 72px 24px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-small);
+            max-width: 580px;
+            margin: 32px auto 0;
+        }
+        .empty-prompt-state::before {
+            content: ""; position: absolute; top: -50px; right: -45px;
+            width: 170px; height: 170px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.05); pointer-events: none;
+        }
+        .empty-prompt-state::after {
+            content: ""; position: absolute; bottom: -60px; left: -50px;
+            width: 180px; height: 180px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035); pointer-events: none;
+        }
+        .empty-prompt-state svg { color: var(--subject-en); margin-bottom: 16px; stroke-width: 1.8; position: relative; z-index: 1; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 850; position: relative; z-index: 1; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); position: relative; z-index: 1; }
 
         /* --- 自訂互動視窗 (Logic Modal) --- */
         .logic-modal-overlay {
@@ -735,14 +628,8 @@
         .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
         .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
         .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
-        .btn-logic-cancel {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer;
-        }
-        .btn-logic-confirm {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: var(--subject-en); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer;
-        }
+        .btn-logic-cancel { flex: 1; padding: 11px; border-radius: 10px; border: none; background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer; }
+        .btn-logic-confirm { flex: 1; padding: 11px; border-radius: 10px; border: none; background: var(--subject-en); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; }
         .btn-logic-confirm.danger { background: var(--danger-color); }
 
         .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
@@ -775,9 +662,21 @@
             <div>正在同步您的已收錄課程與測驗題庫...</div>
         </div>
 
+        <!-- 未登入提示 -->
+        <div id="login-required-state" class="empty-prompt-state">
+            <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <h3>登入以使用測驗中心</h3>
+            <p>您的下載課程與測驗錯題統計皆安全儲存於雲端帳號，請先登入後即可開始測驗。</p>
+            <a href="../auth/login.html" class="btn-start-module" style="text-decoration:none; position:relative; z-index:1;">
+                前往登入帳號
+            </a>
+        </div>
+
         <!-- 視圖一：測驗調度總覽 -->
         <div id="hub-view" style="display: none;">
-            <!-- 頂部總覽卡 -->
             <section class="quiz-hero-card">
                 <div class="hero-left">
                     <span class="hero-pill">學習成果檢測</span>
@@ -801,7 +700,6 @@
                 </div>
             </section>
 
-            <!-- 學科切換過濾 -->
             <div class="filter-bar">
                 <div class="subject-tabs">
                     <button type="button" class="btn-subj-tab active" onclick="filterSubject('all', this)">全部學科</button>
@@ -810,7 +708,6 @@
                 </div>
             </div>
 
-            <!-- 測驗模組網格 -->
             <div class="modules-grid">
                 <!-- 1. 英文單字綜合測驗 -->
                 <section class="quiz-module-card" data-subject="english">
@@ -1024,7 +921,6 @@
         </div>
     </div>
 
-    <!-- 核心腳本 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/supabase-config.js"></script>
     <script src="../js/utils.js"></script>
@@ -1087,7 +983,6 @@
             cnMode: 'mixed',
             cnCount: 10,
 
-            // 國文註釋測驗進行態
             cnPoolAll: [],
             cnQueue: [],
             cnIndex: 0,
@@ -1114,89 +1009,77 @@
 
         async function init() {
             try {
-                // 若用戶已登入且本機尚無暫存，先同步雲端進度
-                let enDownloadIds = JSON.parse(localStorage.getItem('logic_learn_english_downloads') || '[]').map(extractEnglishId).filter(Boolean);
-                let cnDownloadIds = JSON.parse(localStorage.getItem('logic_learn_chinese_downloads') || '[]').map(extractChineseId).filter(Boolean);
-                let mistakesList = JSON.parse(localStorage.getItem('english_mistakes') || '[]');
-
-                if (window.supabaseClient) {
-                    const { data: { user } } = await window.supabaseClient.auth.getUser();
-                    if (user) {
-                        const { data: prog } = await window.supabaseClient
-                            .from('user_progress')
-                            .select('english_downloads, chinese_downloads, english_mistakes')
-                            .eq('user_id', user.id)
-                            .maybeSingle();
-
-                        if (prog) {
-                            const cloudEn = Array.isArray(prog.english_downloads) ? prog.english_downloads.map(extractEnglishId).filter(Boolean) : [];
-                            const cloudCn = Array.isArray(prog.chinese_downloads) ? prog.chinese_downloads.map(extractChineseId).filter(Boolean) : [];
-                            enDownloadIds = Array.from(new Set([...enDownloadIds, ...cloudEn]));
-                            cnDownloadIds = Array.from(new Set([...cnDownloadIds, ...cloudCn]));
-
-                            if (Array.isArray(prog.english_mistakes)) {
-                                mistakesList = Array.from(new Set([...mistakesList, ...prog.english_mistakes]));
-                            }
-                        }
-                    }
-
-                    // 平行取得英文與國文已下載課次詳情
-                    const queries = [
-                        window.supabaseClient.from('english_sources').select('id, name'),
-                        window.supabaseClient.from('chinese_sources').select('id, name')
-                    ];
-
-                    if (enDownloadIds.length > 0) {
-                        queries.push(
-                            window.supabaseClient
-                                .from('english_lessons')
-                                .select('id, source_id, unit_name, title, vocabulary, cloze_data, translations')
-                                .in('id', enDownloadIds)
-                                .eq('is_published', true)
-                        );
-                    } else {
-                        queries.push(Promise.resolve({ data: [] }));
-                    }
-
-                    if (cnDownloadIds.length > 0) {
-                        queries.push(
-                            window.supabaseClient
-                                .from('chinese_lessons')
-                                .select('id, source_id, unit_name, title, annotations')
-                                .in('id', cnDownloadIds)
-                                .eq('is_published', true)
-                        );
-                    } else {
-                        queries.push(Promise.resolve({ data: [] }));
-                    }
-
-                    const [enSrcRes, cnSrcRes, enLesRes, cnLesRes] = await Promise.all(queries);
-
-                    const enSrcMap = new Map((enSrcRes.data || []).map(s => [s.id, s.name]));
-                    const cnSrcMap = new Map((cnSrcRes.data || []).map(s => [s.id, s.name]));
-
-                    state.enLessons = (enLesRes.data || []).map(l => ({
-                        id: l.id,
-                        source_id: l.source_id,
-                        sourceName: enSrcMap.get(l.source_id) || '英文教材',
-                        unit_name: l.unit_name || '',
-                        title: l.title || l.unit_name || '',
-                        vocabulary: Array.isArray(l.vocabulary) ? l.vocabulary : [],
-                        hasCloze: Boolean(l.cloze_data && Array.isArray(l.cloze_data.blanks) && l.cloze_data.blanks.length > 0),
-                        translationsCount: Array.isArray(l.translations) ? l.translations.length : 0
-                    })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
-
-                    state.cnLessons = (cnLesRes.data || []).map(l => ({
-                        id: l.id,
-                        source_id: l.source_id,
-                        sourceName: cnSrcMap.get(l.source_id) || '國文教材',
-                        unit_name: l.unit_name || '',
-                        title: l.title || l.unit_name || '',
-                        annotations: Array.isArray(l.annotations)
-                            ? l.annotations.filter(a => a && a.term && a.meaning)
-                            : []
-                    })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
+                const auth = await window.LogicAuth.ready();
+                if (!auth.user) {
+                    document.getElementById('loading-state').style.display = 'none';
+                    document.getElementById('login-required-state').style.display = 'flex';
+                    return;
                 }
+
+                const progress = await window.LogicDB.getProgress();
+                const enDownloadIds = Array.isArray(progress?.english_downloads)
+                    ? Array.from(new Set(progress.english_downloads.map(extractEnglishId).filter(Boolean)))
+                    : [];
+                const cnDownloadIds = Array.isArray(progress?.chinese_downloads)
+                    ? Array.from(new Set(progress.chinese_downloads.map(extractChineseId).filter(Boolean)))
+                    : [];
+                const mistakesList = Array.isArray(progress?.english_mistakes)
+                    ? progress.english_mistakes
+                    : (progress?.english_mistakes && typeof progress.english_mistakes === 'object' ? Object.values(progress.english_mistakes) : []);
+
+                const queries = [
+                    auth.supabase.from('english_sources').select('id, name'),
+                    auth.supabase.from('chinese_sources').select('id, name')
+                ];
+
+                if (enDownloadIds.length > 0) {
+                    queries.push(
+                        auth.supabase
+                            .from('english_lessons')
+                            .select('id, source_id, unit_name, title, vocabulary, cloze_data, translations')
+                            .in('id', enDownloadIds)
+                            .eq('is_published', true)
+                    );
+                } else {
+                    queries.push(Promise.resolve({ data: [] }));
+                }
+
+                if (cnDownloadIds.length > 0) {
+                    queries.push(
+                        auth.supabase
+                            .from('chinese_lessons')
+                            .select('id, source_id, unit_name, title, annotations')
+                            .in('id', cnDownloadIds)
+                            .eq('is_published', true)
+                    );
+                } else {
+                    queries.push(Promise.resolve({ data: [] }));
+                }
+
+                const [enSrcRes, cnSrcRes, enLesRes, cnLesRes] = await Promise.all(queries);
+
+                const enSrcMap = new Map((enSrcRes.data || []).map(s => [s.id, s.name]));
+                const cnSrcMap = new Map((cnSrcRes.data || []).map(s => [s.id, s.name]));
+
+                state.enLessons = (enLesRes.data || []).map(l => ({
+                    id: l.id,
+                    source_id: l.source_id,
+                    sourceName: enSrcMap.get(l.source_id) || '英文教材',
+                    unit_name: l.unit_name || '',
+                    title: l.title || l.unit_name || '',
+                    vocabulary: Array.isArray(l.vocabulary) ? l.vocabulary : [],
+                    hasCloze: Boolean(l.cloze_data && Array.isArray(l.cloze_data.blanks) && l.cloze_data.blanks.length > 0),
+                    translationsCount: Array.isArray(l.translations) ? l.translations.length : 0
+                })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
+
+                state.cnLessons = (cnLesRes.data || []).map(l => ({
+                    id: l.id,
+                    source_id: l.source_id,
+                    sourceName: cnSrcMap.get(l.source_id) || '國文教材',
+                    unit_name: l.unit_name || '',
+                    title: l.title || l.unit_name || '',
+                    annotations: Array.isArray(l.annotations) ? l.annotations.filter(a => a && a.term && a.meaning) : []
+                })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
 
                 document.getElementById('stat-en-count').textContent = state.enLessons.length;
                 document.getElementById('stat-cn-count').textContent = state.cnLessons.length;
@@ -1219,28 +1102,20 @@
             btn.classList.add('active');
 
             document.querySelectorAll('.quiz-module-card').forEach(card => {
-                if (subject === 'all' || card.dataset.subject === subject) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
+                card.style.display = (subject === 'all' || card.dataset.subject === subject) ? 'flex' : 'none';
             });
         }
 
         function renderAllModuleChips() {
-            // 1. 英文單字課次
             const vocabLessons = state.enLessons.filter(l => l.vocabulary.length > 0);
             renderChips('chips-en-vocab', vocabLessons, 'en-vocab', true, '../english/materials/download.html', '尚未下載含單字庫的英文課程');
 
-            // 2. 國文註釋課次
             const annoLessons = state.cnLessons.filter(l => l.annotations.length > 0);
             renderChips('chips-cn-anno', annoLessons, 'cn-anno', true, '../chinese/materials/download.html', '尚未下載含註釋的國文課程');
 
-            // 3. 英文克漏字課次
             const clozeLessons = state.enLessons.filter(l => l.hasCloze);
             renderChips('chips-en-cloze', clozeLessons, 'en-cloze', false, '../english/materials/download.html', '已下載課程中暫無克漏字題庫');
 
-            // 4. 英文翻譯課次
             const transLessons = state.enLessons.filter(l => l.translationsCount > 0);
             renderChips('chips-en-trans', transLessons, 'en-trans', false, '../english/materials/download.html', '已下載課程中暫無翻譯題庫');
 
@@ -1278,11 +1153,8 @@
                         if (targetSet.has(item.id)) targetSet.delete(item.id);
                         else targetSet.add(item.id);
                     } else {
-                        if (groupType === 'en-cloze') {
-                            state.selEnCloze = (state.selEnCloze === item.id) ? null : item.id;
-                        } else if (groupType === 'en-trans') {
-                            state.selEnTrans = (state.selEnTrans === item.id) ? null : item.id;
-                        }
+                        if (groupType === 'en-cloze') state.selEnCloze = (state.selEnCloze === item.id) ? null : item.id;
+                        else if (groupType === 'en-trans') state.selEnTrans = (state.selEnTrans === item.id) ? null : item.id;
                     }
                     syncChipVisuals(containerId, groupType, isMulti);
                     updateModuleStatuses();
@@ -1297,11 +1169,8 @@
             wrap.querySelectorAll('.lesson-chip').forEach(chip => {
                 const id = chip.dataset.id;
                 let selected = false;
-                if (isMulti) {
-                    selected = (groupType === 'en-vocab' ? state.selEnVocab : state.selCnAnno).has(id);
-                } else {
-                    selected = (groupType === 'en-cloze' ? state.selEnCloze : state.selEnTrans) === id;
-                }
+                if (isMulti) selected = (groupType === 'en-vocab' ? state.selEnVocab : state.selCnAnno).has(id);
+                else selected = (groupType === 'en-cloze' ? state.selEnCloze : state.selEnTrans) === id;
                 chip.classList.toggle('selected', selected);
             });
         }
@@ -1309,65 +1178,39 @@
         function toggleSelectAll(groupType) {
             if (groupType === 'en-vocab') {
                 const vocabLessons = state.enLessons.filter(l => l.vocabulary.length > 0);
-                if (state.selEnVocab.size === vocabLessons.length) {
-                    state.selEnVocab.clear();
-                } else {
-                    vocabLessons.forEach(l => state.selEnVocab.add(l.id));
-                }
+                if (state.selEnVocab.size === vocabLessons.length) state.selEnVocab.clear();
+                else vocabLessons.forEach(l => state.selEnVocab.add(l.id));
                 syncChipVisuals('chips-en-vocab', 'en-vocab', true);
             } else if (groupType === 'cn-anno') {
                 const annoLessons = state.cnLessons.filter(l => l.annotations.length > 0);
-                if (state.selCnAnno.size === annoLessons.length) {
-                    state.selCnAnno.clear();
-                } else {
-                    annoLessons.forEach(l => state.selCnAnno.add(l.id));
-                }
+                if (state.selCnAnno.size === annoLessons.length) state.selCnAnno.clear();
+                else annoLessons.forEach(l => state.selCnAnno.add(l.id));
                 syncChipVisuals('chips-cn-anno', 'cn-anno', true);
             }
             updateModuleStatuses();
         }
 
         function updateModuleStatuses() {
-            // 1. 英文單字
             const enVocabCount = state.selEnVocab.size;
             let totalWords = 0;
-            state.enLessons.forEach(l => {
-                if (state.selEnVocab.has(l.id)) totalWords += l.vocabulary.length;
-            });
-            document.getElementById('status-en-vocab').textContent = enVocabCount > 0
-                ? `已選 ${enVocabCount} 課 · 共 ${totalWords} 個單字`
-                : '尚未選取課次';
+            state.enLessons.forEach(l => { if (state.selEnVocab.has(l.id)) totalWords += l.vocabulary.length; });
+            document.getElementById('status-en-vocab').textContent = enVocabCount > 0 ? `已選 ${enVocabCount} 課 · 共 ${totalWords} 個單字` : '尚未選取課次';
             document.getElementById('start-en-vocab').disabled = enVocabCount === 0;
 
-            // 2. 國文註釋
             const cnAnnoCount = state.selCnAnno.size;
             let totalAnnos = 0;
-            state.cnLessons.forEach(l => {
-                if (state.selCnAnno.has(l.id)) totalAnnos += l.annotations.length;
-            });
-            document.getElementById('status-cn-anno').textContent = cnAnnoCount > 0
-                ? `已選 ${cnAnnoCount} 課 · 共 ${totalAnnos} 則註釋`
-                : '尚未選取課次';
+            state.cnLessons.forEach(l => { if (state.selCnAnno.has(l.id)) totalAnnos += l.annotations.length; });
+            document.getElementById('status-cn-anno').textContent = cnAnnoCount > 0 ? `已選 ${cnAnnoCount} 課 · 共 ${totalAnnos} 則註釋` : '尚未選取課次';
             document.getElementById('start-cn-anno').disabled = cnAnnoCount === 0;
 
-            // 3. 克漏字
             const clozeItem = state.enLessons.find(l => l.id === state.selEnCloze);
-            document.getElementById('status-en-cloze').textContent = clozeItem
-                ? `已選：${clozeItem.unit_name || clozeItem.title}`
-                : '請點選一個課次';
+            document.getElementById('status-en-cloze').textContent = clozeItem ? `已選：${clozeItem.unit_name || clozeItem.title}` : '請點選一個課次';
             document.getElementById('start-en-cloze').disabled = !clozeItem;
 
-            // 4. 翻譯
             const transItem = state.enLessons.find(l => l.id === state.selEnTrans);
-            document.getElementById('status-en-trans').textContent = transItem
-                ? `已選：${transItem.unit_name || transItem.title} (${transItem.translationsCount} 句)`
-                : '請點選一個課次';
+            document.getElementById('status-en-trans').textContent = transItem ? `已選：${transItem.unit_name || transItem.title} (${transItem.translationsCount} 句)` : '請點選一個課次';
             document.getElementById('start-en-trans').disabled = !transItem;
         }
-
-        // =========================================================
-        // 英文測驗調度導向 (寫入 sessionStorage 標準選課結構)
-        // =========================================================
 
         function launchEnglishQuiz(mode) {
             let selectedIds = [];
@@ -1401,10 +1244,6 @@
             sessionStorage.setItem('logic_learn_active_selection', JSON.stringify(payload));
             window.location.href = targetUrl;
         }
-
-        // =========================================================
-        // 內建國文註釋隨堂測驗引擎
-        // =========================================================
 
         function setCnMode(mode, btn) {
             state.cnMode = mode;
@@ -1489,9 +1328,7 @@
             document.getElementById('hud-progress-text').textContent = `${state.cnIndex + 1} / ${state.cnQueue.length}`;
 
             let qType = state.cnMode;
-            if (qType === 'mixed') {
-                qType = Math.random() < 0.5 ? 'term2mean' : 'mean2term';
-            }
+            if (qType === 'mixed') qType = Math.random() < 0.5 ? 'term2mean' : 'mean2term';
 
             const timerBadge = document.getElementById('hud-timer');
             timerBadge.classList.remove('danger');
@@ -1513,7 +1350,6 @@
             const correctRaw = isTerm2Mean ? item.meaning : item.term;
             const correctClean = cleanText(correctRaw);
 
-            // 從整個已選題庫收集干擾項
             const distractorPool = [];
             const seen = new Set([correctClean]);
 
@@ -1567,9 +1403,7 @@
                 });
             }
 
-            document.querySelectorAll('#cn-option-grid .option-tile').forEach(t => {
-                t.disabled = true;
-            });
+            document.querySelectorAll('#cn-option-grid .option-tile').forEach(t => { t.disabled = true; });
 
             setTimeout(() => {
                 state.cnIndex++;
@@ -1584,9 +1418,7 @@
             state.cnTimer = setInterval(() => {
                 state.cnTimeLeft--;
                 text.textContent = `${state.cnTimeLeft}s`;
-
                 if (state.cnTimeLeft <= 3) badge.classList.add('danger');
-
                 if (state.cnTimeLeft <= 0) {
                     clearInterval(state.cnTimer);
                     handleChineseAnswer(false, null, item);
