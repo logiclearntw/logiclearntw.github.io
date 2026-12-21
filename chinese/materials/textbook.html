@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="國文課文精讀與互動註釋對照，支援語譯切換、雙層劃記筆記與語音朗讀。">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
     <title>國文課文精讀｜樂知學</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/components/header.css">
@@ -29,7 +33,7 @@
         .page-container {
             max-width: 820px;
             margin: 0 auto;
-            padding: 20px 20px 140px;
+            padding: 20px 20px 160px;
         }
 
         /* --- 頂部精簡閱讀工具列 --- */
@@ -107,6 +111,7 @@
             white-space: nowrap;
             cursor: pointer;
             transition: all var(--transition-fast);
+            touch-action: manipulation;
         }
         .btn-lesson-pill:hover {
             border-color: var(--subject-color);
@@ -137,6 +142,7 @@
             justify-content: center;
             cursor: pointer;
             transition: all var(--transition-fast);
+            touch-action: manipulation;
         }
 
         .btn-tool-icon svg {
@@ -180,11 +186,12 @@
             font-weight: 750;
             color: var(--color-text-secondary);
             cursor: pointer;
+            touch-action: manipulation;
         }
         .btn-font.active {
             background: #fff;
             color: var(--subject-color);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
         }
 
         /* --- 課文主容器 (沉浸式篇章排版) --- */
@@ -207,6 +214,7 @@
             margin-bottom: 10px;
             transition: background var(--transition-fast);
             position: relative;
+            touch-action: manipulation;
         }
 
         .sentence-row:last-child { margin-bottom: 0; }
@@ -237,6 +245,7 @@
             color: #1e293b;
             font-weight: 500;
             user-select: text;
+            -webkit-user-select: text;
             text-align: justify;
             letter-spacing: 0.02em;
         }
@@ -259,6 +268,7 @@
             border-radius: 3px;
             padding: 0 1px;
             transition: background var(--transition-fast), border-color var(--transition-fast);
+            touch-action: manipulation;
         }
         .anno-link:hover {
             background: var(--subject-light);
@@ -324,6 +334,7 @@
             padding: 2px 0;
             border-radius: 3px;
             cursor: pointer;
+            touch-action: manipulation;
         }
         mark.user-hl-green {
             background-color: var(--hl-green);
@@ -331,9 +342,10 @@
             padding: 2px 0;
             border-radius: 3px;
             cursor: pointer;
+            touch-action: manipulation;
         }
 
-        /* 局部字詞註記樣式 (零 Emoji 純向量指示點) */
+        /* 局部字詞註記樣式 (純 CSS 圓點指示) */
         mark.user-word-note {
             background-color: var(--note-orange);
             color: inherit;
@@ -341,6 +353,7 @@
             padding: 2px 0;
             border-radius: 3px;
             cursor: pointer;
+            touch-action: manipulation;
         }
         mark.user-word-note.note-tail::after {
             content: "";
@@ -387,9 +400,17 @@
             justify-content: center;
             opacity: 0.65;
             transition: opacity var(--transition-fast);
+            touch-action: manipulation;
         }
         .sentence-note-del:hover { opacity: 1; }
-        .sentence-note-del svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .sentence-note-del svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
 
         /* 盲讀模式：隱藏自訂劃記與筆記 */
         .article-card.hide-user-annotations mark {
@@ -415,7 +436,8 @@
             padding: 14px 16px;
             box-shadow: var(--shadow-large);
             overflow: hidden;
-            animation: popSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: annoPopSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            touch-action: manipulation;
         }
         .book-anno-bubble::before {
             content: "";
@@ -428,7 +450,7 @@
             background: rgba(209, 106, 93, 0.06);
             pointer-events: none;
         }
-        @keyframes popSlide {
+        @keyframes annoPopSlide {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
@@ -481,9 +503,17 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            touch-action: manipulation;
         }
         .btn-bubble-close:hover { background: #f1f5f9; color: var(--color-text); }
-        .btn-bubble-close svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .btn-bubble-close svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
 
         .book-anno-meaning {
             font-size: 13.5px;
@@ -500,10 +530,10 @@
             margin-top: 6px;
         }
 
-        /* --- 反白選字浮動工具列 --- */
+        /* --- 反白選字浮動工具列 (桌面浮動、手機固定停靠底部上方) --- */
         .selection-popover {
             position: absolute;
-            z-index: 1000;
+            z-index: 1200;
             display: none;
             align-items: center;
             gap: 4px;
@@ -511,33 +541,51 @@
             color: #fff;
             padding: 6px 10px;
             border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.34);
             transform: translate(-50%, -100%);
             margin-top: -10px;
             user-select: none;
+            -webkit-user-select: none;
             max-width: calc(100vw - 24px);
             flex-wrap: wrap;
             justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .selection-popover.flipped-below {
+            transform: translate(-50%, 0);
+            margin-top: 10px;
         }
 
         .pop-btn {
             background: transparent;
             border: none;
             color: #f8fafc;
-            padding: 5px 8px;
-            border-radius: 6px;
+            padding: 6px 9px;
+            min-height: 34px;
+            border-radius: 7px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 5px;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 750;
             transition: var(--transition-fast);
             white-space: nowrap;
+            touch-action: manipulation;
         }
-        .pop-btn:hover { background: rgba(255,255,255,0.15); }
-        .pop-btn svg { width: 14px !important; height: 14px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+        .pop-btn:hover { background: rgba(255, 255, 255, 0.16); }
+        .pop-btn:active { background: rgba(255, 255, 255, 0.24); }
+        .pop-btn svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
 
         .hl-color-dot {
             width: 12px;
@@ -545,120 +593,252 @@
             border-radius: 50%;
             display: inline-block;
             flex-shrink: 0;
+            pointer-events: none;
         }
 
         .pop-btn.btn-eraser { color: #fca5a5; }
         .pop-btn.btn-eraser:hover { background: rgba(239, 68, 68, 0.25); color: #fff; }
 
+        /* 手機與觸控裝置：固定停靠於播放列上方，徹底閃避系統原生複製／全選選單 */
+        @media (pointer: coarse), (max-width: 768px) {
+            .selection-popover {
+                position: fixed !important;
+                left: 50% !important;
+                top: auto !important;
+                bottom: calc(98px + env(safe-area-inset-bottom));
+                transform: translateX(-50%) !important;
+                margin-top: 0 !important;
+                width: max-content;
+                max-width: calc(100vw - 24px);
+                padding: 8px 10px;
+                border-radius: 14px;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .selection-popover {
+                bottom: calc(76px + env(safe-area-inset-bottom));
+            }
+        }
+
         /* --- 局部字詞自訂註解氣泡 --- */
         .word-note-bubble {
             position: absolute;
-            z-index: 1050;
+            z-index: 1150;
             display: none;
             background: #fff;
             border: 1px solid var(--note-border);
             border-radius: 10px;
             padding: 10px 14px;
             box-shadow: var(--shadow-large);
-            max-width: 260px;
+            max-width: min(260px, calc(100vw - 24px));
             transform: translate(-50%, -100%);
-            margin-top: -8px;
+            margin-top: -10px;
             animation: popSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            touch-action: manipulation;
         }
-        .bubble-text { font-size: 13px; color: var(--note-text); font-weight: 600; line-height: 1.55; margin-bottom: 8px; white-space: pre-wrap; }
+        .word-note-bubble.flipped-below {
+            transform: translate(-50%, 0);
+            margin-top: 10px;
+        }
+        @keyframes popSlide {
+            from { opacity: 0; transform: translate(-50%, -92%); }
+            to { opacity: 1; transform: translate(-50%, -100%); }
+        }
+
+        .bubble-text {
+            font-size: 13px;
+            color: var(--note-text);
+            font-weight: 600;
+            line-height: 1.55;
+            margin-bottom: 8px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
         .bubble-actions { display: flex; justify-content: flex-end; gap: 6px; }
-        .bubble-btn { background: none; border: none; font-size: 11.5px; font-weight: 750; cursor: pointer; padding: 3px 8px; border-radius: 5px; }
+        .bubble-btn {
+            background: none;
+            border: none;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 6px;
+            touch-action: manipulation;
+        }
         .bubble-btn-del { color: var(--color-danger); }
         .bubble-btn-del:hover { background: #fee2e2; }
 
         /* --- 筆記輸入 Modal --- */
         .note-modal-overlay {
-            position: fixed; inset: 0;
+            position: fixed;
+            inset: 0;
             background: rgba(15, 23, 42, 0.45);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            z-index: 2000; display: none;
-            align-items: center; justify-content: center;
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
         }
         .note-modal-overlay.show { display: flex; }
         .note-modal-box {
-            background: #fff; width: 100%; max-width: 420px;
-            border-radius: var(--radius-large); padding: 24px;
+            background: #fff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: var(--radius-large);
+            padding: 24px;
             box-shadow: var(--shadow-large);
         }
         .note-modal-box h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 800; color: var(--color-text); }
-        .note-target-snippet { font-size: 12px; color: var(--color-text-muted); font-weight: 600; margin-bottom: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .note-target-snippet {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+            margin-bottom: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
         .note-textarea {
-            width: 100%; height: 100px;
-            padding: 10px 12px; border-radius: 9px;
+            width: 100%;
+            height: 100px;
+            padding: 10px 12px;
+            border-radius: 9px;
             border: 1.5px solid var(--color-border);
-            font-size: 14px; font-family: inherit;
-            outline: none; resize: none; box-sizing: border-box;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            resize: none;
+            box-sizing: border-box;
             background: #f8fafc;
         }
         .note-textarea:focus { border-color: var(--subject-color); background: #fff; }
         .note-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
-        .btn-note-cancel { background: #f1f5f9; color: var(--color-text-secondary); border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 750; cursor: pointer; }
-        .btn-note-save { background: var(--subject-color); color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 750; cursor: pointer; }
+        .btn-note-cancel {
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .btn-note-save {
+            background: var(--subject-color);
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
         .btn-note-save:hover { background: var(--subject-dark); }
 
         /* --- 全域互動視窗 (Logic Modal) --- */
         .logic-modal-overlay {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            z-index: 9999; display: none; align-items: center; justify-content: center;
-            padding: 20px; opacity: 0; transition: opacity 0.25s ease;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
         .logic-modal-overlay.show { display: flex; opacity: 1; }
         .logic-modal-card {
-            width: 100%; max-width: 380px;
+            width: 100%;
+            max-width: 380px;
             background: linear-gradient(145deg, #ffffff 0%, #fff8f8 100%);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-large);
             padding: 32px 28px;
             box-shadow: var(--shadow-large);
-            position: relative; overflow: hidden;
+            position: relative;
+            overflow: hidden;
             transform: scale(0.95) translateY(10px);
             transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
         .logic-modal-card::before {
-            content: ""; position: absolute; top: -50px; right: -50px;
-            width: 150px; height: 150px; border-radius: 50%;
-            background: rgba(209, 106, 93, 0.05); pointer-events: none;
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(209, 106, 93, 0.05);
+            pointer-events: none;
         }
         .logic-modal-card::after {
-            content: ""; position: absolute; bottom: -60px; left: -60px;
-            width: 160px; height: 160px; border-radius: 50%;
-            background: rgba(209, 106, 93, 0.04); pointer-events: none;
+            content: "";
+            position: absolute;
+            bottom: -60px;
+            left: -60px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(209, 106, 93, 0.04);
+            pointer-events: none;
         }
         .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
         .logic-modal-icon {
-            width: 52px; height: 52px; border-radius: 16px;
-            background: var(--subject-light); color: var(--subject-color);
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 16px; transform: rotate(-5deg);
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: var(--subject-light);
+            color: var(--subject-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            transform: rotate(-5deg);
         }
-        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-icon svg { width: 24px !important; height: 24px !important; stroke-width: 2.2px; stroke: currentColor; fill: none; flex-shrink: 0; }
         .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
         .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
         .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
         .btn-logic-cancel {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px;
-            font-weight: 750; cursor: pointer;
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
         }
         .btn-logic-confirm {
-            flex: 1; padding: 11px; border-radius: 10px; border: none;
-            background: var(--subject-color); color: #fff; font-size: 14px;
-            font-weight: 750; cursor: pointer;
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            background: var(--subject-color);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
             box-shadow: 0 4px 12px rgba(209, 106, 93, 0.25);
         }
 
         /* --- 底部懸浮音訊播放列 --- */
         .audio-dock {
-            position: fixed; bottom: 24px; left: 50%;
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
             transform: translateX(-50%);
             width: min(calc(100% - 32px), 620px);
             background: rgba(255, 255, 255, 0.96);
@@ -680,32 +860,67 @@
         .dock-right-slot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
         .btn-dock-action {
-            background: transparent; border: 1px solid transparent;
-            display: inline-flex; align-items: center; gap: 5px;
-            font-size: 12px; font-weight: 750; color: var(--color-text-muted);
-            cursor: pointer; padding: 6px 10px; border-radius: 8px;
+            background: transparent;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
             transition: var(--transition-fast);
+            touch-action: manipulation;
         }
         .btn-dock-action:hover { color: var(--subject-color); background: var(--subject-light); }
         .btn-dock-action.active { color: var(--subject-color); background: var(--subject-light); border-color: var(--subject-border); }
-        .btn-dock-action svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+        .btn-dock-action svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
         .btn-dock-stop:hover { color: var(--color-danger); background: #fef2f2; }
 
         .btn-play-trigger {
-            width: 44px; height: 44px; border-radius: 50%;
-            background: var(--subject-color); color: #fff;
-            border: none; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; box-shadow: 0 4px 12px rgba(209, 106, 93, 0.3);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--subject-color);
+            color: #fff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(209, 106, 93, 0.3);
             transition: var(--transition-fast);
+            touch-action: manipulation;
         }
         .btn-play-trigger:hover { background: var(--subject-dark); transform: scale(1.05); }
-        .btn-play-trigger svg { width: 18px !important; height: 18px !important; stroke: currentColor; fill: currentColor; stroke-width: 0; flex-shrink: 0; }
+        .btn-play-trigger svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: currentColor;
+            fill: currentColor;
+            stroke-width: 0;
+            flex-shrink: 0;
+        }
 
         .dock-select {
-            padding: 5px 8px; border-radius: 7px;
-            border: 1px solid var(--color-border); background: #f8fafc;
-            font-size: 12px; font-weight: 750; color: var(--color-text);
-            outline: none; cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text);
+            outline: none;
+            cursor: pointer;
         }
 
         /* --- 空狀態與載入中 --- */
@@ -726,31 +941,68 @@
             max-width: 560px;
         }
         .empty-prompt-state::before {
-            content: ""; position: absolute; top: -50px; right: -40px;
-            width: 160px; height: 160px; border-radius: 50%;
-            background: rgba(209, 106, 93, 0.05); pointer-events: none;
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -40px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(209, 106, 93, 0.055);
+            pointer-events: none;
         }
-        .empty-prompt-state svg { color: var(--subject-color); margin-bottom: 16px; stroke-width: 1.8; }
-        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; }
-        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); }
+        .empty-prompt-state::after {
+            content: "";
+            position: absolute;
+            bottom: -60px;
+            left: -50px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(209, 106, 93, 0.035);
+            pointer-events: none;
+        }
+        .empty-prompt-state svg { color: var(--subject-color); margin-bottom: 16px; stroke-width: 1.8; position: relative; z-index: 1; }
+        .empty-prompt-state h3 { font-size: 19px; color: var(--color-text); margin: 0 0 8px; font-weight: 800; position: relative; z-index: 1; }
+        .empty-prompt-state p { font-size: 14px; margin: 0 0 24px; color: var(--color-text-secondary); position: relative; z-index: 1; }
         .btn-return-shelf {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: var(--subject-color); color: #fff; padding: 10px 22px;
-            border-radius: 10px; font-size: 14px; font-weight: 750; text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--subject-color);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 750;
+            text-decoration: none;
             transition: var(--transition-fast);
             box-shadow: 0 4px 12px rgba(209, 106, 93, 0.25);
+            position: relative;
+            z-index: 1;
         }
         .btn-return-shelf:hover { background: var(--subject-dark); transform: translateY(-1px); }
 
-        .status-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; color: var(--color-text-muted); font-weight: 600; gap: 12px; }
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+            gap: 12px;
+        }
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
         @media (max-width: 700px) {
             .toolbar-sticky { top: 60px; padding: 8px 0 12px; }
-            .page-container { padding: 12px 14px 120px; }
+            .page-container { padding: 12px 14px 140px; }
             .article-card { padding: 22px 16px; }
             .audio-dock {
-                bottom: 0; width: 100%; border-radius: 18px 18px 0 0;
+                bottom: 0;
+                width: 100%;
+                border-radius: 18px 18px 0 0;
                 padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
             }
             .btn-dock-action span { display: none; }
@@ -788,24 +1040,20 @@
                 </div>
 
                 <div class="tool-actions">
-                    <!-- 字級大小 -->
                     <div class="font-sizer">
                         <button type="button" class="btn-font" onclick="setFontSize('sm', this)">小</button>
                         <button type="button" class="btn-font active" onclick="setFontSize('md', this)">中</button>
                         <button type="button" class="btn-font" onclick="setFontSize('lg', this)">大</button>
                     </div>
 
-                    <!-- 課文註釋標記開關 -->
                     <button type="button" class="btn-tool-icon active" id="btn-toggle-book-anno" onclick="toggleBookAnnotations()" title="顯示/隱藏課文註釋標號">
                         <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                     </button>
 
-                    <!-- 自訂劃記與筆記顯隱開關 -->
                     <button type="button" class="btn-tool-icon active" id="btn-toggle-notes" onclick="toggleUserAnnotations()" title="顯示/隱藏自訂劃記與筆記">
                         <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"></path></svg>
                     </button>
 
-                    <!-- 全文語譯對照切換 -->
                     <button type="button" class="btn-tool-icon" id="btn-toggle-all-trans" onclick="toggleAllTranslations()" title="顯示/隱藏全文白話語譯">
                         <svg viewBox="0 0 24 24"><path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path></svg>
                     </button>
@@ -840,27 +1088,27 @@
     <div id="selection-popover" class="selection-popover">
         <button type="button" class="pop-btn" id="btn-pop-hl-yellow" onclick="applyHighlight('yellow')">
             <span class="hl-color-dot" style="background:var(--hl-yellow);"></span>
-            重點
+            <span>重點</span>
         </button>
         <button type="button" class="pop-btn" id="btn-pop-hl-green" onclick="applyHighlight('green')">
             <span class="hl-color-dot" style="background:var(--hl-green);"></span>
-            修辭
+            <span>修辭</span>
         </button>
         <button type="button" class="pop-btn" id="btn-pop-word-note" onclick="openNoteModal('word')">
             <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-            字詞註記
+            <span>字詞註記</span>
         </button>
         <button type="button" class="pop-btn" id="btn-pop-sent-note" onclick="openNoteModal('sentence')">
             <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-            整段筆記
+            <span>整段筆記</span>
         </button>
         <button type="button" class="pop-btn" id="btn-pop-speak" onclick="speakSelectedText()">
             <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-            朗讀
+            <span>朗讀</span>
         </button>
         <button type="button" class="pop-btn btn-eraser" id="btn-pop-erase" onclick="eraseActiveHighlight()" style="display:none;">
             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-            清除劃記
+            <span>清除劃記</span>
         </button>
     </div>
 
@@ -893,8 +1141,8 @@
                 <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
                 <p class="logic-modal-desc" id="logic-modal-desc"></p>
                 <div class="logic-modal-actions">
-                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
-                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                    <button type="button" class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button type="button" class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
                 </div>
             </div>
         </div>
@@ -976,24 +1224,20 @@
             paragraphs: [],
             annotations: [],
 
-            // 本地劃記與筆記紀錄
             sentenceNotes: {},
             userSentenceHtml: {},
 
-            // 閱讀外觀控制
             fontSize: 'md',
             showBookAnnotations: true,
             showUserAnnotations: true,
             showAllTranslations: false,
 
-            // 播放引擎狀態機
             playState: 'stopped',
             currentIndex: 0,
             loopAll: false,
             speed: 1.0,
             stepTimer: null,
 
-            // 互動選取暫存
             activeSentenceIndex: null,
             activeSelectedText: '',
             activeSelectionRange: null,
@@ -1003,6 +1247,9 @@
 
         const STORAGE_PREFIX_SENT_NOTES = 'logic_learn_cn_sentnotes_';
         const STORAGE_PREFIX_HTMLS = 'logic_learn_cn_txthtml_';
+
+        let isPressingPopover = false;
+        let hidePopoverTimer = null;
 
         document.addEventListener('DOMContentLoaded', init);
 
@@ -1024,7 +1271,7 @@
                 if (!window.supabaseClient) throw new Error("資料庫連線尚未就緒。");
 
                 const lessonIds = selLessons
-                    .map(item => (typeof item === 'string' ? item : item.id))
+                    .map(item => (typeof item === 'string' ? item : (item.id || item.lesson)))
                     .filter(Boolean);
 
                 if (lessonIds.length === 0) {
@@ -1045,10 +1292,9 @@
                 const sourceNames = new Map((sourcesRes.data || []).map(s => [s.id, s.name]));
                 const fetchedMap = new Map((lessonsRes.data || []).map(l => [l.id, l]));
 
-                // 依照選取順序過濾出有課文內容的課次
                 state.lessonsList = selLessons
                     .map(sel => {
-                        const id = typeof sel === 'string' ? sel : sel.id;
+                        const id = typeof sel === 'string' ? sel : (sel.id || sel.lesson);
                         const dbItem = fetchedMap.get(id);
                         if (!dbItem || !Array.isArray(dbItem.content) || dbItem.content.length === 0) return null;
                         return {
@@ -1106,7 +1352,7 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = `btn-lesson-pill ${idx === state.activeLessonIdx ? 'active' : ''}`;
-                btn.textContent = l.title || l.unit_name || `課次 ${idx + 1}`;
+                btn.textContent = l.unit_name || `課次 ${idx + 1}`;
                 btn.onclick = () => {
                     if (idx === state.activeLessonIdx) return;
                     stopAndResetAudio();
@@ -1126,7 +1372,7 @@
             state.paragraphs = lesson.content.map(normalizeParagraph).filter(p => p.text.trim().length > 0);
             state.annotations = Array.isArray(lesson.annotations) ? lesson.annotations : [];
 
-            document.getElementById('lesson-info-unit').textContent = `${lesson.sourceName} · ${lesson.unit_name || ''}`;
+            document.getElementById('lesson-info-unit').textContent = `${lesson.sourceName || '國文教材'} · ${lesson.unit_name || ''}`;
             document.getElementById('lesson-info-title').textContent = lesson.title || lesson.unit_name || '';
 
             document.querySelectorAll('.btn-lesson-pill').forEach((btn, i) => {
@@ -1134,8 +1380,10 @@
             });
 
             closeBookAnnoBubble();
-            document.getElementById('selection-popover').style.display = 'none';
+            hideSelectionPopover();
             document.getElementById('word-note-bubble').style.display = 'none';
+            state.activeClickedMark = null;
+            state.activeSelectionRange = null;
 
             loadStoredAnnotations();
             renderArticle();
@@ -1166,8 +1414,17 @@
         }
 
         function persistAnnotations() {
-            localStorage.setItem(STORAGE_PREFIX_SENT_NOTES + state.currentLessonKey, JSON.stringify(state.sentenceNotes));
-            localStorage.setItem(STORAGE_PREFIX_HTMLS + state.currentLessonKey, JSON.stringify(state.userSentenceHtml));
+            if (Object.keys(state.sentenceNotes).length === 0) {
+                localStorage.removeItem(STORAGE_PREFIX_SENT_NOTES + state.currentLessonKey);
+            } else {
+                localStorage.setItem(STORAGE_PREFIX_SENT_NOTES + state.currentLessonKey, JSON.stringify(state.sentenceNotes));
+            }
+
+            if (Object.keys(state.userSentenceHtml).length === 0) {
+                localStorage.removeItem(STORAGE_PREFIX_HTMLS + state.currentLessonKey);
+            } else {
+                localStorage.setItem(STORAGE_PREFIX_HTMLS + state.currentLessonKey, JSON.stringify(state.userSentenceHtml));
+            }
         }
 
         function renderArticle() {
@@ -1180,7 +1437,6 @@
                 row.id = `sent-row-${index}`;
                 row.dataset.index = index;
 
-                // 單擊段落切換語譯顯示（避開文字選取、註釋點選與自訂劃記）
                 row.onclick = (e) => {
                     if (e.target.closest('.anno-link') ||
                         e.target.closest('mark') ||
@@ -1202,7 +1458,7 @@
                 const sentNoteHtml = sentNote ? `
                     <div class="sentence-note-card" onclick="event.stopPropagation()">
                         <div class="sentence-note-text">${escapeHtml(sentNote)}</div>
-                        <button type="button" class="sentence-note-del" onclick="deleteSentenceNote(${index})" title="刪除此段筆記">
+                        <button type="button" class="sentence-note-del" onclick="deleteSentenceNote(${index})" title="刪除此段筆記" aria-label="刪除此段筆記">
                             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                         </button>
                     </div>
@@ -1220,28 +1476,74 @@
         }
 
         // =========================================================
-        // 互動式課文註釋查詢氣泡 & 劃記系統
+        // 互動式課文註釋查詢氣泡 & 防吞點劃記系統
         // =========================================================
+
+        function isTouchOrMobileMode() {
+            return window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+        }
+
+        function hideSelectionPopover() {
+            clearTimeout(hidePopoverTimer);
+            const popover = document.getElementById('selection-popover');
+            if (popover) popover.style.display = 'none';
+        }
 
         function initInteractionListeners() {
             const popover = document.getElementById('selection-popover');
             const wordNoteBubble = document.getElementById('word-note-bubble');
             const articleCard = document.getElementById('article-card');
 
-            // 1. 反白選字觸發工具列
+            // 1. 按下按鈕瞬間鎖定工具列狀態，避免 selectionchange 提前收起導致失靈
+            popover.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button')) {
+                    isPressingPopover = true;
+                    clearTimeout(hidePopoverTimer);
+                }
+            }, true);
+
+            popover.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) {
+                    e.preventDefault();
+                }
+            });
+
+            const releasePressLock = () => {
+                if (!isPressingPopover) return;
+                setTimeout(() => { isPressingPopover = false; }, 260);
+            };
+            window.addEventListener('pointerup', releasePressLock, true);
+            window.addEventListener('pointercancel', releasePressLock, true);
+
+            // 2. 反白選字觸發工具列
             document.addEventListener('selectionchange', () => {
+                if (isPressingPopover) return;
+
                 const sel = window.getSelection();
-                const text = sel.toString().trim();
+                const text = sel ? sel.toString().trim() : '';
 
                 if (!text) {
-                    if (!state.activeClickedMark) popover.style.display = 'none';
+                    if (!state.activeClickedMark) {
+                        clearTimeout(hidePopoverTimer);
+                        hidePopoverTimer = setTimeout(() => {
+                            if (!isPressingPopover && !state.activeClickedMark) {
+                                const curSel = window.getSelection();
+                                if (!curSel || !curSel.toString().trim()) {
+                                    popover.style.display = 'none';
+                                }
+                            }
+                        }, 140);
+                    }
                     return;
                 }
 
+                clearTimeout(hidePopoverTimer);
                 closeBookAnnoBubble();
                 wordNoteBubble.style.display = 'none';
                 state.activeClickedMark = null;
 
+                if (!sel.rangeCount) return;
+                const range = sel.getRangeAt(0);
                 const anchor = sel.anchorNode;
                 const parentEl = anchor ? (anchor.nodeType === Node.TEXT_NODE ? anchor.parentElement : anchor) : null;
                 const row = parentEl ? parentEl.closest('.sentence-row') : null;
@@ -1252,7 +1554,7 @@
 
                 state.activeSentenceIndex = parseInt(row.dataset.index, 10);
                 state.activeSelectedText = text;
-                state.activeSelectionRange = sel.getRangeAt(0).cloneRange();
+                state.activeSelectionRange = range.cloneRange();
 
                 document.getElementById('btn-pop-hl-yellow').style.display = 'flex';
                 document.getElementById('btn-pop-hl-green').style.display = 'flex';
@@ -1261,31 +1563,30 @@
                 document.getElementById('btn-pop-speak').style.display = 'flex';
                 document.getElementById('btn-pop-erase').style.display = 'none';
 
-                const range = sel.getRangeAt(0);
-                const rect = range.getBoundingClientRect();
-                positionCenteredPopover(popover, rect);
+                positionSelectionPopover(range.getBoundingClientRect());
             });
 
-            // 2. 點擊課文註釋 (.anno-link) 或自訂劃記 (<mark>)
+            // 3. 點擊課文註釋 (.anno-link) 或自訂劃記 (<mark>)
             articleCard.addEventListener('click', (e) => {
-                // 若正在拖曳反白則不觸發點擊
                 if (window.getSelection().toString().trim().length > 0) return;
 
-                // A. 優先檢查課文內建註釋 (.anno-link)
                 const annoLink = e.target.closest('.anno-link');
                 if (annoLink && state.showBookAnnotations) {
                     e.stopPropagation();
-                    popover.style.display = 'none';
+                    hideSelectionPopover();
                     wordNoteBubble.style.display = 'none';
                     showBookAnnoBubble(annoLink);
                     return;
                 }
 
-                // B. 檢查使用者劃記 / 字詞註記 (<mark>)
                 const mark = e.target.closest('mark');
                 if (!mark) {
                     closeBookAnnoBubble();
                     wordNoteBubble.style.display = 'none';
+                    if (!window.getSelection().toString().trim()) {
+                        hideSelectionPopover();
+                        state.activeClickedMark = null;
+                    }
                     return;
                 }
 
@@ -1293,18 +1594,17 @@
                 closeBookAnnoBubble();
 
                 const row = mark.closest('.sentence-row');
+                if (!row) return;
                 state.activeSentenceIndex = parseInt(row.dataset.index, 10);
                 state.activeClickedMark = mark;
 
                 if (mark.classList.contains('user-word-note')) {
-                    popover.style.display = 'none';
-                    document.getElementById('bubble-text').innerText = mark.dataset.note || '';
-                    const rect = mark.getBoundingClientRect();
-                    positionCenteredPopover(wordNoteBubble, rect);
+                    hideSelectionPopover();
+                    document.getElementById('bubble-text').textContent = mark.dataset.note || '';
+                    positionWordNoteBubble(wordNoteBubble, mark.getBoundingClientRect());
                     return;
                 }
 
-                // 螢光筆劃記：彈出清除按鈕
                 wordNoteBubble.style.display = 'none';
                 document.getElementById('btn-pop-hl-yellow').style.display = 'none';
                 document.getElementById('btn-pop-hl-green').style.display = 'none';
@@ -1313,11 +1613,9 @@
                 document.getElementById('btn-pop-speak').style.display = 'none';
                 document.getElementById('btn-pop-erase').style.display = 'flex';
 
-                const rect = mark.getBoundingClientRect();
-                positionCenteredPopover(popover, rect);
+                positionSelectionPopover(mark.getBoundingClientRect());
             });
 
-            // 點擊頁面空白處關閉氣泡
             document.addEventListener('click', (e) => {
                 if (!e.target.closest('#book-anno-bubble') && !e.target.closest('.anno-link')) {
                     closeBookAnnoBubble();
@@ -1325,19 +1623,60 @@
                 if (!e.target.closest('#word-note-bubble') && !e.target.closest('mark.user-word-note')) {
                     wordNoteBubble.style.display = 'none';
                 }
+                if (!e.target.closest('#selection-popover') && !e.target.closest('mark') && !window.getSelection().toString().trim()) {
+                    hideSelectionPopover();
+                    state.activeClickedMark = null;
+                }
             });
         }
 
-        function positionCenteredPopover(el, targetRect) {
-            el.style.display = 'flex';
-            const popWidth = el.offsetWidth || 260;
+        function positionSelectionPopover(targetRect) {
+            const popover = document.getElementById('selection-popover');
+            popover.classList.remove('flipped-below');
+            popover.style.display = 'flex';
+
+            if (isTouchOrMobileMode()) {
+                popover.style.left = '';
+                popover.style.top = '';
+                return;
+            }
+
+            const popWidth = popover.offsetWidth || 260;
+            const popHeight = popover.offsetHeight || 46;
             const half = popWidth / 2;
             const minX = 12 + half;
-            const maxX = window.innerWidth - 12 - half;
+            const maxX = Math.max(minX, window.innerWidth - 12 - half);
             const centerX = Math.max(minX, Math.min(maxX, targetRect.left + targetRect.width / 2));
 
-            el.style.left = `${centerX}px`;
-            el.style.top = `${targetRect.top + window.scrollY}px`;
+            let top = targetRect.top + window.scrollY;
+            if (targetRect.top < popHeight + 140) {
+                top = targetRect.bottom + window.scrollY;
+                popover.classList.add('flipped-below');
+            }
+
+            popover.style.left = `${centerX}px`;
+            popover.style.top = `${top}px`;
+        }
+
+        function positionWordNoteBubble(bubble, targetRect) {
+            bubble.classList.remove('flipped-below');
+            bubble.style.display = 'block';
+
+            const bWidth = bubble.offsetWidth || 240;
+            const bHeight = bubble.offsetHeight || 80;
+            const half = bWidth / 2;
+            const minX = 12 + half;
+            const maxX = Math.max(minX, window.innerWidth - 12 - half);
+            const centerX = Math.max(minX, Math.min(maxX, targetRect.left + targetRect.width / 2));
+
+            let top = targetRect.top + window.scrollY;
+            if (targetRect.top < bHeight + 140) {
+                top = targetRect.bottom + window.scrollY;
+                bubble.classList.add('flipped-below');
+            }
+
+            bubble.style.left = `${centerX}px`;
+            bubble.style.top = `${top}px`;
         }
 
         function showBookAnnoBubble(annoEl) {
@@ -1373,7 +1712,7 @@
             left = Math.max(12, Math.min(window.innerWidth - bubbleWidth - 12, left));
 
             let top = rect.top + window.scrollY - bubbleHeight - 10;
-            if (rect.top < bubbleHeight + 90) {
+            if (rect.top < bubbleHeight + 130) {
                 top = rect.bottom + window.scrollY + 10;
             }
 
@@ -1415,7 +1754,6 @@
         }
 
         function wrapRangeTextNodes(range, container, createMarkFn) {
-            // 先切分單一文字節點或頭尾邊界，避免覆蓋到未選中的字元
             if (range.startContainer === range.endContainer && range.startContainer.nodeType === Node.TEXT_NODE) {
                 const node = range.startContainer;
                 if (node.parentElement && (node.parentElement.closest('rt') || node.parentElement.closest('.anno-no'))) return;
@@ -1446,15 +1784,21 @@
         }
 
         function applyHighlight(color) {
-            const sel = window.getSelection();
-            if (!sel.rangeCount || state.activeSentenceIndex === null) return;
-
+            if (state.activeSentenceIndex === null) return;
             const container = document.getElementById(`sent-cn-${state.activeSentenceIndex}`);
             if (!container) return;
 
-            const range = sel.getRangeAt(0);
-            const hlGroupId = 'hl_' + Date.now();
+            const sel = window.getSelection();
+            let range = null;
+            if (sel && sel.rangeCount > 0 && !sel.isCollapsed && container.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                range = sel.getRangeAt(0);
+            } else if (state.activeSelectionRange && !state.activeSelectionRange.collapsed && container.contains(state.activeSelectionRange.commonAncestorContainer)) {
+                range = state.activeSelectionRange;
+            }
 
+            if (!range) return;
+
+            const hlGroupId = 'hl_' + Date.now();
             wrapRangeTextNodes(range, container, () => {
                 const mark = document.createElement('mark');
                 mark.className = `user-hl-${color}`;
@@ -1463,8 +1807,11 @@
             });
 
             syncSentenceHtml(state.activeSentenceIndex);
-            sel.removeAllRanges();
-            document.getElementById('selection-popover').style.display = 'none';
+            state.activeSelectionRange = null;
+            state.activeSelectedText = '';
+            if (sel) sel.removeAllRanges();
+            isPressingPopover = false;
+            hideSelectionPopover();
         }
 
         function unwrapSingleMark(mark) {
@@ -1490,20 +1837,22 @@
 
             if (container) container.normalize();
             syncSentenceHtml(state.activeSentenceIndex);
-            document.getElementById('selection-popover').style.display = 'none';
             state.activeClickedMark = null;
+            isPressingPopover = false;
+            hideSelectionPopover();
         }
 
         function speakSelectedText() {
             if (state.activeSelectedText) {
                 playAudio(state.activeSelectedText);
             }
-            document.getElementById('selection-popover').style.display = 'none';
+            isPressingPopover = false;
+            hideSelectionPopover();
         }
 
-        // 開啟筆記 Modal
         function openNoteModal(type) {
-            document.getElementById('selection-popover').style.display = 'none';
+            isPressingPopover = false;
+            hideSelectionPopover();
             state.activeTargetType = type;
 
             const modal = document.getElementById('note-modal');
@@ -1512,14 +1861,14 @@
             const input = document.getElementById('note-input');
 
             if (type === 'word') {
-                titleEl.innerText = "新增字詞註記";
-                snippetEl.innerText = `針對文字：「${state.activeSelectedText}」`;
+                titleEl.textContent = "新增字詞註記";
+                snippetEl.textContent = `針對文字：「${state.activeSelectedText}」`;
                 input.value = '';
             } else {
-                titleEl.innerText = "新增整段筆記";
+                titleEl.textContent = "新增整段筆記";
                 const rawPara = state.paragraphs[state.activeSentenceIndex]?.text || '';
                 const cleanPara = typeof stripMarkdown === 'function' ? stripMarkdown(rawPara) : rawPara;
-                snippetEl.innerText = `針對段落：「${cleanPara}」`;
+                snippetEl.textContent = `針對段落：「${cleanPara}」`;
                 input.value = state.sentenceNotes[state.activeSentenceIndex] || '';
             }
 
@@ -1554,7 +1903,8 @@
                     syncSentenceHtml(state.activeSentenceIndex);
                     state.activeSelectionRange = null;
                     state.activeSelectedText = '';
-                    window.getSelection().removeAllRanges();
+                    const sel = window.getSelection();
+                    if (sel) sel.removeAllRanges();
                 } else {
                     LogicModal.show({
                         title: '無法新增註記',
@@ -1598,10 +1948,14 @@
 
         function syncSentenceHtml(sentIndex) {
             const el = document.getElementById(`sent-cn-${sentIndex}`);
-            if (el) {
+            if (!el) return;
+
+            if (el.querySelectorAll('mark').length === 0) {
+                delete state.userSentenceHtml[sentIndex];
+            } else {
                 state.userSentenceHtml[sentIndex] = el.innerHTML;
-                persistAnnotations();
             }
+            persistAnnotations();
         }
 
         // =========================================================
@@ -1629,6 +1983,10 @@
             state.showUserAnnotations = !state.showUserAnnotations;
             document.getElementById('article-card').classList.toggle('hide-user-annotations', !state.showUserAnnotations);
             document.getElementById('btn-toggle-notes').classList.toggle('active', state.showUserAnnotations);
+            if (!state.showUserAnnotations) {
+                document.getElementById('word-note-bubble').style.display = 'none';
+                hideSelectionPopover();
+            }
         }
 
         function toggleAllTranslations() {
@@ -1711,6 +2069,11 @@
 
             highlightSentence(state.currentIndex);
             const cleanText = getCleanSpeakText(state.currentIndex);
+            if (!cleanText) {
+                state.currentIndex++;
+                playCurrentParagraph();
+                return;
+            }
 
             playAudio(cleanText, () => {
                 if (state.playState !== 'playing') return;
