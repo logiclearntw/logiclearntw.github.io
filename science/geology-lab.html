@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學地質斷層、岩礦與氣象互動站，支援 3D 斷層錯動模擬、莫氏硬度測試、地質年代表與鋒面判讀。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>地質斷層、岩礦與氣象｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        /* =========================================================
+           樂知學 - 地質斷層、岩礦與氣象站 (science/geology-lab.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #c08b46;
+            --subject-dark: #9c6c2d;
+            --subject-light: #fdf6ec;
+            --subject-border: #edd7b7;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- 1. 頂部模組切換列 --- */
+        .mode-bar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .geo-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .geo-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-geo-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-geo-tab svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-geo-tab.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .geo-pane { display: none; }
+        .geo-pane.active {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.22s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. 雙欄工作區 --- */
+        .geo-workspace {
+            display: grid;
+            grid-template-columns: 310px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .ctrl-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ctrl-heading {
+            margin: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 16.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-heading svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: var(--subject-color);
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .quick-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-quick {
+            padding: 9px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .btn-quick:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-dark);
+            background: var(--subject-light);
+        }
+
+        .btn-quick.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        .slider-val-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--subject-dark);
+            background: var(--subject-light);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        input[type="range"].geo-range {
+            width: 100%;
+            accent-color: var(--subject-color);
+            cursor: pointer;
+        }
+
+        .btn-geo {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-geo svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .btn-geo-primary {
+            background: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(192, 139, 70, 0.25);
+        }
+        .btn-geo-primary:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        .btn-geo-outline {
+            background: #fff;
+            color: var(--color-text-secondary);
+            border-color: var(--color-border);
+        }
+        .btn-geo-outline:hover { border-color: var(--subject-color); color: var(--subject-dark); background: var(--subject-light); }
+
+        /* 3D 舞台容器 */
+        .stage-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .viewport-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .viewport-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+        }
+
+        .fault-canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            border: 1px solid #334155;
+        }
+
+        #fault-3d-root {
+            width: 100%;
+            height: 100%;
+        }
+
+        #fault-3d-root canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+        }
+
+        .wall-legend-tag {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 750;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* 簽到卡 DNA 數據與科普卡 */
+        .telemetry-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fdf8f0 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .telemetry-card::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -45px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(192, 139, 70, 0.065);
+            pointer-events: none;
+        }
+
+        .telemetry-card::after {
+            content: "";
+            position: absolute;
+            bottom: -65px;
+            left: -50px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(192, 139, 70, 0.035);
+            pointer-events: none;
+        }
+
+        .telemetry-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .tele-box {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--subject-border);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .tele-label {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .tele-val {
+            font-size: 16.5px;
+            font-weight: 900;
+            color: var(--subject-dark);
+        }
+
+        .geo-desc-note {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.65;
+            background: rgba(255, 255, 255, 0.8);
+            border-left: 3.5px solid var(--subject-color);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* --- 3. 岩石、礦物硬度與地質年代表 --- */
+        .panel-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 24px 26px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .rock-filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-pill:hover { border-color: var(--subject-color); color: var(--subject-dark); }
+        .btn-pill.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+        }
+
+        .rocks-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .rock-card {
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 18px;
+            background: #fafcff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .rock-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-small);
+            border-color: var(--subject-border);
+        }
+
+        .rock-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rock-swatch {
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .rock-title-box h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+        }
+
+        .rock-cat-tag {
+            display: inline-block;
+            margin-top: 3px;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 5px;
+            background: var(--subject-light);
+            color: var(--subject-dark);
+        }
+
+        .rock-meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+            padding-top: 8px;
+            border-top: 1px solid #eef2f6;
+        }
+
+        .rock-meta-list strong { color: var(--color-text); }
+
+        /* 莫氏硬度測試器 */
+        .mohs-box {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .mohs-select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 750;
+            color: var(--color-text);
+            outline: none;
+        }
+
+        .mohs-vs-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--subject-light);
+            border: 1px solid var(--subject-border);
+            color: var(--subject-dark);
+            font-size: 12.5px;
+            font-weight: 850;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* 不換行橫向卷軸表格 */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #fff;
+        }
+        .table-wrap::-webkit-scrollbar { height: 7px; }
+        .table-wrap::-webkit-scrollbar-track { background: #f8fafc; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        .geo-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .geo-table th {
+            text-align: left;
+            padding: 11px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+
+        .geo-table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--color-text);
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .geo-table tr:last-child td { border-bottom: none; }
+        .era-ceno { background: #f5f9ff; }
+        .era-meso { background: #fffdf4; }
+        .era-paleo { background: #f4fbf7; }
+
+        /* --- 4. 氣象鋒面 SVG 圖解舞台 --- */
+        .weather-stage-box {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid var(--color-border);
+            background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 75%, #f1f5f9 100%);
+            overflow: hidden;
+            padding: 12px;
+        }
+
+        .weather-stage-box svg {
+            width: 100%;
+            height: auto;
+            max-height: 310px;
+            display: block;
+        }
+
+        @media (max-width: 940px) {
+            .geo-workspace { grid-template-columns: 1fr; }
+            .rocks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .telemetry-grid { grid-template-columns: 1fr; }
+            .mohs-box { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .fault-canvas-wrap { height: 300px; }
+            .rocks-grid { grid-template-columns: 1fr; }
+            .panel-card, .ctrl-card, .telemetry-card { padding: 18px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="地質斷層、岩礦與氣象" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部模組切換列 -->
+        <div class="mode-bar-card">
+            <div class="geo-tabs" role="tablist">
+                <button type="button" class="btn-geo-tab active" onclick="switchGeoTab('faults', this)">
+                    <svg viewBox="0 0 24 24"><path d="M3 20h18L14 7l-4 7-3-4-4 10z"></path></svg>
+                    <span>3D 斷層力學</span>
+                </button>
+                <button type="button" class="btn-geo-tab" onclick="switchGeoTab('rocks', this)">
+                    <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 22 22 7 12 2"></polygon></svg>
+                    <span>岩礦硬度與地質年代</span>
+                </button>
+                <button type="button" class="btn-geo-tab" onclick="switchGeoTab('weather', this)">
+                    <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                    <span>氣象鋒面與氣壓</span>
+                </button>
+            </div>
+            <span style="font-size:12px; font-weight:750; color:var(--color-text-muted);">3D 地層錯動、莫氏硬度刻劃與鋒面判讀</span>
+        </div>
+
+        <!-- =========================================================
+             分頁一：3D 精密斷層與板塊受力模擬
+             ========================================================= -->
+        <section class="geo-pane active" id="pane-faults">
+            <div class="geo-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><path d="M3 20h18L14 7l-4 7-3-4-4 10z"></path></svg>
+                        斷層類型選擇
+                    </h2>
+
+                    <div class="quick-grid-2">
+                        <button type="button" class="btn-quick active" id="btn-fault-normal" onclick="selectFaultType('normal', this)">正斷層</button>
+                        <button type="button" class="btn-quick" id="btn-fault-reverse" onclick="selectFaultType('reverse', this)">逆斷層</button>
+                        <button type="button" class="btn-quick" id="btn-fault-left" onclick="selectFaultType('left', this)">左移斷層</button>
+                        <button type="button" class="btn-quick" id="btn-fault-right" onclick="selectFaultType('right', this)">右移斷層</button>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>斷層錯動幅度</span>
+                            <span class="slider-val-badge" id="val-slip-pct">0%</span>
+                        </div>
+                        <input type="range" class="geo-range" id="inp-slip" min="0" max="100" step="1" value="0" oninput="onSlipInput(this.value)">
+                    </div>
+
+                    <button type="button" class="btn-geo btn-geo-primary" id="btn-fault-anim" onclick="toggleFaultAnimation()">
+                        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span>啟動錯動動畫</span>
+                    </button>
+
+                    <button type="button" class="btn-geo btn-geo-outline" onclick="resetFaultCamera()">
+                        <span>重設觀測視角</span>
+                    </button>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="viewport-card">
+                        <div class="viewport-head">
+                            <span>沉積岩層 3D 斷層模型（斜率 60°，可旋轉觀察地層錯位）</span>
+                            <span id="fault-view-hint">左側為下盤（Footwall）、右側為上盤（Hanging Wall）</span>
+                        </div>
+                        <div class="fault-canvas-wrap">
+                            <div class="wall-legend-tag" id="wall-legend-tag">下盤（左）｜上盤（右）</div>
+                            <div id="fault-3d-root"></div>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="telemetry-inner">
+                            <div class="telemetry-grid">
+                                <div class="tele-box">
+                                    <span class="tele-label">斷層種類</span>
+                                    <span class="tele-val" id="res-fault-name">正斷層</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">主要受力</span>
+                                    <span class="tele-val" id="res-fault-stress">張力 (拉張)</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">板塊邊界環境</span>
+                                    <span class="tele-val" id="res-fault-boundary">張裂性板塊交界</span>
+                                </div>
+                            </div>
+                            <div class="geo-desc-note" id="res-fault-desc">
+                                岩層受水平張力拉扯斷裂時，位於斷層面上方的「上盤」受重力作用沿斜面相對向下滑動，使地殼整體水平長度伸長，常見於中洋脊與大陸裂谷。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁二：三大岩類、莫氏硬度與地質年代表
+             ========================================================= -->
+        <section class="geo-pane" id="pane-rocks">
+            <!-- 莫氏硬度刻劃測試小工具 -->
+            <div class="telemetry-card">
+                <div class="telemetry-inner">
+                    <h2 class="ctrl-heading" style="border-bottom-color: rgba(192,139,70,0.2);">
+                        <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 22 22 7 12 2"></polygon></svg>
+                        莫氏硬度（Mohs Scale）互動刻劃測試
+                    </h2>
+                    <div class="mohs-box">
+                        <select id="mohs-a" class="mohs-select" onchange="runMohsTest()"></select>
+                        <div class="mohs-vs-badge" id="mohs-vs-result">--</div>
+                        <select id="mohs-b" class="mohs-select" onchange="runMohsTest()"></select>
+                    </div>
+                    <div class="geo-desc-note" id="mohs-explain">選擇兩種礦物或常見物品，比較彼此相對硬度與能否互相刻出刮痕。</div>
+                </div>
+            </div>
+
+            <!-- 岩石與礦物圖鑑 -->
+            <div class="panel-card">
+                <div class="rock-filter-bar">
+                    <h2 class="ctrl-heading" style="border:none; padding:0;">三大岩類與常見造岩礦物</h2>
+                    <div class="filter-pills">
+                        <button type="button" class="btn-pill active" onclick="filterRocks('all', this)">全部</button>
+                        <button type="button" class="btn-pill" onclick="filterRocks('igneous', this)">火成岩</button>
+                        <button type="button" class="btn-pill" onclick="filterRocks('sedimentary', this)">沉積岩</button>
+                        <button type="button" class="btn-pill" onclick="filterRocks('metamorphic', this)">變質岩</button>
+                        <button type="button" class="btn-pill" onclick="filterRocks('mineral', this)">造岩礦物</button>
+                    </div>
+                </div>
+                <div class="rocks-grid" id="rocks-grid"></div>
+            </div>
+
+            <!-- 完整地質年代表 (橫向不折行卷軸) -->
+            <div class="panel-card">
+                <div class="rock-filter-bar" style="margin-bottom: 14px;">
+                    <h2 class="ctrl-heading" style="border:none; padding:0;">地球歷史地質年代表</h2>
+                    <span style="font-size:12px; font-weight:750; color:var(--color-text-muted);">表格保持單行完整對齊，窄螢幕可左右滑動查看</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="geo-table">
+                        <thead>
+                            <tr>
+                                <th>宙 (Eon)</th>
+                                <th>代 (Era)</th>
+                                <th>紀 (Period)</th>
+                                <th>距今時間</th>
+                                <th>代表生物 / 指標化石</th>
+                                <th>重要地質與演化事件</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="era-ceno"><td>顯生宙</td><td>新生代</td><td>第四紀</td><td>258 萬年前 ～ 至今</td><td>人類、長毛象</td><td>多次冰河期交替、現代人類興起</td></tr>
+                            <tr class="era-ceno"><td>顯生宙</td><td>新生代</td><td>古近紀 / 新近紀</td><td>6600 萬 ～ 258 萬年前</td><td>大型哺乳類、貨幣蟲</td><td>哺乳類與被子植物（開花植物）極盛、喜馬拉雅造山</td></tr>
+                            <tr class="era-meso"><td>顯生宙</td><td>中生代</td><td>白堊紀</td><td>1.45 億 ～ 6600 萬年前</td><td>恐龍、菊石、被子植物</td><td>白堊紀末小行星撞擊造成非鳥恐龍與菊石滅絕</td></tr>
+                            <tr class="era-meso"><td>顯生宙</td><td>中生代</td><td>侏羅紀</td><td>2.01 億 ～ 1.45 億年前</td><td>恐龍極盛、始祖鳥</td><td>盤古超大陸開始分裂、最早鳥類出現</td></tr>
+                            <tr class="era-meso"><td>顯生宙</td><td>中生代</td><td>三疊紀</td><td>2.52 億 ～ 2.01 億年前</td><td>早期恐龍、裸子植物</td><td>二疊紀大滅絕後生物重新輻射演化</td></tr>
+                            <tr class="era-paleo"><td>顯生宙</td><td>古生代</td><td>二疊紀</td><td>2.99 億 ～ 2.52 億年前</td><td>紡錘蟲、裸子植物</td><td>盤古大陸聚合完成；末期發生史上最大規模滅絕</td></tr>
+                            <tr class="era-paleo"><td>顯生宙</td><td>古生代</td><td>泥盆紀</td><td>4.19 億 ～ 3.59 億年前</td><td>盾皮魚、早期兩棲類</td><td>「魚類時代」、脊椎動物開始登陸、原始森林出現</td></tr>
+                            <tr class="era-paleo"><td>顯生宙</td><td>古生代</td><td>奧陶紀</td><td>4.85 億 ～ 4.44 億年前</td><td>筆石、鸚鵡螺</td><td>海洋無脊椎動物多樣化；末期發生奧陶紀大滅絕</td></tr>
+                            <tr class="era-paleo"><td>顯生宙</td><td>古生代</td><td>寒武紀</td><td>5.41 億 ～ 4.85 億年前</td><td>三葉蟲、奇蝦</td><td>「寒武紀生命大爆發」、具硬殼海洋動物繁盛</td></tr>
+                            <tr><td>元古宙</td><td>前寒武紀</td><td>—</td><td>25 億 ～ 5.41 億年前</td><td>多細胞藻類與軟軀體生物</td><td>大氣氧氣顯著累積、臭氧層逐漸形成</td></tr>
+                            <tr><td>太古宙</td><td>前寒武紀</td><td>—</td><td>40 億 ～ 25 億年前</td><td>藍綠菌（疊層石）</td><td>原始光合作用釋放氧氣，為好氧生命奠基</td></tr>
+                            <tr><td>冥古宙</td><td>前寒武紀</td><td>—</td><td>46 億 ～ 40 億年前</td><td>尚無生命</td><td>地球形成、岩漿海冷卻、原始大氣與海洋出現</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁三：天氣鋒面與高低氣壓判讀
+             ========================================================= -->
+        <section class="geo-pane" id="pane-weather">
+            <div class="geo-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                        選擇天氣系統
+                    </h2>
+
+                    <div class="quick-grid-2">
+                        <button type="button" class="btn-quick active" onclick="selectWeatherSystem('cold', this)">冷鋒</button>
+                        <button type="button" class="btn-quick" onclick="selectWeatherSystem('warm', this)">暖鋒</button>
+                        <button type="button" class="btn-quick" onclick="selectWeatherSystem('stationary', this)">滯留鋒 (梅雨)</button>
+                        <button type="button" class="btn-quick" onclick="selectWeatherSystem('pressure', this)">高低氣壓系統</button>
+                    </div>
+
+                    <div class="geo-desc-note" id="weather-side-summary" style="margin-top:4px;"></div>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="viewport-card">
+                        <div class="viewport-head">
+                            <span id="weather-stage-title">冷鋒剖面結構與氣流抬升示意圖</span>
+                            <span id="weather-stage-symbol">地面天氣圖符號：藍色實心三角形</span>
+                        </div>
+                        <div class="weather-stage-box" id="weather-svg-stage"></div>
+                    </div>
+
+                    <div class="panel-card" style="padding: 20px;">
+                        <div class="table-wrap">
+                            <table class="geo-table">
+                                <thead>
+                                    <tr>
+                                        <th>氣象系統</th>
+                                        <th>地面圖符號</th>
+                                        <th>氣團與氣流運動</th>
+                                        <th>主要雲系與降雨特徵</th>
+                                        <th>台灣常見季節與影響</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>冷鋒</strong></td>
+                                        <td>藍色實心三角形</td>
+                                        <td>冷氣團楔入暖氣團下方，迫使暖空氣劇烈抬升</td>
+                                        <td>積雨雲；鋒面附近短時雷陣雨、陣風、氣溫驟降</td>
+                                        <td>冬、春季（東北季風增強與寒流前緣）</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>暖鋒</strong></td>
+                                        <td>紅色實心半圓形</td>
+                                        <td>暖氣團沿冷氣團斜面緩慢向上爬升</td>
+                                        <td>層狀雲系；鋒前出現範圍廣且持續性的綿綿細雨</td>
+                                        <td>多見於中高緯度溫帶氣旋，台灣較罕見</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>滯留鋒</strong></td>
+                                        <td>藍三角與紅半圓交替分列</td>
+                                        <td>冷暖氣團勢均力敵，鋒面幾乎停滯徘徊</td>
+                                        <td>長時間多日陰雨、易伴隨中尺度對流強降雨</td>
+                                        <td>5～6 月台灣梅雨季（重要水資源來源）</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>高氣壓 (H)</strong></td>
+                                        <td>藍色 H</td>
+                                        <td>北半球中心下沉氣流，地面呈順時針向外輻散</td>
+                                        <td>下沉增溫不利水氣凝結，天氣晴朗乾燥穩定</td>
+                                        <td>冬季大陸冷高壓（乾冷）、夏季太平洋高壓（晴熱）</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>低氣壓 (L)</strong></td>
+                                        <td>紅色 L</td>
+                                        <td>北半球地面逆時針向內輻合，中心氣流上升</td>
+                                        <td>上升冷卻凝結成雲，天氣陰雨不穩；強者成颱風</td>
+                                        <td>7～9 月熱帶性低氣壓與颱風季</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        const FAULT_INFO = {
+            normal: {
+                name: '正斷層',
+                stress: '張力（水平拉張）',
+                boundary: '張裂性板塊邊界',
+                desc: '岩層受水平張力拉扯斷裂時，位於斷層面上方的「上盤（右塊）」受重力沿斜面相對向下滑動，地殼水平距離伸長。常見於中洋脊與東非大裂谷。'
+            },
+            reverse: {
+                name: '逆斷層',
+                stress: '壓力（水平擠壓）',
+                boundary: '聚合性板塊邊界',
+                desc: '岩層受水平擠壓力推擠時，位於斷層面上方的「上盤（右塊）」沿斜面相對向上逆衝抬升，造成地殼縮短與造山隆起。台灣中央山脈與車籠埔斷層即屬此類。'
+            },
+            left: {
+                name: '左移斷層',
+                stress: '剪力（水平錯動）',
+                boundary: '錯動性（轉形）邊界',
+                desc: '兩側岩塊沿斷層走向水平錯動；站在任一側面向斷層線望去，對側岩塊明顯向左方移動。'
+            },
+            right: {
+                name: '右移斷層',
+                stress: '剪力（水平錯動）',
+                boundary: '錯動性（轉形）邊界',
+                desc: '兩側岩塊沿斷層走向水平錯動；站在任一側面向斷層線望去，對側岩塊明顯向右方移動。美國聖安德烈亞斯斷層為典型代表。'
+            }
+        };
+
+        const ROCKS_DATA = [
+            { name: '花崗岩', en: 'Granite', cat: 'igneous', catLabel: '火成岩 · 深成岩', color: '#e2d4d0', origin: '岩漿於地下深處緩慢冷卻結晶', comp: '石英、長石、雲母', feat: '結晶顆粒粗大明顯、色澤淺，組成大陸地殼主體' },
+            { name: '玄武岩', en: 'Basalt', cat: 'igneous', catLabel: '火成岩 · 噴出岩', color: '#475569', origin: '熔岩流出地表後快速冷卻凝固', comp: '輝石、斜長石、橄欖石', feat: '深灰黑色、顆粒極細，常具氣孔或澎湖柱狀節理，組成海洋地殼' },
+            { name: '安山岩', en: 'Andesite', cat: 'igneous', catLabel: '火成岩 · 噴出岩', color: '#94a3b8', origin: '板塊隱沒帶岩漿噴出地表冷卻', comp: '斜長石、角閃石、輝石', feat: '呈灰色斑狀結構，為台灣大屯火山群與海岸山脈代表岩石' },
+            { name: '砂岩', en: 'Sandstone', cat: 'sedimentary', catLabel: '沉積岩 · 碎屑岩', color: '#e6c999', origin: '砂粒沉積經壓密與膠結作用形成', comp: '直徑 0.06～2 mm 石英砂粒', feat: '具明顯層理且抗風化力較強，台灣北部野柳岬角多為砂岩' },
+            { name: '頁岩', en: 'Shale', cat: 'sedimentary', catLabel: '沉積岩 · 碎屑岩', color: '#64748b', origin: '極細黏土與粉砂於靜水環境沉積壓實', comp: '黏土礦物顆粒 (< 0.06 mm)', feat: '具薄片狀劈裂紋理、質軟易風化，常形成河谷與低窪地形' },
+            { name: '石灰岩', en: 'Limestone', cat: 'sedimentary', catLabel: '沉積岩 · 生物／化學岩', color: '#cbd5e1', origin: '珊瑚、貝殼遺骸或碳酸鈣沉澱膠結', comp: '主要成分為碳酸鈣 (CaCO₃)', feat: '滴加稀鹽酸會產生二氧化碳氣泡，地下水溶蝕可形成鐘乳石洞' },
+            { name: '大理岩', en: 'Marble', cat: 'metamorphic', catLabel: '變質岩', color: '#f1f5f9', origin: '石灰岩經高溫高壓變質再結晶而成', comp: '碳酸鈣 (CaCO₃) 結晶', feat: '質地緻密具條紋，遇稀鹽酸亦會起泡；台灣花蓮太魯閣極為豐富' },
+            { name: '板岩 / 片岩', en: 'Slate / Schist', cat: 'metamorphic', catLabel: '變質岩', color: '#52606d', origin: '頁岩經低至中度區域變質作用形成', comp: '雲母、石英、綠泥石', feat: '礦物排列呈現平行葉理（劈理），台灣中央山脈廣泛分佈' },
+            { name: '石英', en: 'Quartz', cat: 'mineral', catLabel: '造岩礦物 (硬度 7)', color: '#e0f2fe', origin: '岩漿結晶與熱液脈中最穩定的礦物', comp: '二氧化矽 (SiO₂)', feat: '莫氏硬度 7、無解理、貝殼狀斷口，純淨透明結晶者稱為水晶' }
+        ];
+
+        const MOHS_ITEMS = [
+            { name: '滑石 (Talc)', h: 1 },
+            { name: '石膏 (Gypsum)', h: 2 },
+            { name: '人類指甲', h: 2.5 },
+            { name: '方解石 (Calcite)', h: 3 },
+            { name: '銅幣', h: 3.5 },
+            { name: '螢石 (Fluorite)', h: 4 },
+            { name: '磷灰石 (Apatite)', h: 5 },
+            { name: '一般小刀 / 玻璃', h: 5.5 },
+            { name: '正長石 (Orthoclase)', h: 6 },
+            { name: '石英 (Quartz)', h: 7 },
+            { name: '黃玉 (Topaz)', h: 8 },
+            { name: '剛玉 (Corundum)', h: 9 },
+            { name: '金剛石 / 鑽石 (Diamond)', h: 10 }
+        ];
+
+        // =========================================================
+        // 1. 3D 斷層引擎
+        // =========================================================
+        let scene, camera, renderer, controls;
+        let footwallGroup, hangingGroup;
+        const DIP_ANGLE = Math.PI / 3; // 60°
+        const BLOCK_H = 6, BLOCK_W = 9, BLOCK_D = 9;
+        const SLANT = BLOCK_H / Math.tan(DIP_ANGLE);
+
+        const faultState = {
+            type: 'normal',
+            slipPct: 0,
+            targetPct: 0,
+            isAnimating: false
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initFault3D();
+            initMohsSelects();
+            renderRocksGrid('all');
+            selectWeatherSystem('cold', document.querySelector('#pane-weather .btn-quick.active'));
+            animate3D();
+        });
+
+        function switchGeoTab(tab, btn) {
+            document.querySelectorAll('.btn-geo-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.geo-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${tab}`).classList.add('active');
+            if (tab === 'faults') resizeFaultCanvas();
+        }
+
+        function createStrataTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            const bands = [
+                ['#78350f', 0, 50],
+                ['#b45309', 50, 50],
+                ['#d97706', 100, 42],
+                ['#a16207', 142, 56],
+                ['#57534e', 198, 58]
+            ];
+            bands.forEach(([col, y, h]) => {
+                ctx.fillStyle = col;
+                ctx.fillRect(0, y, 256, h);
+                ctx.fillStyle = 'rgba(0,0,0,0.16)';
+                ctx.fillRect(0, y, 256, 2);
+            });
+            for (let i = 0; i < 400; i++) {
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+                ctx.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 4, 2);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            return tex;
+        }
+
+        function createGrassTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#4f9b72';
+            ctx.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 650; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#357a55' : '#68b489';
+                ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function initFault3D() {
+            const root = document.getElementById('fault-3d-root');
+            if (typeof THREE === 'undefined' || !root) return;
+
+            const w = root.clientWidth || 640;
+            const h = root.clientHeight || 400;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 500);
+            camera.position.set(17, 13, 21);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(window.devicePixelRatio || 1);
+            renderer.setSize(w, h);
+            root.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            const sun = new THREE.DirectionalLight(0xffffff, 0.65);
+            sun.position.set(15, 28, 18);
+            scene.add(sun);
+
+            const rockMat = new THREE.MeshStandardMaterial({ map: createStrataTexture(), roughness: 0.85 });
+            const grassMat = new THREE.MeshStandardMaterial({ map: createGrassTexture(), roughness: 0.9 });
+
+            const applyStrataUV = (geo) => {
+                geo.computeVertexNormals();
+                const pos = geo.attributes.position;
+                const norm = geo.attributes.normal;
+                const uv = geo.attributes.uv;
+                for (let i = 0; i < pos.count; i++) {
+                    const ny = Math.abs(norm.getY(i));
+                    const nx = Math.abs(norm.getX(i));
+                    const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+                    if (ny > 0.9) {
+                        uv.setXY(i, vx * 0.12, vz * 0.12);
+                    } else if (nx > 0.5) {
+                        uv.setXY(i, vz * 0.12, vy / BLOCK_H);
+                    } else {
+                        uv.setXY(i, vx * 0.12, vy / BLOCK_H);
+                    }
+                }
+                uv.needsUpdate = true;
+            };
+
+            const buildHalfBlock = (side) => {
+                const grp = new THREE.Group();
+                const shape = new THREE.Shape();
+                let topW, topCenterX;
+
+                if (side === 'foot') {
+                    shape.moveTo(-BLOCK_W, 0);
+                    shape.lineTo(0, 0);
+                    shape.lineTo(-SLANT, BLOCK_H);
+                    shape.lineTo(-BLOCK_W, BLOCK_H);
+                    topW = BLOCK_W - SLANT;
+                    topCenterX = (-BLOCK_W - SLANT) / 2;
+                } else {
+                    shape.moveTo(0, 0);
+                    shape.lineTo(BLOCK_W, 0);
+                    shape.lineTo(BLOCK_W, BLOCK_H);
+                    shape.lineTo(-SLANT, BLOCK_H);
+                    topW = BLOCK_W + SLANT;
+                    topCenterX = (BLOCK_W - SLANT) / 2;
+                }
+                shape.closePath();
+
+                const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: BLOCK_D, bevelEnabled: false });
+                applyStrataUV(bodyGeo);
+                grp.add(new THREE.Mesh(bodyGeo, rockMat));
+
+                const grassGeo = new THREE.PlaneGeometry(topW, BLOCK_D);
+                const gUv = grassGeo.attributes.uv;
+                for (let i = 0; i < gUv.count; i++) {
+                    gUv.setXY(i, gUv.getX(i) * (topW * 0.18), gUv.getY(i) * (BLOCK_D * 0.18));
+                }
+                const grass = new THREE.Mesh(grassGeo, grassMat);
+                grass.rotation.x = -Math.PI / 2;
+                grass.position.set(topCenterX, BLOCK_H + 0.02, BLOCK_D / 2);
+                grp.add(grass);
+
+                grp.position.set(0, -BLOCK_H / 2, -BLOCK_D / 2);
+                return grp;
+            };
+
+            footwallGroup = buildHalfBlock('foot');
+            hangingGroup = buildHalfBlock('hang');
+            scene.add(footwallGroup);
+            scene.add(hangingGroup);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.target.set(0, 0, 0);
+
+            window.addEventListener('resize', resizeFaultCanvas);
+        }
+
+        function resizeFaultCanvas() {
+            const root = document.getElementById('fault-3d-root');
+            if (!root || !renderer || root.clientWidth === 0) return;
+            const w = root.clientWidth;
+            const h = root.clientHeight || 400;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        function resetFaultCamera() {
+            if (!camera || !controls) return;
+            camera.position.set(17, 13, 21);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function selectFaultType(type, btn) {
+            faultState.type = type;
+            faultState.isAnimating = false;
+            faultState.slipPct = 0;
+            faultState.targetPct = 0;
+            document.getElementById('inp-slip').value = 0;
+            document.getElementById('val-slip-pct').textContent = '0%';
+            updateFaultAnimButtonLabel();
+
+            document.querySelectorAll('#pane-faults .btn-quick').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const info = FAULT_INFO[type];
+            document.getElementById('res-fault-name').textContent = info.name;
+            document.getElementById('res-fault-stress').textContent = info.stress;
+            document.getElementById('res-fault-boundary').textContent = info.boundary;
+            document.getElementById('res-fault-desc').textContent = info.desc;
+
+            applySlipOffset(0);
+        }
+
+        function onSlipInput(val) {
+            faultState.isAnimating = false;
+            faultState.slipPct = parseFloat(val);
+            faultState.targetPct = faultState.slipPct;
+            document.getElementById('val-slip-pct').textContent = `${Math.round(faultState.slipPct)}%`;
+            updateFaultAnimButtonLabel();
+            applySlipOffset(faultState.slipPct);
+        }
+
+        function toggleFaultAnimation() {
+            if (faultState.slipPct >= 99) {
+                faultState.targetPct = 0;
+            } else {
+                faultState.targetPct = 100;
+            }
+            faultState.isAnimating = true;
+            updateFaultAnimButtonLabel();
+        }
+
+        function updateFaultAnimButtonLabel() {
+            const btn = document.getElementById('btn-fault-anim');
+            const label = btn.querySelector('span');
+            if (faultState.slipPct >= 99 && !faultState.isAnimating) label.textContent = '還原斷層位置';
+            else label.textContent = faultState.isAnimating ? '運動演示中...' : '啟動錯動動畫';
+        }
+
+        function applySlipOffset(pct) {
+            if (!hangingGroup) return;
+            const r = pct / 100;
+            const baseZ = -BLOCK_D / 2;
+            const baseY = -BLOCK_H / 2;
+
+            if (faultState.type === 'normal') {
+                const L = 3.4 * r;
+                hangingGroup.position.set(L * Math.cos(DIP_ANGLE), baseY - L * Math.sin(DIP_ANGLE), baseZ);
+            } else if (faultState.type === 'reverse') {
+                const L = 3.4 * r;
+                hangingGroup.position.set(-L * Math.cos(DIP_ANGLE), baseY + L * Math.sin(DIP_ANGLE), baseZ);
+            } else if (faultState.type === 'left') {
+                hangingGroup.position.set(0, baseY, baseZ - 4.5 * r);
+            } else if (faultState.type === 'right') {
+                hangingGroup.position.set(0, baseY, baseZ + 4.5 * r);
+            }
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (!renderer || !scene) return;
+
+            if (faultState.isAnimating) {
+                const diff = faultState.targetPct - faultState.slipPct;
+                if (Math.abs(diff) < 0.8) {
+                    faultState.slipPct = faultState.targetPct;
+                    faultState.isAnimating = false;
+                    updateFaultAnimButtonLabel();
+                } else {
+                    faultState.slipPct += diff * 0.08;
+                }
+                document.getElementById('inp-slip').value = Math.round(faultState.slipPct);
+                document.getElementById('val-slip-pct').textContent = `${Math.round(faultState.slipPct)}%`;
+                applySlipOffset(faultState.slipPct);
+            }
+
+            if (controls) controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // =========================================================
+        // 2. 莫氏硬度與三大岩類
+        // =========================================================
+        function initMohsSelects() {
+            const selA = document.getElementById('mohs-a');
+            const selB = document.getElementById('mohs-b');
+            MOHS_ITEMS.forEach((m, i) => {
+                selA.add(new Option(`${m.h} · ${m.name}`, i));
+                selB.add(new Option(`${m.h} · ${m.name}`, i));
+            });
+            selA.value = 9; // 石英 7
+            selB.value = 7; // 玻璃 5.5
+            runMohsTest();
+        }
+
+        function runMohsTest() {
+            const itemA = MOHS_ITEMS[parseInt(document.getElementById('mohs-a').value, 10)];
+            const itemB = MOHS_ITEMS[parseInt(document.getElementById('mohs-b').value, 10)];
+            const badge = document.getElementById('mohs-vs-result');
+            const exp = document.getElementById('mohs-explain');
+
+            if (itemA.h > itemB.h) {
+                badge.textContent = `${itemA.h} > ${itemB.h}（前者較硬）`;
+                exp.textContent = `【${itemA.name}】硬度（${itemA.h}）大於【${itemB.name}】（${itemB.h}），因此在相互刻劃時，前者可以在後者表面留下明顯刮痕。`;
+            } else if (itemA.h < itemB.h) {
+                badge.textContent = `${itemA.h} < ${itemB.h}（後者較硬）`;
+                exp.textContent = `【${itemB.name}】硬度（${itemB.h}）大於【${itemA.name}】（${itemA.h}），因此後者可以輕易刮傷前者。`;
+            } else {
+                badge.textContent = `${itemA.h} = ${itemB.h}（硬度相等）`;
+                exp.textContent = `兩者莫氏硬度皆為 ${itemA.h}，彼此互相摩擦時可能都會留下細微痕跡。`;
+            }
+        }
+
+        function filterRocks(cat, btn) {
+            document.querySelectorAll('#pane-rocks .btn-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderRocksGrid(cat);
+        }
+
+        function renderRocksGrid(cat) {
+            const grid = document.getElementById('rocks-grid');
+            const list = cat === 'all' ? ROCKS_DATA : ROCKS_DATA.filter(r => r.cat === cat);
+
+            grid.innerHTML = list.map(r => `
+                <article class="rock-card">
+                    <div class="rock-head">
+                        <div class="rock-swatch" style="background: linear-gradient(145deg, ${r.color}, #e2e8f0);"></div>
+                        <div class="rock-title-box">
+                            <h3>${r.name} (${r.en})</h3>
+                            <span class="rock-cat-tag">${r.catLabel}</span>
+                        </div>
+                    </div>
+                    <div class="rock-meta-list">
+                        <div><strong>成因：</strong>${r.origin}</div>
+                        <div><strong>成分：</strong>${r.comp}</div>
+                        <div><strong>特徵：</strong>${r.feat}</div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // =========================================================
+        // 3. 氣象鋒面與氣壓剖面圖
+        // =========================================================
+        const WEATHER_META = {
+            cold: {
+                title: '冷鋒剖面結構與氣流抬升示意圖',
+                symbol: '地面天氣圖符號：藍色實心三角形',
+                summary: '冷空氣密度較大且移動快速，主動楔入暖空氣下方並迫使暖濕空氣猛烈上升，形成垂直發展旺盛的積雨雲，過境時易出現雷陣雨並伴隨氣溫驟降。',
+                svg: `
+                    <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="210" width="720" height="50" fill="#e2e8f0"/>
+                        <path d="M 0,210 L 0,110 Q 170,115 260,155 Q 320,185 370,210 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+                        <text x="85" y="175" font-size="18" font-weight="800" fill="#1e40af">冷氣團推進</text>
+                        <path d="M 70,192 L 240,192" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+                        <polygon points="252,192 238,185 238,199" fill="#2563eb"/>
+                        <path d="M 380,195 Q 315,140 285,78" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+                        <polygon points="282,66 293,78 279,82" fill="#dc2626"/>
+                        <text x="395" y="170" font-size="17" font-weight="800" fill="#b91c1c">暖空氣被迫劇烈抬升</text>
+                        <path d="M 225,85 C 205,85 198,62 216,54 C 218,32 252,24 270,38 C 288,24 324,34 322,58 C 340,65 335,88 312,88 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+                        <text x="234" y="65" font-size="14" font-weight="800" fill="#ffffff">積雨雲</text>
+                        <path d="M 240,95 L 232,120 M 265,95 L 257,125 M 290,95 L 282,120" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+                        <polygon points="370,210 385,198 400,210" fill="#2563eb"/>
+                        <text x="352" y="236" font-size="13" font-weight="800" fill="#1e293b">冷鋒鋒面位置</text>
+                    </svg>
+                `
+            },
+            warm: {
+                title: '暖鋒剖面結構與緩慢爬升示意圖',
+                symbol: '地面天氣圖符號：紅色實心半圓形',
+                summary: '暖空氣密度較輕，無法將冷空氣推開，而是沿著冷空氣斜面緩慢向上爬升，形成大範圍層狀雲與持續性細雨，過境後氣溫回暖。',
+                svg: `
+                    <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="210" width="720" height="50" fill="#e2e8f0"/>
+                        <path d="M 260,210 Q 430,155 720,105 L 720,210 Z" fill="#dbeafe" stroke="#64748b" stroke-width="2"/>
+                        <text x="480" y="175" font-size="17" font-weight="800" fill="#1e40af">冷氣團（緩慢退去）</text>
+                        <path d="M 85,185 Q 240,165 440,88" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                        <polygon points="452,83 436,81 442,95" fill="#dc2626"/>
+                        <text x="65" y="150" font-size="17" font-weight="800" fill="#b91c1c">暖空氣緩慢滑升</text>
+                        <path d="M 320,88 C 300,88 296,65 320,60 C 335,44 378,44 396,58 C 430,48 470,56 476,72 C 500,72 504,92 478,92 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                        <text x="362" y="76" font-size="14" font-weight="800" fill="#334155">廣闊層狀雲</text>
+                        <path d="M 340,100 L 336,118 M 380,100 L 376,118 M 420,100 L 416,118 M 455,100 L 451,118" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M 248,210 A 12,12 0 0,1 272,210 Z" fill="#dc2626"/>
+                        <text x="220" y="236" font-size="13" font-weight="800" fill="#1e293b">暖鋒鋒面位置</text>
+                    </svg>
+                `
+            },
+            stationary: {
+                title: '滯留鋒（台灣梅雨鋒面）對峙示意圖',
+                symbol: '地面天氣圖符號：藍三角形與紅半圓交錯分列兩側',
+                summary: '北方冷氣團與南方暖濕氣團勢均力敵，鋒面幾乎停滯徘徊不前，造成台灣五至六月持續多日的陰雨與陣雨天氣。',
+                svg: `
+                    <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="210" width="720" height="50" fill="#e2e8f0"/>
+                        <path d="M 0,210 L 0,120 Q 190,125 350,210 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"/>
+                        <text x="72" y="176" font-size="17" font-weight="800" fill="#1e40af">北方冷空氣</text>
+                        <path d="M 110,192 L 260,192" stroke="#2563eb" stroke-width="3.5"/>
+                        <polygon points="270,192 258,186 258,198" fill="#2563eb"/>
+                        <text x="485" y="176" font-size="17" font-weight="800" fill="#b91c1c">南方暖濕氣團</text>
+                        <path d="M 610,192 L 450,192" stroke="#dc2626" stroke-width="3.5"/>
+                        <polygon points="440,192 452,186 452,198" fill="#dc2626"/>
+                        <path d="M 355,190 L 355,105" stroke="#475569" stroke-width="3" stroke-dasharray="5,4"/>
+                        <path d="M 270,92 C 250,92 246,68 268,62 C 282,42 325,40 345,54 C 370,38 415,44 426,64 C 450,68 446,92 424,92 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+                        <text x="305" y="75" font-size="14" font-weight="800" fill="#ffffff">對流雲帶（連日陰雨）</text>
+                        <path d="M 290,100 L 284,126 M 325,100 L 319,126 M 360,100 L 354,126 M 395,100 L 389,126" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+                        <polygon points="320,210 332,198 344,210" fill="#2563eb"/>
+                        <path d="M 372,210 A 12,12 0 0,0 396,210 Z" fill="#dc2626"/>
+                        <text x="308" y="236" font-size="13" font-weight="800" fill="#1e293b">勢均力敵停滯徘徊</text>
+                    </svg>
+                `
+            },
+            pressure: {
+                title: '北半球高氣壓 (H) 與低氣壓 (L) 垂直與水平環流',
+                symbol: '地面天氣圖符號：藍色 H（高壓）/ 紅色 L（低壓）',
+                summary: '受科氏力影響，北半球高氣壓地面氣流順時針向外輻散、中心下沉晴朗；低氣壓地面氣流逆時針向內輻合、中心上升易凝結成雲降雨。',
+                svg: `
+                    <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="205" width="720" height="55" fill="#e2e8f0"/>
+                        <!-- 左側高壓 H -->
+                        <circle cx="180" cy="145" r="56" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                        <text x="166" y="156" font-size="32" font-weight="900" fill="#1d4ed8">H</text>
+                        <path d="M 180,45 L 180,108" stroke="#2563eb" stroke-width="3.5"/>
+                        <polygon points="180,118 173,104 187,104" fill="#2563eb"/>
+                        <path d="M 135,196 L 80,196 M 225,196 L 280,196" stroke="#2563eb" stroke-width="3"/>
+                        <text x="115" y="232" font-size="13" font-weight="800" fill="#1e40af">中心下沉 · 順時針輻散 (晴)</text>
+                        <!-- 右側低壓 L -->
+                        <circle cx="535" cy="145" r="56" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+                        <text x="524" y="156" font-size="32" font-weight="900" fill="#b91c1c">L</text>
+                        <path d="M 535,120 L 535,58" stroke="#dc2626" stroke-width="3.5"/>
+                        <polygon points="535,48 528,62 542,62" fill="#dc2626"/>
+                        <path d="M 435,196 L 490,196 M 635,196 L 580,196" stroke="#dc2626" stroke-width="3"/>
+                        <path d="M 480,48 C 466,48 464,30 480,26 C 492,14 524,12 536,22 C 554,12 586,18 592,32 C 606,36 604,50 588,50 Z" fill="#94a3b8"/>
+                        <text x="468" y="232" font-size="13" font-weight="800" fill="#991b1b">中心上升 · 逆時針輻合 (雨)</text>
+                    </svg>
+                `
+            }
+        };
+
+        function selectWeatherSystem(key, btn) {
+            document.querySelectorAll('#pane-weather .btn-quick').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const w = WEATHER_META[key];
+            document.getElementById('weather-stage-title').textContent = w.title;
+            document.getElementById('weather-stage-symbol').textContent = w.symbol;
+            document.getElementById('weather-side-summary').textContent = w.summary;
+            document.getElementById('weather-svg-stage').innerHTML = w.svg;
+        }
+    </script>
+</body>
+</html>

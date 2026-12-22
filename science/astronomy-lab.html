@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學 3D 天文與日地月觀測儀，涵蓋月相與潮汐雙視角模擬、四季成因與太陽系八大行星軌道。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>天文與日地月觀測儀｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        /* =========================================================
+           樂知學 - 3D 天文與日地月觀測儀 (science/astronomy-lab.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #c08b46;
+            --subject-dark: #9c6c2d;
+            --subject-light: #fdf6ec;
+            --subject-border: #edd7b7;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- 1. 頂部模式切換列 --- */
+        .mode-bar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .astro-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .astro-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-astro-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-astro-tab svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-astro-tab.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        /* --- 2. 雙欄 3D 觀測工作區 --- */
+        .astro-workspace {
+            display: grid;
+            grid-template-columns: 310px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .ctrl-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ctrl-heading {
+            margin: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 16.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-heading svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: var(--subject-color);
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .ctrl-group { display: none; flex-direction: column; gap: 15px; }
+        .ctrl-group.active { display: flex; }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        .slider-val-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--subject-dark);
+            background: var(--subject-light);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        input[type="range"].astro-range {
+            width: 100%;
+            accent-color: var(--subject-color);
+            cursor: pointer;
+        }
+
+        .quick-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .quick-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .btn-quick {
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .btn-quick:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-dark);
+            background: var(--subject-light);
+        }
+
+        .btn-quick.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+        }
+
+        .check-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--subject-color);
+            cursor: pointer;
+        }
+
+        .btn-astro {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-astro svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .btn-astro-primary {
+            background: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(192, 139, 70, 0.25);
+        }
+        .btn-astro-primary:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        .btn-astro-outline {
+            background: #fff;
+            color: var(--color-text-secondary);
+            border-color: var(--color-border);
+        }
+        .btn-astro-outline:hover { border-color: var(--subject-color); color: var(--subject-dark); background: var(--subject-light); }
+
+        /* --- 3. 3D 太空舞台與子母畫面 --- */
+        .stage-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .viewport-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .viewport-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+        }
+
+        .space-canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0d1528 0%, #050811 100%);
+            border: 1px solid #1e293b;
+        }
+
+        #astro-3d-root {
+            width: 100%;
+            height: 100%;
+        }
+
+        #astro-3d-root canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+        }
+
+        /* 地球視角月相子母畫面 */
+        .earth-pip-box {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            width: 152px;
+            height: 152px;
+            border-radius: 50%;
+            background: #02040a;
+            border: 2px solid rgba(237, 215, 183, 0.75);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #mini-moon-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .pip-caption {
+            position: absolute;
+            bottom: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            font-size: 10.5px;
+            font-weight: 750;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .ray-hint-tag {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 750;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* --- 4. 簽到卡 DNA 天文觀測數據卡 --- */
+        .telemetry-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fdf8f0 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .telemetry-card::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -45px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(192, 139, 70, 0.065);
+            pointer-events: none;
+        }
+
+        .telemetry-card::after {
+            content: "";
+            position: absolute;
+            bottom: -65px;
+            left: -50px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(192, 139, 70, 0.035);
+            pointer-events: none;
+        }
+
+        .telemetry-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .tele-box {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--subject-border);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .tele-label {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .tele-val {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--subject-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans TC", sans-serif;
+        }
+
+        .astro-desc-note {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.65;
+            background: rgba(255, 255, 255, 0.78);
+            border-left: 3.5px solid var(--subject-color);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        @media (max-width: 940px) {
+            .astro-workspace { grid-template-columns: 1fr; }
+            .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .space-canvas-wrap { height: 340px; }
+            .earth-pip-box { width: 112px; height: 112px; right: 10px; bottom: 10px; }
+            .pip-caption { font-size: 9.5px; }
+            .ctrl-card, .telemetry-card { padding: 18px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="天文與日地月觀測儀" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部天文模式切換 -->
+        <div class="mode-bar-card">
+            <div class="astro-tabs" role="tablist">
+                <button type="button" class="btn-astro-tab active" onclick="switchAstroMode('moon', this)">
+                    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <span>月相與潮汐</span>
+                </button>
+                <button type="button" class="btn-astro-tab" onclick="switchAstroMode('seasons', this)">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+                    <span>四季成因與直射</span>
+                </button>
+                <button type="button" class="btn-astro-tab" onclick="switchAstroMode('solar', this)">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"></ellipse></svg>
+                    <span>太陽系八大行星</span>
+                </button>
+            </div>
+            <span style="font-size:12px; font-weight:750; color:var(--color-text-muted);">支援滑鼠與觸控拖曳旋轉、滾輪縮放視角</span>
+        </div>
+
+        <div class="astro-workspace">
+            <!-- 左側模式專屬控制面板 -->
+            <aside class="ctrl-card">
+                <h2 class="ctrl-heading">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span id="ctrl-panel-title">月相與潮汐控制</span>
+                </h2>
+
+                <!-- 1. 月相控制群組 -->
+                <div class="ctrl-group active" id="ctrl-moon">
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>農曆週期 (朔望月)</span>
+                            <span class="slider-val-badge" id="val-lunar-day">第 1.0 天</span>
+                        </div>
+                        <input type="range" class="astro-range" id="inp-lunar-day" min="1" max="29.5" step="0.1" value="1" oninput="onLunarDayInput(this.value)">
+                    </div>
+
+                    <div class="quick-grid-2">
+                        <button type="button" class="btn-quick" onclick="jumpLunarDay(1)">初一 (朔)</button>
+                        <button type="button" class="btn-quick" onclick="jumpLunarDay(8)">初八 (上弦)</button>
+                        <button type="button" class="btn-quick" onclick="jumpLunarDay(15.8)">十五 (望)</button>
+                        <button type="button" class="btn-quick" onclick="jumpLunarDay(23.1)">廿三 (下弦)</button>
+                    </div>
+
+                    <div class="quick-grid-2">
+                        <button type="button" class="btn-quick active" id="btn-moon-oblique" onclick="setMoonCameraView('oblique', this)">傾斜 3D 視角</button>
+                        <button type="button" class="btn-quick" id="btn-moon-top" onclick="setMoonCameraView('top', this)">正上上帝視角</button>
+                    </div>
+
+                    <label class="check-row">
+                        <span>顯示潮汐隆起（誇飾）</span>
+                        <input type="checkbox" id="chk-tide" checked onchange="toggleMoonVisuals()">
+                    </label>
+
+                    <label class="check-row">
+                        <span>顯示月球公轉軌道</span>
+                        <input type="checkbox" id="chk-moon-orbit" checked onchange="toggleMoonVisuals()">
+                    </label>
+
+                    <button type="button" class="btn-astro btn-astro-primary" id="btn-moon-play" onclick="toggleMoonPlay()">
+                        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span>自動運行公轉</span>
+                    </button>
+                </div>
+
+                <!-- 2. 四季成因控制群組 -->
+                <div class="ctrl-group" id="ctrl-seasons">
+                    <div class="quick-grid-2">
+                        <button type="button" class="btn-quick" id="btn-sea-spring" onclick="jumpSeason('spring', this)">春分 (3月)</button>
+                        <button type="button" class="btn-quick active" id="btn-sea-summer" onclick="jumpSeason('summer', this)">夏至 (6月)</button>
+                        <button type="button" class="btn-quick" id="btn-sea-autumn" onclick="jumpSeason('autumn', this)">秋分 (9月)</button>
+                        <button type="button" class="btn-quick" id="btn-sea-winter" onclick="jumpSeason('winter', this)">冬至 (12月)</button>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>公轉軌道位置</span>
+                            <span class="slider-val-badge" id="val-season-deg">0°</span>
+                        </div>
+                        <input type="range" class="astro-range" id="inp-season-deg" min="0" max="360" step="1" value="0" oninput="onSeasonDegInput(this.value)">
+                    </div>
+
+                    <label class="check-row">
+                        <span>顯示 23.5° 地軸</span>
+                        <input type="checkbox" id="chk-axis" checked onchange="toggleSeasonVisuals()">
+                    </label>
+
+                    <label class="check-row">
+                        <span>顯示赤道與南北回歸線</span>
+                        <input type="checkbox" id="chk-tropics" checked onchange="toggleSeasonVisuals()">
+                    </label>
+
+                    <label class="check-row">
+                        <span>顯示太陽直射光線</span>
+                        <input type="checkbox" id="chk-ray" checked onchange="toggleSeasonVisuals()">
+                    </label>
+
+                    <button type="button" class="btn-astro btn-astro-primary" id="btn-season-play" onclick="toggleSeasonPlay()">
+                        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span>自動繞日公轉</span>
+                    </button>
+                </div>
+
+                <!-- 3. 太陽系控制群組 -->
+                <div class="ctrl-group" id="ctrl-solar">
+                    <div class="slider-item">
+                        <span class="slider-label-row">選擇觀測天體</span>
+                        <div class="quick-grid-3" id="solar-planet-pills"></div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>模擬運行倍速</span>
+                            <span class="slider-val-badge" id="val-solar-speed">1x</span>
+                        </div>
+                        <input type="range" class="astro-range" id="inp-solar-speed" min="0" max="30" step="1" value="1" oninput="onSolarSpeedInput(this.value)">
+                    </div>
+
+                    <label class="check-row">
+                        <span>顯示行星公轉軌道線</span>
+                        <input type="checkbox" id="chk-solar-orbits" checked onchange="toggleSolarOrbits()">
+                    </label>
+
+                    <button type="button" class="btn-astro btn-astro-outline" onclick="resetSolarOverview()">
+                        <span>太陽系全貌視角</span>
+                    </button>
+
+                    <button type="button" class="btn-astro btn-astro-primary" id="btn-solar-play" onclick="toggleSolarPlay()">
+                        <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                        <span>暫停公轉運行</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 右側 3D 觀測台與數據卡 -->
+            <div class="stage-stack">
+                <div class="viewport-card">
+                    <div class="viewport-head">
+                        <span id="viewport-title">日地月相對位置與潮汐觀測</span>
+                        <span id="viewport-sub">右側方向為太陽光平行入射方向</span>
+                    </div>
+
+                    <div class="space-canvas-wrap">
+                        <div class="ray-hint-tag" id="ray-hint-tag">太陽光從右側 (+X) 照入</div>
+                        <div id="astro-3d-root"></div>
+
+                        <!-- 月相模式子母畫面 -->
+                        <div class="earth-pip-box" id="earth-pip-box">
+                            <canvas id="mini-moon-canvas"></canvas>
+                            <span class="pip-caption">地球觀測者視角</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 數據觀測卡 (簽到卡 DNA) -->
+                <div class="telemetry-card">
+                    <div class="telemetry-inner">
+                        <div class="telemetry-grid" id="astro-telemetry-grid"></div>
+                        <div class="astro-desc-note" id="astro-desc-note">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        // =========================================================
+        // 程序化高畫質 Canvas 星體貼圖生成器（零外部圖片依賴）
+        // =========================================================
+        function makeCanvasTex(w, h, drawFn) {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            drawFn(ctx, w, h);
+            const tex = new THREE.CanvasTexture(c);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function createSunTexture() {
+            return makeCanvasTex(512, 256, (ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#fb923c');
+                grad.addColorStop(0.5, '#facc15');
+                grad.addColorStop(1, '#ea580c');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                for (let i = 0; i < 600; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,220,0.22)' : 'rgba(194,65,12,0.2)';
+                    ctx.beginPath();
+                    ctx.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        function createEarthTexture() {
+            return makeCanvasTex(512, 256, (ctx, w, h) => {
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillRect(0, 0, w, h);
+
+                // 大陸板塊色塊
+                const continents = [
+                    [95, 78, 52, 34], [125, 145, 36, 52], [250, 72, 68, 38],
+                    [275, 128, 42, 48], [360, 82, 74, 44], [405, 165, 36, 26]
+                ];
+                continents.forEach(([cx, cy, rx, ry]) => {
+                    ctx.fillStyle = '#3b8760';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, rx, ry, 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#65a30d';
+                    ctx.beginPath();
+                    ctx.ellipse(cx - 6, cy - 4, rx * 0.55, ry * 0.55, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 極地冰冠
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(0, 0, w, 16);
+                ctx.fillRect(0, h - 16, w, 16);
+
+                // 稀薄雲層紋理
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                for (let i = 0; i < 45; i++) {
+                    ctx.beginPath();
+                    ctx.ellipse(Math.random() * w, 24 + Math.random() * (h - 48), 16 + Math.random() * 28, 3 + Math.random() * 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        function createMoonTexture() {
+            return makeCanvasTex(512, 256, (ctx, w, h) => {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(0, 0, w, h);
+
+                // 月海暗區
+                ctx.fillStyle = '#94a3b8';
+                for (let i = 0; i < 18; i++) {
+                    ctx.beginPath();
+                    ctx.ellipse(Math.random() * w, Math.random() * h, 18 + Math.random() * 40, 12 + Math.random() * 25, Math.random(), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 隕石坑
+                for (let i = 0; i < 95; i++) {
+                    const x = Math.random() * w;
+                    const y = Math.random() * h;
+                    const r = 2 + Math.random() * 9;
+                    ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
+                    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function createBandedTexture(palette, withSpot = false) {
+            return makeCanvasTex(512, 256, (ctx, w, h) => {
+                const bandH = h / palette.length;
+                palette.forEach((col, i) => {
+                    ctx.fillStyle = col;
+                    ctx.fillRect(0, i * bandH, w, bandH + 2);
+                });
+                for (let i = 0; i < 60; i++) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                    ctx.fillRect(0, Math.random() * h, w, 1 + Math.random() * 3);
+                }
+                if (withSpot) {
+                    ctx.fillStyle = '#c2410c';
+                    ctx.beginPath();
+                    ctx.ellipse(w * 0.65, h * 0.62, 24, 14, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        function createSaturnRingTexture() {
+            return makeCanvasTex(256, 32, (ctx, w, h) => {
+                const g = ctx.createLinearGradient(0, 0, w, 0);
+                g.addColorStop(0.0, 'rgba(253, 224, 71, 0)');
+                g.addColorStop(0.15, 'rgba(217, 179, 130, 0.55)');
+                g.addColorStop(0.45, 'rgba(253, 230, 138, 0.85)');
+                g.addColorStop(0.55, 'rgba(120, 100, 80, 0.15)'); // 卡西尼縫
+                g.addColorStop(0.85, 'rgba(234, 199, 148, 0.72)');
+                g.addColorStop(1.0, 'rgba(253, 224, 71, 0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
+            });
+        }
+
+        // =========================================================
+        // 天文數據庫
+        // =========================================================
+        const PLANET_META = {
+            sun:     { name: '太陽', dist: '0 AU', period: '無（中心恆星）', rot: '25～35 天', temp: '5,500 °C', radius: 9, tilt: 7.25, orbit: 0, desc: '太陽系中心的 G 型主序星，透過核心核融合釋放光熱，其巨大引力維繫八大行星運行。' },
+            mercury: { name: '水星', dist: '0.39 AU', period: '88 天', rot: '58.6 天', temp: '-173 ~ 427 °C', radius: 1.4, tilt: 0.03, orbit: 20, days: 87.97, desc: '距離太陽最近、體積最小的行星，缺乏大氣層調節導致晝夜溫差極端劇烈。' },
+            venus:   { name: '金星', dist: '0.72 AU', period: '225 天', rot: '243 天 (逆轉)', temp: '462 °C', radius: 2.3, tilt: 177.3, orbit: 30, days: 224.7, desc: '濃密的二氧化碳大氣產生強烈溫室效應，使其成為表面溫度最高的行星，且自轉方向與多數行星相反。' },
+            earth:   { name: '地球', dist: '1.00 AU', period: '365.25 天', rot: '23 時 56 分', temp: '平均 15 °C', radius: 2.5, tilt: 23.5, orbit: 42, days: 365.25, desc: '位於適居帶的類地行星，具備液態水、大氣層與 23.5° 地軸傾角，孕育豐富四季生態。' },
+            mars:    { name: '火星', dist: '1.52 AU', period: '687 天', rot: '24 時 37 分', temp: '-63 °C', radius: 1.8, tilt: 25.2, orbit: 56, days: 686.98, desc: '表面富含氧化鐵呈現紅色，擁有太陽系最高火山奧林帕斯山，自轉週期與地球極為接近。' },
+            jupiter: { name: '木星', dist: '5.20 AU', period: '11.86 年', rot: '9 時 55 分', temp: '-108 °C', radius: 5.8, tilt: 3.1, orbit: 82, days: 4332.6, desc: '太陽系體積與質量最大的氣態巨行星，大紅斑是已持續數百年的巨型反氣旋風暴。' },
+            saturn:  { name: '土星', dist: '9.54 AU', period: '29.45 年', rot: '10 時 33 分', temp: '-138 °C', radius: 4.8, tilt: 26.7, orbit: 108, days: 10759.2, hasRing: true, desc: '以冰塊與岩石微粒構成的壯麗行星環聞名，其平均密度甚至小於水的密度。' },
+            uranus:  { name: '天王星', dist: '19.19 AU', period: '84.0 年', rot: '17 時 14 分', temp: '-195 °C', radius: 3.5, tilt: 97.8, orbit: 132, days: 30685.4, desc: '富含甲烷呈現淡青色的冰巨星，轉軸傾角高達 97.8°，幾乎如同橫躺在軌道上滾動。' },
+            neptune: { name: '海王星', dist: '30.07 AU', period: '164.8 年', rot: '16 時 06 分', temp: '-201 °C', radius: 3.4, tilt: 28.3, orbit: 155, days: 60189.0, desc: '太陽系最外側的藍色冰巨星，大氣層存在高達每小時兩千公里的超音速狂風。' }
+        };
+
+        // =========================================================
+        // Three.js 全域引擎狀態
+        // =========================================================
+        let scene, camera, renderer, controls, miniCamera, miniRenderer;
+        let moonGroup, seasonsGroup, solarGroup;
+
+        // Moon mode objects
+        let moonEarthMesh, moonPivot, moonMesh, tidalBulge, moonOrbitLine;
+        const MOON_DIST = 16;
+
+        // Seasons mode objects
+        let seasonSun, seasonPivot, seasonTiltGroup, seasonEarthMesh, seasonAxisLine, seasonTropicsGroup, seasonRayLine;
+
+        // Solar mode objects
+        let solarPivots = {}, solarMeshes = {}, solarOrbitLines = [];
+        let lastTrackedPos = new THREE.Vector3();
+
+        const appState = {
+            mode: 'moon',
+            moonDay: 1,
+            moonPlaying: false,
+            seasonDeg: 0,
+            seasonPlaying: false,
+            solarFocus: 'sun',
+            solarPlaying: true,
+            solarSpeed: 1,
+            solarSimDays: 0
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof THREE === 'undefined') {
+                document.getElementById('astro-3d-root').innerHTML = '<div style="color:#cbd5e1;display:flex;align-items:center;justify-content:center;height:100%;font-weight:700;">無法載入 3D 繪圖引擎，請檢查網路連線。</div>';
+                return;
+            }
+            initThreeEngine();
+            initSolarPills();
+            switchAstroMode('moon', document.querySelector('.btn-astro-tab.active'));
+            animate();
+        });
+
+        function initThreeEngine() {
+            const root = document.getElementById('astro-3d-root');
+            const w = root.clientWidth || 640;
+            const h = root.clientHeight || 440;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 3000);
+            camera.position.set(0, 22, 34);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(window.devicePixelRatio || 1);
+            renderer.setSize(w, h);
+            root.appendChild(renderer.domElement);
+
+            // Moon PiP 子攝影機 (只看 Layer 1 月球與太陽方向光)
+            miniCamera = new THREE.PerspectiveCamera(11, 1, 0.1, 500);
+            miniCamera.position.set(0, 0, 0);
+            miniCamera.layers.set(1);
+
+            const miniCanvas = document.getElementById('mini-moon-canvas');
+            miniRenderer = new THREE.WebGLRenderer({ canvas: miniCanvas, antialias: true, alpha: true });
+            miniRenderer.setPixelRatio(window.devicePixelRatio || 1);
+            miniRenderer.setSize(152, 152, false);
+
+            // 背景星空
+            const starGeo = new THREE.BufferGeometry();
+            const starPos = [];
+            for (let i = 0; i < 4500; i++) {
+                starPos.push((Math.random() - 0.5) * 2000, (Math.random() - 0.5) * 2000, (Math.random() - 0.5) * 2000);
+            }
+            starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+            scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, transparent: true, opacity: 0.75 })));
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+
+            controls.addEventListener('start', () => {
+                if (appState.mode === 'solar' && appState.solarFocus !== 'overview') {
+                    // 使用者手動平移時放開自動鎖定
+                }
+            });
+
+            buildMoonScene();
+            buildSeasonsScene();
+            buildSolarScene();
+
+            window.addEventListener('resize', handleResize);
+        }
+
+        function handleResize() {
+            const root = document.getElementById('astro-3d-root');
+            if (!root || !renderer) return;
+            const w = root.clientWidth || 640;
+            const h = root.clientHeight || 440;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+
+            const miniCanvas = document.getElementById('mini-moon-canvas');
+            if (miniCanvas && miniRenderer) {
+                const size = miniCanvas.getBoundingClientRect().width || 152;
+                miniRenderer.setSize(size, size, false);
+            }
+        }
+
+        // =========================================================
+        // 1. 建立月相與潮汐場景
+        // =========================================================
+        function buildMoonScene() {
+            moonGroup = new THREE.Group();
+            scene.add(moonGroup);
+
+            const amb = new THREE.AmbientLight(0x28324a, 0.9);
+            moonGroup.add(amb);
+
+            const dirSun = new THREE.DirectionalLight(0xffffff, 1.5);
+            dirSun.position.set(80, 0, 0);
+            moonGroup.add(dirSun);
+
+            // 讓迷你攝影機感知同一盞光源
+            amb.layers.enable(1);
+            dirSun.layers.enable(1);
+
+            const earthTex = createEarthTexture();
+            const moonTex = createMoonTexture();
+
+            moonEarthMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(4.2, 48, 48),
+                new THREE.MeshPhongMaterial({ map: earthTex, shininess: 12 })
+            );
+            moonEarthMesh.layers.set(0);
+            moonGroup.add(moonEarthMesh);
+
+            tidalBulge = new THREE.Mesh(
+                new THREE.SphereGeometry(4.32, 48, 48),
+                new THREE.MeshPhongMaterial({
+                    color: 0x38bdf8, transparent: true, opacity: 0.36, shininess: 90,
+                    blending: THREE.AdditiveBlending, depthWrite: false
+                })
+            );
+            tidalBulge.layers.set(0);
+            moonGroup.add(tidalBulge);
+
+            moonPivot = new THREE.Group();
+            moonGroup.add(moonPivot);
+
+            moonMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(1.18, 32, 32),
+                new THREE.MeshLambertMaterial({ map: moonTex })
+            );
+            moonMesh.position.set(MOON_DIST, 0, 0);
+            moonMesh.layers.enable(0);
+            moonMesh.layers.enable(1);
+            moonPivot.add(moonMesh);
+
+            const orbCurve = new THREE.EllipseCurve(0, 0, MOON_DIST, MOON_DIST);
+            moonOrbitLine = new THREE.LineLoop(
+                new THREE.BufferGeometry().setFromPoints(orbCurve.getPoints(96)),
+                new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.35 })
+            );
+            moonOrbitLine.rotation.x = Math.PI / 2;
+            moonGroup.add(moonOrbitLine);
+        }
+
+        function updateMoonSimulation() {
+            const day = appState.moonDay;
+            const angle = ((day - 1) / 29.53) * Math.PI * 2;
+
+            moonPivot.rotation.y = angle;
+            moonMesh.updateMatrixWorld();
+
+            const moonPos = new THREE.Vector3();
+            moonMesh.getWorldPosition(moonPos);
+            miniCamera.lookAt(moonPos);
+
+            // 潮汐沿地月連線方向拉伸（朔、望大潮最強；上下弦小潮最弱）
+            tidalBulge.rotation.y = angle;
+            const strength = Math.abs(Math.cos(angle));
+            const stretch = 1.05 + strength * 0.22;
+            tidalBulge.scale.set(stretch, 1, 1);
+
+            // 月相與潮汐判定
+            let phase = '';
+            if (day >= 28.8 || day < 1.6) phase = '朔（新月）';
+            else if (day < 6.8) phase = '眉月';
+            else if (day < 9.3) phase = '上弦月';
+            else if (day < 14.3) phase = '盈凸月';
+            else if (day < 16.8) phase = '望（滿月）';
+            else if (day < 21.8) phase = '虧凸月';
+            else if (day < 24.3) phase = '下弦月';
+            else phase = '殘月';
+
+            const deg = ((angle * 180) / Math.PI) % 360;
+            const mod180 = deg % 180;
+            let tide = '中潮';
+            if (mod180 < 25 || mod180 > 155) tide = '大潮（潮差最大）';
+            else if (mod180 > 65 && mod180 < 115) tide = '小潮（潮差最小）';
+
+            document.getElementById('val-lunar-day').textContent = `第 ${day.toFixed(1)} 天`;
+            document.getElementById('inp-lunar-day').value = day;
+
+            if (appState.mode === 'moon') {
+                setTelemetryGrid([
+                    { label: '農曆日期', value: `約第 ${Math.round(day)} 日` },
+                    { label: '觀測月相', value: phase },
+                    { label: '潮汐狀態', value: tide.split('（')[0] },
+                    { label: '月-地-日夾角', value: `${Math.round(deg)}°` }
+                ], `當太陽、地球與月球幾乎連成一線時（朔、望），日地引潮力與月地引潮力疊加形成「大潮」；當三者呈 90° 垂直時（上、下弦月），引潮力部分抵銷形成「小潮」。`);
+            }
+        }
+
+        function onLunarDayInput(v) {
+            appState.moonDay = parseFloat(v);
+            updateMoonSimulation();
+        }
+
+        function jumpLunarDay(d) {
+            appState.moonDay = d;
+            updateMoonSimulation();
+        }
+
+        function setMoonCameraView(type, btn) {
+            document.getElementById('btn-moon-oblique').classList.toggle('active', type === 'oblique');
+            document.getElementById('btn-moon-top').classList.toggle('active', type === 'top');
+            if (type === 'oblique') camera.position.set(0, 22, 34);
+            else camera.position.set(0, 44, 0.1);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function toggleMoonVisuals() {
+            tidalBulge.visible = document.getElementById('chk-tide').checked;
+            moonOrbitLine.visible = document.getElementById('chk-moon-orbit').checked;
+        }
+
+        function toggleMoonPlay() {
+            appState.moonPlaying = !appState.moonPlaying;
+            const btn = document.getElementById('btn-moon-play');
+            btn.querySelector('span').textContent = appState.moonPlaying ? '暫停公轉' : '自動運行公轉';
+            btn.querySelector('svg').innerHTML = appState.moonPlaying
+                ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
+                : '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+
+        // =========================================================
+        // 2. 建立四季成因場景
+        // =========================================================
+        function buildSeasonsScene() {
+            seasonsGroup = new THREE.Group();
+            seasonsGroup.visible = false;
+            scene.add(seasonsGroup);
+
+            seasonsGroup.add(new THREE.AmbientLight(0x334155, 0.7));
+            seasonsGroup.add(new THREE.PointLight(0xffffff, 2.3, 400));
+
+            seasonSun = new THREE.Mesh(
+                new THREE.SphereGeometry(4.5, 32, 32),
+                new THREE.MeshBasicMaterial({ map: createSunTexture() })
+            );
+            seasonsGroup.add(seasonSun);
+
+            seasonPivot = new THREE.Group();
+            seasonsGroup.add(seasonPivot);
+
+            seasonTiltGroup = new THREE.Group();
+            seasonTiltGroup.position.set(24, 0, 0);
+            seasonTiltGroup.rotation.z = THREE.MathUtils.degToRad(23.5);
+            seasonPivot.add(seasonTiltGroup);
+
+            seasonEarthMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(3.8, 48, 48),
+                new THREE.MeshPhongMaterial({ map: createEarthTexture(), shininess: 10 })
+            );
+            seasonTiltGroup.add(seasonEarthMesh);
+
+            // 23.5° 地軸
+            const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 6.2, 0), new THREE.Vector3(0, -6.2, 0)]);
+            seasonAxisLine = new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0xf8fafc }));
+            seasonTiltGroup.add(seasonAxisLine);
+
+            // 赤道與回歸線
+            seasonTropicsGroup = new THREE.Group();
+            seasonTiltGroup.add(seasonTropicsGroup);
+            const addLatRing = (latDeg, colorHex) => {
+                const rad = THREE.MathUtils.degToRad(latDeg);
+                const y = 3.8 * Math.sin(rad);
+                const r = 3.8 * Math.cos(rad) + 0.05;
+                const curve = new THREE.EllipseCurve(0, 0, r, r);
+                const ring = new THREE.LineLoop(
+                    new THREE.BufferGeometry().setFromPoints(curve.getPoints(64)),
+                    new THREE.LineBasicMaterial({ color: colorHex })
+                );
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = y;
+                seasonTropicsGroup.add(ring);
+            };
+            addLatRing(0, 0xffffff);
+            addLatRing(23.5, 0xef4444);
+            addLatRing(-23.5, 0x3b82f6);
+
+            // 公轉軌道
+            const orb = new THREE.LineLoop(
+                new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0, 0, 24, 24).getPoints(96)),
+                new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.3 })
+            );
+            orb.rotation.x = Math.PI / 2;
+            seasonsGroup.add(orb);
+
+            // 太陽直射光線
+            seasonRayLine = new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(24, 0, 0)]),
+                new THREE.LineBasicMaterial({ color: 0xfacc15 })
+            );
+            seasonsGroup.add(seasonRayLine);
+        }
+
+        function updateSeasonsSimulation() {
+            const deg = appState.seasonDeg;
+            const rad = THREE.MathUtils.degToRad(deg);
+            seasonPivot.rotation.y = rad;
+            // 補償旋轉，使地軸傾角在宇宙慣性空間永遠指向固定方向（北極星方向）
+            seasonTiltGroup.rotation.y = -rad;
+
+            seasonEarthMesh.updateMatrixWorld();
+            const earthPos = new THREE.Vector3();
+            seasonEarthMesh.getWorldPosition(earthPos);
+
+            if (seasonRayLine) {
+                seasonRayLine.geometry.setFromPoints([new THREE.Vector3(0, 0, 0), earthPos]);
+            }
+
+            // 計算實時太陽直射緯度 sin(δ) = northPole · toSun
+            const tiltRad = THREE.MathUtils.degToRad(23.5);
+            const northPole = new THREE.Vector3(-Math.sin(tiltRad), Math.cos(tiltRad), 0);
+            const toSun = earthPos.clone().negate().normalize();
+            const declDeg = THREE.MathUtils.radToDeg(Math.asin(Math.max(-1, Math.min(1, northPole.dot(toSun)))));
+
+            let term = '季節交替';
+            let dayLen = '北半球晝夜漸變';
+            if (Math.abs(deg - 270) < 15) { term = '春分'; dayLen = '全球晝夜等長 (12h)'; }
+            else if (deg < 15 || deg > 345) { term = '夏至'; dayLen = '北半球晝最長、夜最短'; }
+            else if (Math.abs(deg - 90) < 15) { term = '秋分'; dayLen = '全球晝夜等長 (12h)'; }
+            else if (Math.abs(deg - 180) < 15) { term = '冬至'; dayLen = '北半球晝最短、夜最長'; }
+            else if (declDeg > 0) dayLen = '北半球晝長夜短';
+            else dayLen = '北半球晝短夜長';
+
+            const latStr = Math.abs(declDeg) < 0.3
+                ? '赤道 (0.0°)'
+                : `${Math.abs(declDeg).toFixed(1)}° ${declDeg > 0 ? 'N' : 'S'}`;
+
+            document.getElementById('val-season-deg').textContent = `${Math.round(deg)}°`;
+            document.getElementById('inp-season-deg').value = Math.round(deg);
+
+            if (appState.mode === 'seasons') {
+                setTelemetryGrid([
+                    { label: '節氣 / 位置', value: term },
+                    { label: '太陽直射緯度', value: latStr },
+                    { label: '北半球晝夜特性', value: dayLen.split(' ')[0] },
+                    { label: '地軸傾角', value: '23.5° (固定)' }
+                ], `由於地球自轉軸與公轉軌道面法線保持 23.5° 夾角並始終指向同一方位，使太陽直射點於南、北回歸線（23.5°N～23.5°S）間週期性移動，造就四季冷暖與晝夜長短交替。`);
+            }
+        }
+
+        function onSeasonDegInput(v) {
+            appState.seasonDeg = parseFloat(v);
+            updateSeasonsSimulation();
+        }
+
+        function jumpSeason(key, btn) {
+            const map = { summer: 0, autumn: 90, winter: 180, spring: 270 };
+            appState.seasonDeg = map[key] ?? 0;
+            ['spring', 'summer', 'autumn', 'winter'].forEach(k => {
+                document.getElementById(`btn-sea-${k}`).classList.toggle('active', k === key);
+            });
+            updateSeasonsSimulation();
+        }
+
+        function toggleSeasonVisuals() {
+            seasonAxisLine.visible = document.getElementById('chk-axis').checked;
+            seasonTropicsGroup.visible = document.getElementById('chk-tropics').checked;
+            seasonRayLine.visible = document.getElementById('chk-ray').checked;
+        }
+
+        function toggleSeasonPlay() {
+            appState.seasonPlaying = !appState.seasonPlaying;
+            const btn = document.getElementById('btn-season-play');
+            btn.querySelector('span').textContent = appState.seasonPlaying ? '暫停公轉' : '自動繞日公轉';
+            btn.querySelector('svg').innerHTML = appState.seasonPlaying
+                ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
+                : '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+
+        // =========================================================
+        // 3. 建立太陽系八大行星場景
+        // =========================================================
+        function buildSolarScene() {
+            solarGroup = new THREE.Group();
+            solarGroup.visible = false;
+            scene.add(solarGroup);
+
+            solarGroup.add(new THREE.AmbientLight(0xffffff, 0.16));
+            solarGroup.add(new THREE.PointLight(0xffffff, 2.5, 600));
+
+            const planetColors = {
+                mercury: ['#94a3b8', '#64748b', '#475569'],
+                venus:   ['#fde68a', '#f59e0b', '#d97706'],
+                mars:    ['#ef4444', '#b91c1c', '#dc2626'],
+                jupiter: ['#f3e8d2', '#d97706', '#fde68a', '#b45309', '#f3e8d2'],
+                saturn:  ['#fef3c7', '#eab308', '#fde68a', '#d97706'],
+                uranus:  ['#a5f3fc', '#67e8f9', '#22d3ee'],
+                neptune: ['#3b82f6', '#1d4ed8', '#2563eb']
+            };
+
+            Object.entries(PLANET_META).forEach(([key, meta]) => {
+                const pivot = new THREE.Group();
+                solarGroup.add(pivot);
+                solarPivots[key] = pivot;
+
+                const tiltGroup = new THREE.Group();
+                tiltGroup.rotation.z = THREE.MathUtils.degToRad(meta.tilt);
+                tiltGroup.position.x = meta.orbit;
+                pivot.add(tiltGroup);
+                pivot.userData.tiltGroup = tiltGroup;
+
+                let mat;
+                if (key === 'sun') {
+                    mat = new THREE.MeshBasicMaterial({ map: createSunTexture() });
+                } else if (key === 'earth') {
+                    mat = new THREE.MeshPhongMaterial({ map: createEarthTexture(), shininess: 10 });
+                } else {
+                    const tex = createBandedTexture(planetColors[key], key === 'jupiter');
+                    mat = new THREE.MeshPhongMaterial({ map: tex, shininess: 6 });
+                }
+
+                const mesh = new THREE.Mesh(new THREE.SphereGeometry(meta.radius, 40, 40), mat);
+                tiltGroup.add(mesh);
+                solarMeshes[key] = mesh;
+
+                if (meta.hasRing) {
+                    const innerR = meta.radius + 1.5;
+                    const outerR = meta.radius + 5.8;
+                    const ringGeo = new THREE.RingGeometry(innerR, outerR, 64);
+                    const pos = ringGeo.attributes.position;
+                    const uv = ringGeo.attributes.uv;
+                    for (let i = 0; i < pos.count; i++) {
+                        const dist = Math.hypot(pos.getX(i), pos.getY(i));
+                        const u = (dist - innerR) / (outerR - innerR);
+                        uv.setXY(i, u, 0.5);
+                    }
+                    const ringMat = new THREE.MeshBasicMaterial({
+                        map: createSaturnRingTexture(),
+                        side: THREE.DoubleSide, transparent: true, opacity: 0.9
+                    });
+                    const ring = new THREE.Mesh(ringGeo, ringMat);
+                    ring.rotation.x = Math.PI / 2;
+                    tiltGroup.add(ring);
+                }
+
+                if (meta.orbit > 0) {
+                    const orb = new THREE.LineLoop(
+                        new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0, 0, meta.orbit, meta.orbit).getPoints(128)),
+                        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 })
+                    );
+                    orb.rotation.x = Math.PI / 2;
+                    solarGroup.add(orb);
+                    solarOrbitLines.push(orb);
+                }
+            });
+
+            // 小行星帶 (InstancedMesh 效能最佳化)
+            const count = 420;
+            const rockGeo = new THREE.DodecahedronGeometry(0.45, 0);
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 });
+            const belt = new THREE.InstancedMesh(rockGeo, rockMat, count);
+            const dummy = new THREE.Object3D();
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const r = 64 + Math.random() * 11;
+                dummy.position.set(Math.cos(a) * r, (Math.random() - 0.5) * 3, Math.sin(a) * r);
+                dummy.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+                const s = 0.5 + Math.random() * 1.1;
+                dummy.scale.set(s, s * 0.8, s * 1.1);
+                dummy.updateMatrix();
+                belt.setMatrixAt(i, dummy.matrix);
+            }
+            const beltPivot = new THREE.Group();
+            beltPivot.add(belt);
+            solarGroup.add(beltPivot);
+            solarPivots.asteroids = beltPivot;
+        }
+
+        function initSolarPills() {
+            const wrap = document.getElementById('solar-planet-pills');
+            wrap.innerHTML = Object.entries(PLANET_META).map(([key, meta]) => `
+                <button type="button" class="btn-quick ${key === 'sun' ? 'active' : ''}" data-planet="${key}" onclick="focusSolarPlanet('${key}')">
+                    ${meta.name}
+                </button>
+            `).join('');
+        }
+
+        function focusSolarPlanet(key) {
+            appState.solarFocus = key;
+            document.querySelectorAll('#solar-planet-pills .btn-quick').forEach(b => {
+                b.classList.toggle('active', b.dataset.planet === key);
+            });
+
+            const meta = PLANET_META[key];
+            const targetMesh = solarMeshes[key];
+            if (targetMesh) {
+                targetMesh.updateMatrixWorld();
+                const pos = new THREE.Vector3();
+                targetMesh.getWorldPosition(pos);
+                lastTrackedPos.copy(pos);
+
+                const dist = Math.max(12, meta.radius * 4.5);
+                camera.position.set(pos.x + dist, pos.y + dist * 0.45, pos.z + dist);
+                controls.target.copy(pos);
+                controls.update();
+            }
+
+            if (appState.mode === 'solar') {
+                setTelemetryGrid([
+                    { label: '天體名稱', value: meta.name },
+                    { label: '平均日距', value: meta.dist },
+                    { label: '公轉 / 自轉週期', value: `${meta.period}` },
+                    { label: '表面溫度', value: meta.temp }
+                ], meta.desc);
+            }
+        }
+
+        function resetSolarOverview() {
+            appState.solarFocus = 'overview';
+            document.querySelectorAll('#solar-planet-pills .btn-quick').forEach(b => b.classList.remove('active'));
+            camera.position.set(0, 150, 220);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function onSolarSpeedInput(v) {
+            appState.solarSpeed = parseFloat(v);
+            document.getElementById('val-solar-speed').textContent = `${appState.solarSpeed}x`;
+        }
+
+        function toggleSolarOrbits() {
+            const show = document.getElementById('chk-solar-orbits').checked;
+            solarOrbitLines.forEach(l => l.visible = show);
+        }
+
+        function toggleSolarPlay() {
+            appState.solarPlaying = !appState.solarPlaying;
+            const btn = document.getElementById('btn-solar-play');
+            btn.querySelector('span').textContent = appState.solarPlaying ? '暫停公轉運行' : '恢復公轉運行';
+            btn.querySelector('svg').innerHTML = appState.solarPlaying
+                ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
+                : '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+
+        // =========================================================
+        // 模式切換與共用動畫循環
+        // =========================================================
+        function switchAstroMode(mode, btn) {
+            appState.mode = mode;
+            document.querySelectorAll('.btn-astro-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            document.querySelectorAll('.ctrl-group').forEach(g => g.classList.remove('active'));
+            document.getElementById(`ctrl-${mode}`).classList.add('active');
+
+            moonGroup.visible = mode === 'moon';
+            seasonsGroup.visible = mode === 'seasons';
+            solarGroup.visible = mode === 'solar';
+
+            document.getElementById('earth-pip-box').style.display = mode === 'moon' ? 'flex' : 'none';
+            document.getElementById('ray-hint-tag').style.display = mode === 'moon' ? 'block' : 'none';
+
+            if (mode === 'moon') {
+                document.getElementById('ctrl-panel-title').textContent = '月相與潮汐控制';
+                document.getElementById('viewport-title').textContent = '日地月相對位置與潮汐觀測';
+                document.getElementById('viewport-sub').textContent = '右側方向為太陽光平行入射方向';
+                setMoonCameraView('oblique');
+                updateMoonSimulation();
+            } else if (mode === 'seasons') {
+                document.getElementById('ctrl-panel-title').textContent = '四季成因與直射控制';
+                document.getElementById('viewport-title').textContent = '地球 23.5° 傾斜公轉模擬';
+                document.getElementById('viewport-sub').textContent = '中心發光體為太陽，地軸永遠指向同一方向';
+                camera.position.set(22, 26, 46);
+                controls.target.set(0, 0, 0);
+                controls.update();
+                updateSeasonsSimulation();
+            } else {
+                document.getElementById('ctrl-panel-title').textContent = '太陽系探索控制台';
+                document.getElementById('viewport-title').textContent = '太陽系八大行星與小行星帶';
+                document.getElementById('viewport-sub').textContent = '點選左側天體即可平滑鎖定追蹤';
+                focusSolarPlanet(appState.solarFocus === 'overview' ? 'sun' : appState.solarFocus);
+            }
+        }
+
+        function setTelemetryGrid(items, desc) {
+            document.getElementById('astro-telemetry-grid').innerHTML = items.map(it => `
+                <div class="tele-box">
+                    <span class="tele-label">${it.label}</span>
+                    <span class="tele-val">${it.value}</span>
+                </div>
+            `).join('');
+            document.getElementById('astro-desc-note').textContent = desc;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (appState.mode === 'moon') {
+                if (appState.moonPlaying) {
+                    appState.moonDay += 0.04;
+                    if (appState.moonDay > 29.5) appState.moonDay = 1;
+                    updateMoonSimulation();
+                }
+                moonEarthMesh.rotation.y += 0.004;
+                controls.update();
+                renderer.render(scene, camera);
+                miniRenderer.render(scene, miniCamera);
+            } else if (appState.mode === 'seasons') {
+                if (appState.seasonPlaying) {
+                    appState.seasonDeg = (appState.seasonDeg + 0.25) % 360;
+                    updateSeasonsSimulation();
+                }
+                seasonEarthMesh.rotation.y += 0.008;
+                controls.update();
+                renderer.render(scene, camera);
+            } else {
+                if (appState.solarPlaying) {
+                    appState.solarSimDays += 0.5 * appState.solarSpeed;
+                    Object.entries(PLANET_META).forEach(([key, meta]) => {
+                        if (meta.days && solarPivots[key]) {
+                            const angle = (appState.solarSimDays / meta.days) * Math.PI * 2;
+                            solarPivots[key].rotation.y = angle;
+                            if (solarPivots[key].userData.tiltGroup) {
+                                solarPivots[key].userData.tiltGroup.rotation.y = -angle;
+                            }
+                        }
+                    });
+                    if (solarPivots.asteroids) {
+                        solarPivots.asteroids.rotation.y = (appState.solarSimDays / 1600) * Math.PI * 2;
+                    }
+                }
+
+                Object.entries(solarMeshes).forEach(([key, mesh]) => {
+                    mesh.rotation.y += (key === 'venus' ? -0.004 : 0.008);
+                });
+
+                if (appState.solarFocus !== 'overview' && solarMeshes[appState.solarFocus]) {
+                    const worldPos = new THREE.Vector3();
+                    solarMeshes[appState.solarFocus].getWorldPosition(worldPos);
+                    const delta = new THREE.Vector3().subVectors(worldPos, lastTrackedPos);
+                    camera.position.add(delta);
+                    controls.target.copy(worldPos);
+                    lastTrackedPos.copy(worldPos);
+                }
+
+                controls.update();
+                renderer.render(scene, camera);
+            }
+        }
+    </script>
+</body>
+</html>

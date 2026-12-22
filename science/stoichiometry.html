@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學化學計量與反應配平工坊，支援複雜化學式莫耳質量計算、方程式矩陣配平與溶液濃度稀釋演算。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>化學計量與反應配平｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 化學計量與反應配平工坊 (science/stoichiometry.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #4f9b72;
+            --subject-dark: #357a55;
+            --subject-light: #eef8f2;
+            --subject-border: #c5e6d2;
+
+            --chem-accent: #d16a5d;
+            --chem-light: #fef2f2;
+            --chem-border: #fecaca;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- 1. 頂部工具切換列 --- */
+        .mode-bar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .tool-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .tool-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-tool-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-tool-tab svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-tool-tab.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.22s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. 通用輸入與結果卡片 --- */
+        .work-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 26px 28px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        /* 簽到卡 DNA 焦點結果卡 */
+        .dna-result-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f2fbf6 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 28px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .dna-result-card::before {
+            content: "";
+            position: absolute;
+            top: -55px;
+            right: -45px;
+            width: 185px;
+            height: 185px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.06);
+            pointer-events: none;
+        }
+
+        .dna-result-card::after {
+            content: "";
+            position: absolute;
+            bottom: -70px;
+            left: -50px;
+            width: 175px;
+            height: 175px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.035);
+            pointer-events: none;
+        }
+
+        .dna-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 17.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title svg {
+            width: 19px !important;
+            height: 19px !important;
+            stroke: var(--subject-color);
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .formula-input {
+            width: 100%;
+            padding: 13px 16px;
+            font-size: 19px;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            letter-spacing: 0.04em;
+            color: var(--color-text);
+            background: #f8fafc;
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .formula-input:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 155, 114, 0.14);
+        }
+
+        .presets-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .btn-preset {
+            padding: 5px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans TC", sans-serif;
+        }
+
+        .btn-preset:hover {
+            border-color: var(--subject-color);
+            background: var(--subject-light);
+            color: var(--subject-dark);
+        }
+
+        .error-banner {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--chem-light);
+            border: 1px solid var(--chem-border);
+            color: #991b1b;
+            font-size: 13px;
+            font-weight: 750;
+        }
+        .error-banner.show { display: block; }
+
+        /* 結果大字指標 */
+        .hero-stat-label {
+            display: inline-flex;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--subject-light);
+            color: var(--subject-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .formatted-formula {
+            font-size: 20px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .big-mass-value {
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--subject-dark);
+            line-height: 1.1;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .big-mass-unit {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            margin-left: 6px;
+        }
+
+        /* 莫耳 / 質量雙向換算欄 */
+        .converter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(79, 155, 114, 0.18);
+        }
+
+        .conv-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .conv-box label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            margin-bottom: 4px;
+        }
+
+        .conv-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            outline: none;
+            padding: 0;
+        }
+
+        .conv-readonly {
+            font-size: 15px;
+            font-weight: 850;
+            color: var(--subject-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            line-height: 1.45;
+        }
+
+        /* --- 橫向捲動表格 --- */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .chem-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .chem-table th {
+            text-align: left;
+            padding: 11px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+
+        .chem-table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--color-text);
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .chem-table tr:last-child td { border-bottom: none; }
+
+        .pct-bar-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pct-bar-track {
+            width: 84px;
+            height: 7px;
+            background: #eef2f6;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .pct-bar-fill {
+            height: 100%;
+            background: var(--subject-color);
+            border-radius: 999px;
+        }
+
+        /* --- 3. 方程式配平器專屬 --- */
+        .eq-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .eq-input-row .formula-input {
+            flex: 1;
+            min-width: 240px;
+            font-size: 17px;
+        }
+
+        .btn-action-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 13px 22px;
+            border-radius: 12px;
+            border: none;
+            background: var(--subject-color);
+            color: #fff;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 12px rgba(79, 155, 114, 0.25);
+            white-space: nowrap;
+        }
+
+        .btn-action-primary:hover {
+            background: var(--subject-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-action-primary svg {
+            width: 17px !important;
+            height: 17px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .balanced-display {
+            font-size: 24px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.65;
+            word-break: break-word;
+            margin: 8px 0 14px;
+        }
+
+        .eq-coeff {
+            color: var(--subject-dark);
+            background: var(--subject-light);
+            border: 1px solid var(--subject-border);
+            padding: 1px 8px;
+            border-radius: 7px;
+            margin-right: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .eq-arrow {
+            color: var(--color-text-muted);
+            margin: 0 10px;
+            font-weight: 700;
+        }
+
+        .stoich-species-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .species-calc-card {
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .species-calc-card.reactant { border-top: 3px solid var(--subject-color); }
+        .species-calc-card.product  { border-top: 3px solid #0b76d1; }
+
+        .species-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .species-name {
+            font-size: 15px;
+            font-weight: 850;
+            color: var(--color-text);
+        }
+
+        .species-role {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #fff;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+        }
+
+        .species-field-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 5px 10px;
+        }
+
+        .species-field-row span {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+        }
+
+        .species-num-inp {
+            width: 85px;
+            border: none;
+            background: transparent;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--color-text);
+            outline: none;
+        }
+
+        /* --- 4. 溶液濃度計算 --- */
+        .sol-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+        }
+
+        .field-control {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .field-control:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 155, 114, 0.14);
+        }
+
+        .sol-result-box {
+            margin-top: 14px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #ffffff 0%, #f2fbf6 100%);
+            border: 1px solid var(--subject-border);
+        }
+
+        .sol-result-main {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--subject-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .sol-result-sub {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+            .work-grid, .sol-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .panel-card, .dna-result-card { padding: 20px 18px; }
+            .converter-grid, .form-row-2 { grid-template-columns: 1fr; }
+            .big-mass-value { font-size: 30px; }
+            .balanced-display { font-size: 19px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="化學計量與反應配平" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部工具模式切換 -->
+        <div class="mode-bar-card">
+            <div class="tool-tabs" role="tablist">
+                <button type="button" class="btn-tool-tab active" onclick="switchToolTab('molar', this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 3H15"></path><path d="M10 3V8L5 18.5C4.35 19.86 5.34 21.5 6.85 21.5H17.15C18.66 21.5 19.65 19.86 19 18.5L14 8V3"></path></svg>
+                    <span>莫耳質量與計量</span>
+                </button>
+                <button type="button" class="btn-tool-tab" onclick="switchToolTab('balancer', this)">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M5 8h14"></path><path d="M4 16l3-8 3 8"></path><path d="M14 16l3-8 3 8"></path></svg>
+                    <span>反應方程式配平</span>
+                </button>
+                <button type="button" class="btn-tool-tab" onclick="switchToolTab('solution', this)">
+                    <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                    <span>溶液濃度與稀釋</span>
+                </button>
+            </div>
+            <span style="font-size:12px; font-weight:750; color:var(--color-text-muted);">支援括號、結晶水（·）及 118 種元素</span>
+        </div>
+
+        <!-- =========================================================
+             分頁一：莫耳質量與雙向計量換算
+             ========================================================= -->
+        <section class="tab-pane active" id="pane-molar">
+            <div class="work-grid">
+                <div class="panel-card">
+                    <div class="card-title-row">
+                        <h2 class="card-title">
+                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            輸入化學式
+                        </h2>
+                    </div>
+
+                    <input type="text" id="molar-input" class="formula-input" value="CuSO4·5H2O" placeholder="例如：Ca(OH)2、Al2(SO4)3、CuSO4·5H2O" autocomplete="off" spellcheck="false" oninput="handleMolarInput()">
+
+                    <div class="presets-row">
+                        <button type="button" class="btn-preset" onclick="setMolarPreset('H2O')">H2O</button>
+                        <button type="button" class="btn-preset" onclick="setMolarPreset('Ca(OH)2')">Ca(OH)2</button>
+                        <button type="button" class="btn-preset" onclick="setMolarPreset('Al2(SO4)3')">Al2(SO4)3</button>
+                        <button type="button" class="btn-preset" onclick="setMolarPreset('CuSO4·5H2O')">CuSO4·5H2O</button>
+                        <button type="button" class="btn-preset" onclick="setMolarPreset('C6H12O6')">C6H12O6</button>
+                        <button type="button" class="btn-preset" onclick="setMolarPreset('KMnO4')">KMnO4</button>
+                    </div>
+
+                    <div class="error-banner" id="molar-error"></div>
+                </div>
+
+                <div class="dna-result-card">
+                    <div class="dna-inner">
+                        <span class="hero-stat-label">化學計量結果</span>
+                        <div class="formatted-formula" id="molar-formatted">CuSO₄·5H₂O</div>
+                        <div>
+                            <span class="big-mass-value" id="molar-total">249.68</span>
+                            <span class="big-mass-unit">g/mol</span>
+                        </div>
+
+                        <div class="converter-grid">
+                            <div class="conv-box">
+                                <label for="conv-grams">樣品質量 (g)</label>
+                                <input type="number" id="conv-grams" class="conv-input" value="24.97" step="any" min="0" oninput="syncFromGrams()">
+                            </div>
+                            <div class="conv-box">
+                                <label for="conv-moles">莫耳數 (mol)</label>
+                                <input type="number" id="conv-moles" class="conv-input" value="0.1" step="any" min="0" oninput="syncFromMoles()">
+                            </div>
+                            <div class="conv-box">
+                                <label>粒子數 (個)</label>
+                                <div class="conv-readonly" id="conv-particles">6.02 × 10²²</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="card-title-row">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                        元素組成與質量百分比明細
+                    </h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="chem-table">
+                        <thead>
+                            <tr>
+                                <th>元素</th>
+                                <th>原子數</th>
+                                <th>原子量 (g/mol)</th>
+                                <th>質量貢獻 (g/mol)</th>
+                                <th>質量百分比 (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="molar-breakdown-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁二：化學反應方程式自動配平器
+             ========================================================= -->
+        <section class="tab-pane" id="pane-balancer">
+            <div class="panel-card">
+                <div class="card-title-row">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M5 8h14"></path><path d="M4 16l3-8 3 8"></path><path d="M14 16l3-8 3 8"></path></svg>
+                        輸入未配平化學反應方程式
+                    </h2>
+                </div>
+
+                <div class="eq-input-row">
+                    <input type="text" id="eq-input" class="formula-input" value="KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2" placeholder="使用 + 與 -> 或 = 連接反應物與生成物" autocomplete="off" spellcheck="false">
+                    <button type="button" class="btn-action-primary" onclick="runBalancer()">
+                        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span>立即配平</span>
+                    </button>
+                </div>
+
+                <div class="presets-row">
+                    <button type="button" class="btn-preset" onclick="setEqPreset('Fe + O2 -> Fe2O3')">鐵生鏽</button>
+                    <button type="button" class="btn-preset" onclick="setEqPreset('C3H8 + O2 -> CO2 + H2O')">丙烷燃燒</button>
+                    <button type="button" class="btn-preset" onclick="setEqPreset('Al(OH)3 + H2SO4 -> Al2(SO4)3 + H2O')">酸鹼中和</button>
+                    <button type="button" class="btn-preset" onclick="setEqPreset('KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2')">過錳酸鉀氧化還原</button>
+                    <button type="button" class="btn-preset" onclick="setEqPreset('CO2 + H2O -> C6H12O6 + O2')">光合作用</button>
+                    <button type="button" class="btn-preset" onclick="setEqPreset('Cu + HNO3 -> Cu(NO3)2 + NO + H2O')">銅與稀硝酸</button>
+                </div>
+
+                <div class="error-banner" id="eq-error"></div>
+            </div>
+
+            <div class="dna-result-card" id="eq-result-card">
+                <div class="dna-inner">
+                    <span class="hero-stat-label">最簡整數係數配平結果</span>
+                    <div class="balanced-display" id="eq-balanced-display">--</div>
+                    <div class="table-wrap">
+                        <table class="chem-table">
+                            <thead>
+                                <tr>
+                                    <th>守恆檢查元素</th>
+                                    <th>反應物側總原子數</th>
+                                    <th>生成物側總原子數</th>
+                                    <th>守恆狀態</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eq-verify-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card" id="eq-stoich-card">
+                <div class="card-title-row">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        計量連動推算（輸入任一物質的莫耳數或質量）
+                    </h2>
+                </div>
+                <div class="stoich-species-grid" id="stoich-species-grid"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁三：體積莫耳濃度與稀釋計算
+             ========================================================= -->
+        <section class="tab-pane" id="pane-solution">
+            <div class="sol-grid">
+                <!-- 1. 體積莫耳濃度配製 -->
+                <div class="panel-card">
+                    <div class="card-title-row">
+                        <h2 class="card-title">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                            體積莫耳濃度計算 (M = n / V)
+                        </h2>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="sol-formula">溶質化學式（自動帶出莫耳質量）</label>
+                        <input type="text" id="sol-formula" class="field-control" value="NaCl" oninput="calcMolarity()">
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="field-group">
+                            <label class="field-label" for="sol-grams">溶質質量 (g)</label>
+                            <input type="number" id="sol-grams" class="field-control" value="5.844" step="any" min="0" oninput="calcMolarity()">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="sol-vol-ml">溶液總體積 (mL)</label>
+                            <input type="number" id="sol-vol-ml" class="field-control" value="500" step="any" min="0.0001" oninput="calcMolarity()">
+                        </div>
+                    </div>
+
+                    <div class="error-banner" id="sol-error"></div>
+
+                    <div class="sol-result-box" id="sol-result-box">
+                        <div class="sol-result-main" id="sol-molarity-val">0.200 M</div>
+                        <div class="sol-result-sub" id="sol-molarity-sub">--</div>
+                    </div>
+                </div>
+
+                <!-- 2. 溶液稀釋計算 -->
+                <div class="panel-card">
+                    <div class="card-title-row">
+                        <h2 class="card-title">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+                            溶液稀釋計算 (M₁V₁ = M₂V₂)
+                        </h2>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="field-group">
+                            <label class="field-label" for="dil-m1">原液濃度 M₁ (M)</label>
+                            <input type="number" id="dil-m1" class="field-control" value="6.0" step="any" min="0.0001" oninput="calcDilution()">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="dil-m2">目標濃度 M₂ (M)</label>
+                            <input type="number" id="dil-m2" class="field-control" value="0.5" step="any" min="0" oninput="calcDilution()">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="dil-v2">欲配製目標體積 V₂ (mL)</label>
+                        <input type="number" id="dil-v2" class="field-control" value="240" step="any" min="0" oninput="calcDilution()">
+                    </div>
+
+                    <div class="error-banner" id="dil-error"></div>
+
+                    <div class="sol-result-box" id="dil-result-box">
+                        <div class="sol-result-main" id="dil-v1-val">需取原液 20.0 mL</div>
+                        <div class="sol-result-sub" id="dil-sub">--</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        // 118 種完整元素標準原子量表
+        const ATOMIC_DB = {
+            H:['氫',1.008], He:['氦',4.0026], Li:['鋰',6.94], Be:['鈹',9.0122], B:['硼',10.81], C:['碳',12.011],
+            N:['氮',14.007], O:['氧',15.999], F:['氟',18.998], Ne:['氖',20.180], Na:['鈉',22.990], Mg:['鎂',24.305],
+            Al:['鋁',26.982], Si:['矽',28.085], P:['磷',30.974], S:['硫',32.06], Cl:['氯',35.45], Ar:['氬',39.948],
+            K:['鉀',39.098], Ca:['鈣',40.078], Sc:['鈧',44.956], Ti:['鈦',47.867], V:['釩',50.942], Cr:['鉻',51.996],
+            Mn:['錳',54.938], Fe:['鐵',55.845], Co:['鈷',58.933], Ni:['鎳',58.693], Cu:['銅',63.546], Zn:['鋅',65.38],
+            Ga:['鎵',69.723], Ge:['鍺',72.630], As:['砷',74.922], Se:['硒',78.971], Br:['溴',79.904], Kr:['氪',83.798],
+            Rb:['銣',85.468], Sr:['鍶',87.62], Y:['釔',88.906], Zr:['鋯',91.224], Nb:['鈮',92.906], Mo:['鉬',95.95],
+            Tc:['鎝',98], Ru:['釕',101.07], Rh:['銠',102.91], Pd:['鈀',106.42], Ag:['銀',107.87], Cd:['鎘',112.41],
+            In:['銦',114.82], Sn:['錫',118.71], Sb:['銻',121.76], Te:['碲',127.60], I:['碘',126.90], Xe:['氙',131.29],
+            Cs:['銫',132.91], Ba:['鋇',137.33], La:['鑭',138.91], Ce:['鈰',140.12], Pr:['鐠',140.91], Nd:['釹',144.24],
+            Pm:['鉕',145], Sm:['釤',150.36], Eu:['銪',151.96], Gd:['釓',157.25], Tb:['鋱',158.93], Dy:['鏑',162.50],
+            Ho:['鈥',164.93], Er:['鉺',167.26], Tm:['銩',168.93], Yb:['鐿',173.05], Lu:['鎦',174.97], Hf:['鉿',178.49],
+            Ta:['鉭',180.95], W:['鎢',183.84], Re:['錸',186.21], Os:['鋨',190.23], Ir:['銥',192.22], Pt:['鉑',195.08],
+            Au:['金',196.97], Hg:['汞',200.59], Tl:['鉈',204.38], Pb:['鉛',207.2], Bi:['鉍',208.98], Po:['釙',209],
+            At:['砈',210], Rn:['氡',222], Fr:['鍅',223], Ra:['鐳',226], Ac:['錒',227], Th:['釷',232.04],
+            Pa:['鏷',231.04], U:['鈾',238.03], Np:['錼',237], Pu:['鈽',244], Am:['鋂',243], Cm:['鋦',247],
+            Bk:['鉳',247], Cf:['鉲',251], Es:['鑀',252], Fm:['鐨',257], Md:['鍆',258], No:['鍩',259],
+            Lr:['鐒',266], Rf:['鑪',267], Db:['𨧀',268], Sg:['𨭎',269], Bh:['𨨏',270], Hs:['𨭆',269],
+            Mt:['䥑',278], Ds:['鐽',281], Rg:['錀',282], Cn:['鎶',285], Nh:['鉨',286], Fl:['鈇',289],
+            Mc:['鏌',290], Lv:['鉝',293], Ts:['鿬',294], Og:['鿫',294]
+        };
+
+        let currentMolarMass = 0;
+        let lastBalancedState = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            handleMolarInput();
+            runBalancer();
+            calcMolarity();
+            calcDilution();
+
+            document.getElementById('eq-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') runBalancer();
+            });
+        });
+
+        function switchToolTab(tab, btn) {
+            document.querySelectorAll('.btn-tool-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${tab}`).classList.add('active');
+        }
+
+        // =========================================================
+        // 核心遞迴化學式解析器 (支援括號 () [] 與結晶水 · . *)
+        // =========================================================
+        function parseChemicalFormula(raw) {
+            const clean = String(raw || '').trim().replace(/\s+/g, '');
+            if (!clean) throw new Error('請輸入化學式');
+
+            const parts = clean.split(/[·•.*]/);
+            const totalCounts = {};
+
+            for (const part of parts) {
+                if (!part) throw new Error('結晶水符號前後不可為空');
+                const leadMatch = part.match(/^(\d+)(.*)$/);
+                const mult = leadMatch ? parseInt(leadMatch[1], 10) : 1;
+                const body = leadMatch ? leadMatch[2] : part;
+                if (!body || mult <= 0) throw new Error(`無法辨識片段：${part}`);
+
+                const subCounts = parseFormulaSegment(body);
+                Object.entries(subCounts).forEach(([sym, cnt]) => {
+                    totalCounts[sym] = (totalCounts[sym] || 0) + cnt * mult;
+                });
+            }
+
+            return totalCounts;
+        }
+
+        function parseFormulaSegment(str) {
+            let idx = 0;
+
+            function parseGroup(closingChar) {
+                const map = {};
+                while (idx < str.length) {
+                    const ch = str[idx];
+
+                    if (ch === ')' || ch === ']') {
+                        if (ch !== closingChar) throw new Error('括號位置不對稱');
+                        idx++;
+                        return map;
+                    }
+
+                    if (ch === '(' || ch === '[') {
+                        const expectedClose = ch === '(' ? ')' : ']';
+                        idx++;
+                        const inner = parseGroup(expectedClose);
+                        if (Object.keys(inner).length === 0) throw new Error('括號內不可空白');
+                        const mult = readNumber();
+                        Object.entries(inner).forEach(([sym, cnt]) => {
+                            map[sym] = (map[sym] || 0) + cnt * mult;
+                        });
+                        continue;
+                    }
+
+                    if (/[A-Z]/.test(ch)) {
+                        let sym = ch;
+                        idx++;
+                        while (idx < str.length && /[a-z]/.test(str[idx])) {
+                            sym += str[idx];
+                            idx++;
+                        }
+                        if (!ATOMIC_DB[sym]) throw new Error(`未知元素符號：${sym}`);
+                        const cnt = readNumber();
+                        map[sym] = (map[sym] || 0) + cnt;
+                        continue;
+                    }
+
+                    throw new Error(`無法解析字元「${ch}」（元素符號需大寫開頭）`);
+                }
+
+                if (closingChar) throw new Error('括號未成對閉合');
+                return map;
+            }
+
+            function readNumber() {
+                let numStr = '';
+                while (idx < str.length && /\d/.test(str[idx])) {
+                    numStr += str[idx];
+                    idx++;
+                }
+                const val = numStr ? parseInt(numStr, 10) : 1;
+                if (val <= 0) throw new Error('化學式下標數字必須大於 0');
+                return val;
+            }
+
+            return parseGroup(null);
+        }
+
+        function formatFormulaSubHtml(raw) {
+            const clean = String(raw || '').trim().replace(/\s+/g, '');
+            const parts = clean.split(/[·•.*]/).map((part) => {
+                const lead = part.match(/^(\d+)(.*)$/);
+                const coef = lead ? lead[1] : '';
+                const body = lead ? lead[2] : part;
+                const formattedBody = escapeHtml(body).replace(/([A-Za-z\)\]])(\d+)/g, '$1<sub>$2</sub>');
+                return `${escapeHtml(coef)}${formattedBody}`;
+            });
+            return parts.join('·');
+        }
+
+        function computeFormulaMass(counts) {
+            let total = 0;
+            Object.entries(counts).forEach(([sym, cnt]) => {
+                total += ATOMIC_DB[sym][1] * cnt;
+            });
+            return total;
+        }
+
+        // =========================================================
+        // 分頁 1：莫耳質量與計量計算
+        // =========================================================
+        function setMolarPreset(formula) {
+            document.getElementById('molar-input').value = formula;
+            handleMolarInput();
+        }
+
+        function handleMolarInput() {
+            const raw = document.getElementById('molar-input').value;
+            const errEl = document.getElementById('molar-error');
+            const tbody = document.getElementById('molar-breakdown-body');
+
+            try {
+                const counts = parseChemicalFormula(raw);
+                errEl.classList.remove('show');
+
+                const totalMass = computeFormulaMass(counts);
+                currentMolarMass = totalMass;
+
+                document.getElementById('molar-formatted').innerHTML = formatFormulaSubHtml(raw);
+                document.getElementById('molar-total').textContent = totalMass.toFixed(3).replace(/\.?0+$/, '');
+
+                syncFromMoles();
+
+                tbody.innerHTML = Object.entries(counts).map(([sym, cnt]) => {
+                    const [zhName, unitMass] = ATOMIC_DB[sym];
+                    const contrib = unitMass * cnt;
+                    const pct = totalMass > 0 ? (contrib / totalMass) * 100 : 0;
+                    return `
+                        <tr>
+                            <td><strong>${sym}</strong>（${zhName}）</td>
+                            <td>${cnt}</td>
+                            <td>${unitMass}</td>
+                            <td>${contrib.toFixed(3)}</td>
+                            <td>
+                                <div class="pct-bar-wrap">
+                                    <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+                                    <span>${pct.toFixed(2)}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                errEl.textContent = err.message;
+                errEl.classList.add('show');
+                tbody.innerHTML = '';
+            }
+        }
+
+        function formatSciParticles(moles) {
+            if (!moles || moles <= 0) return '0';
+            const total = moles * 6.022e23;
+            const exp = Math.floor(Math.log10(total));
+            const mant = (total / Math.pow(10, exp)).toFixed(2);
+            const sup = String(exp).split('').map(c => ({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[c] || c)).join('');
+            return `${mant} × 10${sup}`;
+        }
+
+        function syncFromGrams() {
+            if (currentMolarMass <= 0) return;
+            const g = parseFloat(document.getElementById('conv-grams').value);
+            if (isNaN(g) || g < 0) {
+                document.getElementById('conv-moles').value = '';
+                document.getElementById('conv-particles').textContent = '0';
+                return;
+            }
+            const mol = g / currentMolarMass;
+            document.getElementById('conv-moles').value = Number(mol.toFixed(4));
+            document.getElementById('conv-particles').textContent = formatSciParticles(mol);
+        }
+
+        function syncFromMoles() {
+            if (currentMolarMass <= 0) return;
+            const mol = parseFloat(document.getElementById('conv-moles').value);
+            if (isNaN(mol) || mol < 0) {
+                document.getElementById('conv-grams').value = '';
+                document.getElementById('conv-particles').textContent = '0';
+                return;
+            }
+            document.getElementById('conv-grams').value = Number((mol * currentMolarMass).toFixed(3));
+            document.getElementById('conv-particles').textContent = formatSciParticles(mol);
+        }
+
+        // =========================================================
+        // 分頁 2：化學反應方程式配平器（精確 BigInt 分數高斯消去法）
+        // =========================================================
+        function setEqPreset(eq) {
+            document.getElementById('eq-input').value = eq;
+            runBalancer();
+        }
+
+        const BI_ZERO = 0n;
+        const BI_ONE = 1n;
+
+        function bigAbs(a) { return a < 0n ? -a : a; }
+        function bigGcd(a, b) {
+            a = bigAbs(a);
+            b = bigAbs(b);
+            while (b !== 0n) {
+                const t = a % b;
+                a = b;
+                b = t;
+            }
+            return a === 0n ? 1n : a;
+        }
+        function bigLcm(a, b) { return (bigAbs(a) / bigGcd(a, b)) * bigAbs(b); }
+
+        function makeFrac(n, d = 1n) {
+            if (d === 0n) throw new Error('除數不可為零');
+            if (n === 0n) return { n: 0n, d: 1n };
+            if (d < 0n) { n = -n; d = -d; }
+            const g = bigGcd(n, d);
+            return { n: n / g, d: d / g };
+        }
+        function fracAdd(a, b) { return makeFrac(a.n * b.d + b.n * a.d, a.d * b.d); }
+        function fracSub(a, b) { return makeFrac(a.n * b.d - b.n * a.d, a.d * b.d); }
+        function fracMul(a, b) { return makeFrac(a.n * b.n, a.d * b.d); }
+        function fracDiv(a, b) { return makeFrac(a.n * b.d, a.d * b.n); }
+
+        function solveStoichCoefficients(speciesList, reactantsCount) {
+            const elementSet = new Set();
+            speciesList.forEach(sp => Object.keys(sp.counts).forEach(el => elementSet.add(el)));
+            const elements = Array.from(elementSet);
+
+            const rows = elements.length;
+            const cols = speciesList.length;
+            const mat = elements.map(el =>
+                speciesList.map((sp, cIdx) => {
+                    const cnt = BigInt(sp.counts[el] || 0);
+                    return makeFrac(cIdx < reactantsCount ? cnt : -cnt, 1n);
+                })
+            );
+
+            // 高斯-喬登簡約列梯形法 (RREF)
+            const pivotCols = [];
+            let r = 0;
+            for (let c = 0; c < cols && r < rows; c++) {
+                let piv = -1;
+                for (let i = r; i < rows; i++) {
+                    if (mat[i][c].n !== 0n) { piv = i; break; }
+                }
+                if (piv === -1) continue;
+
+                [mat[r], mat[piv]] = [mat[piv], mat[r]];
+                const pivVal = mat[r][c];
+                for (let j = c; j < cols; j++) {
+                    mat[r][j] = fracDiv(mat[r][j], pivVal);
+                }
+
+                for (let i = 0; i < rows; i++) {
+                    if (i !== r && mat[i][c].n !== 0n) {
+                        const factor = mat[i][c];
+                        for (let j = c; j < cols; j++) {
+                            mat[i][j] = fracSub(mat[i][j], fracMul(factor, mat[r][j]));
+                        }
+                    }
+                }
+
+                pivotCols.push(c);
+                r++;
+            }
+
+            const freeCols = [];
+            for (let c = 0; c < cols; c++) {
+                if (!pivotCols.includes(c)) freeCols.push(c);
+            }
+
+            if (freeCols.length === 0) {
+                throw new Error('此反應無法配平，請檢查左右兩側的物質或元素是否正確');
+            }
+            if (freeCols.length > 1) {
+                throw new Error('包含多個獨立子反應，無法得出唯一的化學計量係數比');
+            }
+
+            const freeCol = freeCols[0];
+            const sol = Array(cols).fill(null);
+            sol[freeCol] = makeFrac(1n, 1n);
+
+            for (let rowIdx = 0; rowIdx < pivotCols.length; rowIdx++) {
+                const pCol = pivotCols[rowIdx];
+                sol[pCol] = makeFrac(-mat[rowIdx][freeCol].n, mat[rowIdx][freeCol].d);
+            }
+
+            let lcmDen = 1n;
+            sol.forEach(f => { lcmDen = bigLcm(lcmDen, f.d); });
+
+            let ints = sol.map(f => f.n * (lcmDen / f.d));
+            if (ints[0] < 0n) ints = ints.map(v => -v);
+
+            if (ints.some(v => v <= 0n)) {
+                throw new Error('無法以全正係數配平，請確認反應物與生成物方向是否寫反或缺少物質');
+            }
+
+            let overallGcd = ints[0];
+            ints.forEach(v => { overallGcd = bigGcd(overallGcd, v); });
+            return ints.map(v => Number(v / overallGcd));
+        }
+
+        function runBalancer() {
+            const raw = document.getElementById('eq-input').value.trim();
+            const errEl = document.getElementById('eq-error');
+            const resCard = document.getElementById('eq-result-card');
+            const stoichCard = document.getElementById('eq-stoich-card');
+
+            try {
+                const normalizedArrow = raw.replace(/=>|->|→/g, '=');
+                const sides = normalizedArrow.split('=');
+                if (sides.length !== 2 || !sides[0].trim() || !sides[1].trim()) {
+                    throw new Error('請使用 -> 或 = 分隔反應物與生成物（例：H2 + O2 -> H2O）');
+                }
+
+                const parseSide = (sideStr, role) => {
+                    const tokens = sideStr.split(/\+|＋/).map(s => s.trim()).filter(Boolean);
+                    if (tokens.length === 0) throw new Error('方程式某一側缺少物質');
+                    return tokens.map(tok => {
+                        const stripped = tok.replace(/^\d+\s*/, '').trim();
+                        const counts = parseChemicalFormula(stripped);
+                        return {
+                            formula: stripped,
+                            counts,
+                            mass: computeFormulaMass(counts),
+                            role
+                        };
+                    });
+                };
+
+                const reactants = parseSide(sides[0], 'reactant');
+                const products = parseSide(sides[1], 'product');
+                const allSpecies = [...reactants, ...products];
+
+                const coeffs = solveStoichCoefficients(allSpecies, reactants.length);
+                errEl.classList.remove('show');
+                resCard.style.display = 'block';
+                stoichCard.style.display = 'block';
+
+                const formatTerm = (sp, c) => {
+                    const cHtml = c > 1 ? `<span class="eq-coeff">${c}</span>` : '';
+                    return `${cHtml}<span>${formatFormulaSubHtml(sp.formula)}</span>`;
+                };
+
+                const leftHtml = reactants.map((sp, i) => formatTerm(sp, coeffs[i])).join(' <span style="margin:0 4px; color:var(--color-text-muted);">+</span> ');
+                const rightHtml = products.map((sp, i) => formatTerm(sp, coeffs[reactants.length + i])).join(' <span style="margin:0 4px; color:var(--color-text-muted);">+</span> ');
+
+                document.getElementById('eq-balanced-display').innerHTML = `${leftHtml}<span class="eq-arrow">→</span>${rightHtml}`;
+
+                // 原子守恆檢查表
+                const elements = Array.from(new Set(allSpecies.flatMap(s => Object.keys(s.counts))));
+                document.getElementById('eq-verify-body').innerHTML = elements.map(el => {
+                    let leftCnt = 0, rightCnt = 0;
+                    reactants.forEach((sp, i) => leftCnt += (sp.counts[el] || 0) * coeffs[i]);
+                    products.forEach((sp, i) => rightCnt += (sp.counts[el] || 0) * coeffs[reactants.length + i]);
+                    return `
+                        <tr>
+                            <td><strong>${el}</strong>（${ATOMIC_DB[el][0]}）</td>
+                            <td>${leftCnt}</td>
+                            <td>${rightCnt}</td>
+                            <td><span style="color:var(--subject-dark); font-weight:800;">守恆相符</span></td>
+                        </tr>
+                    `;
+                }).join('');
+
+                lastBalancedState = { species: allSpecies, coeffs };
+                renderStoichCards(allSpecies, coeffs);
+
+            } catch (err) {
+                errEl.textContent = err.message;
+                errEl.classList.add('show');
+                resCard.style.display = 'none';
+                stoichCard.style.display = 'none';
+            }
+        }
+
+        function renderStoichCards(speciesList, coeffs) {
+            const grid = document.getElementById('stoich-species-grid');
+            const baseScale = 1 / coeffs[0];
+
+            grid.innerHTML = speciesList.map((sp, idx) => {
+                const mol = coeffs[idx] * baseScale;
+                const gram = mol * sp.mass;
+                return `
+                    <div class="species-calc-card ${sp.role}">
+                        <div class="species-head">
+                            <span class="species-name">${formatFormulaSubHtml(sp.formula)}</span>
+                            <span class="species-role">${sp.role === 'reactant' ? '反應物' : '生成物'} · ×${coeffs[idx]}</span>
+                        </div>
+                        <div class="species-field-row">
+                            <span>莫耳數 (mol)</span>
+                            <input type="number" class="species-num-inp" id="st-mol-${idx}" value="${Number(mol.toFixed(4))}" step="any" min="0" oninput="updateStoichFrom(${idx}, 'mol')">
+                        </div>
+                        <div class="species-field-row">
+                            <span>質量 (g)</span>
+                            <input type="number" class="species-num-inp" id="st-g-${idx}" value="${Number(gram.toFixed(3))}" step="any" min="0" oninput="updateStoichFrom(${idx}, 'gram')">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStoichFrom(sourceIdx, unitType) {
+            if (!lastBalancedState) return;
+            const { species, coeffs } = lastBalancedState;
+
+            const inpEl = document.getElementById(unitType === 'mol' ? `st-mol-${sourceIdx}` : `st-g-${sourceIdx}`);
+            const val = parseFloat(inpEl.value);
+            if (isNaN(val) || val < 0) return;
+
+            const sourceMol = unitType === 'mol' ? val : (val / species[sourceIdx].mass);
+            const reactionExtent = sourceMol / coeffs[sourceIdx];
+
+            species.forEach((sp, i) => {
+                const m = reactionExtent * coeffs[i];
+                const g = m * sp.mass;
+                if (!(i === sourceIdx && unitType === 'mol')) {
+                    document.getElementById(`st-mol-${i}`).value = Number(m.toFixed(4));
+                }
+                if (!(i === sourceIdx && unitType === 'gram')) {
+                    document.getElementById(`st-g-${i}`).value = Number(g.toFixed(3));
+                }
+            });
+        }
+
+        // =========================================================
+        // 分頁 3：體積莫耳濃度與稀釋
+        // =========================================================
+        function calcMolarity() {
+            const formulaRaw = document.getElementById('sol-formula').value;
+            const grams = parseFloat(document.getElementById('sol-grams').value);
+            const volMl = parseFloat(document.getElementById('sol-vol-ml').value);
+            const errEl = document.getElementById('sol-error');
+            const boxEl = document.getElementById('sol-result-box');
+
+            try {
+                const counts = parseChemicalFormula(formulaRaw);
+                const mw = computeFormulaMass(counts);
+                if (isNaN(grams) || grams < 0 || isNaN(volMl) || volMl <= 0) {
+                    throw new Error('請輸入有效的溶質質量（>= 0）與溶液體積（> 0 mL）');
+                }
+                errEl.classList.remove('show');
+                boxEl.style.display = 'block';
+
+                const moles = grams / mw;
+                const volL = volMl / 1000;
+                const molarity = moles / volL;
+
+                document.getElementById('sol-molarity-val').textContent = `${molarity.toFixed(3)} M`;
+                document.getElementById('sol-molarity-sub').innerHTML =
+                    `${formatFormulaSubHtml(formulaRaw)} 莫耳質量為 <strong>${mw.toFixed(2)} g/mol</strong>，溶質莫耳數為 <strong>${moles.toFixed(4)} mol</strong>（溶液體積 ${volL.toFixed(3)} L）。`;
+            } catch (err) {
+                errEl.textContent = err.message;
+                errEl.classList.add('show');
+                boxEl.style.display = 'none';
+            }
+        }
+
+        function calcDilution() {
+            const m1 = parseFloat(document.getElementById('dil-m1').value);
+            const m2 = parseFloat(document.getElementById('dil-m2').value);
+            const v2 = parseFloat(document.getElementById('dil-v2').value);
+            const errEl = document.getElementById('dil-error');
+            const boxEl = document.getElementById('dil-result-box');
+
+            if (isNaN(m1) || m1 <= 0 || isNaN(m2) || m2 < 0 || isNaN(v2) || v2 < 0) {
+                errEl.textContent = '請輸入有效的濃度與體積數值';
+                errEl.classList.add('show');
+                boxEl.style.display = 'none';
+                return;
+            }
+            if (m2 > m1) {
+                errEl.textContent = '稀釋後的目標濃度 M₂ 不可高於原液濃度 M₁';
+                errEl.classList.add('show');
+                boxEl.style.display = 'none';
+                return;
+            }
+
+            errEl.classList.remove('show');
+            boxEl.style.display = 'block';
+
+            const v1 = (m2 * v2) / m1;
+            const water = v2 - v1;
+
+            document.getElementById('dil-v1-val').textContent = `需取原液 ${v1.toFixed(2)} mL`;
+            document.getElementById('dil-sub').textContent =
+                `量取 ${v1.toFixed(2)} mL 原液（${m1} M），並加入蒸餾水約 ${water.toFixed(2)} mL 定容至總體積 ${v2} mL。`;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

@@ -3,26 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="樂知學完整使用指南，快速掌握帳號同步、個人書架、課文雙層劃記、測驗對戰與 A4 自由筆記工作台。">
+    <meta name="description" content="樂知學官方文獻與規範中心，收錄平台服務總則、技術規範、功能說明文件與更新公告。">
     <meta name="theme-color" content="#0b76d1">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="manifest" href="/manifest.json">
-    <title>使用指南｜樂知學</title>
+    <title>官方文獻中心｜樂知學</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/components/header.css">
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 使用指南中心 (guide/index.html)
+           樂知學 - 官方文獻中心 (guide/index.html)
            ========================================================= */
 
         :root {
-            --subject-color: #0b76d1;
-            --subject-dark: #075da8;
-            --subject-light: #eaf5ff;
-            --subject-border: #bfdbfe;
+            --doc-primary: #0b76d1;
+            --doc-primary-dark: #075da8;
+            --doc-primary-light: #eaf5ff;
+            --doc-primary-border: #bfdbfe;
         }
 
         .page-container {
@@ -31,14 +31,14 @@
             padding: 24px 20px 100px;
         }
 
-        /* --- 1. 頂部概覽 Hero 卡 (簽到卡 DNA) --- */
-        .guide-hero-card {
+        /* --- 1. 頂部官方文獻概覽卡 (簽到卡 DNA) --- */
+        .docs-hero-card {
             position: relative;
             overflow: hidden;
             background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
             border: 1px solid #dce7f0;
             border-radius: var(--radius-large);
-            padding: 32px 32px;
+            padding: 28px 32px;
             margin-bottom: 24px;
             box-shadow: var(--shadow-small);
             display: flex;
@@ -48,7 +48,7 @@
             flex-wrap: wrap;
         }
 
-        .guide-hero-card::before {
+        .docs-hero-card::before {
             content: "";
             position: absolute;
             top: -60px;
@@ -60,7 +60,7 @@
             pointer-events: none;
         }
 
-        .guide-hero-card::after {
+        .docs-hero-card::after {
             content: "";
             position: absolute;
             bottom: -80px;
@@ -75,7 +75,7 @@
         .hero-left {
             position: relative;
             z-index: 1;
-            max-width: 560px;
+            max-width: 580px;
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -86,17 +86,18 @@
             align-items: center;
             padding: 3px 10px;
             border-radius: 999px;
-            background: var(--subject-light);
-            color: var(--subject-color);
-            font-size: 11.5px;
+            background: var(--doc-primary-light);
+            color: var(--doc-primary);
+            font-size: 11px;
             font-weight: 800;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             width: fit-content;
         }
 
         .hero-title {
             margin: 0;
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 850;
             color: var(--color-text);
             line-height: 1.3;
@@ -105,7 +106,7 @@
 
         .hero-desc {
             margin: 0;
-            font-size: 14px;
+            font-size: 13.5px;
             color: var(--color-text-secondary);
             line-height: 1.6;
         }
@@ -113,16 +114,16 @@
         .hero-search-wrap {
             position: relative;
             z-index: 1;
-            width: min(100%, 310px);
+            width: min(100%, 300px);
             display: flex;
             align-items: center;
         }
 
         .hero-search-wrap svg {
             position: absolute;
-            left: 14px;
-            width: 17px !important;
-            height: 17px !important;
+            left: 13px;
+            width: 16px !important;
+            height: 16px !important;
             stroke: var(--color-text-muted);
             fill: none;
             stroke-width: 2.2px;
@@ -130,892 +131,1159 @@
             flex-shrink: 0;
         }
 
-        .guide-search-input {
+        .docs-search-input {
             width: 100%;
-            padding: 10px 14px 10px 40px;
-            border-radius: 12px;
-            border: 1.5px solid var(--subject-border);
-            background: rgba(255, 255, 255, 0.92);
+            padding: 10px 14px 10px 38px;
+            border-radius: 11px;
+            border: 1.5px solid var(--doc-primary-border);
+            background: rgba(255, 255, 255, 0.94);
             font-size: 14px;
-            font-weight: 650;
+            font-weight: 600;
             color: var(--color-text);
             outline: none;
             transition: all var(--transition-fast);
         }
 
-        .guide-search-input:focus {
-            border-color: var(--subject-color);
+        .docs-search-input:focus {
+            border-color: var(--doc-primary);
             background: #fff;
             box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.14);
         }
 
-        /* --- 2. 雙欄指南主體佈局 --- */
-        .guide-workspace {
+        /* --- 2. 三欄式文件閱讀架構 --- */
+        .docs-layout {
             display: grid;
-            grid-template-columns: 250px minmax(0, 1fr);
+            grid-template-columns: 250px minmax(0, 1fr) 210px;
             gap: 22px;
             align-items: start;
         }
 
-        /* 左側導覽選單 */
-        .guide-sidebar {
+        .docs-layout > * {
+            min-width: 0;
+        }
+
+        /* 左側文獻索引樹 */
+        .docs-sidebar {
             position: sticky;
-            top: 92px;
+            top: 90px;
+            max-height: calc(100vh - 114px);
+            overflow-y: auto;
             background: var(--color-surface);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-large);
-            padding: 12px;
+            padding: 14px 12px;
             box-shadow: var(--shadow-small);
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 14px;
         }
 
-        .sidebar-section-label {
+        .sidebar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .sidebar-group-title {
             font-size: 11px;
-            font-weight: 800;
+            font-weight: 850;
             color: var(--color-text-muted);
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            padding: 8px 12px 4px;
+            padding: 4px 10px;
         }
 
-        .guide-nav-btn {
+        .sidebar-doc-btn {
             width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 10px;
             border: 1px solid transparent;
             background: transparent;
-            color: var(--color-text-secondary);
-            font-size: 13.5px;
-            font-weight: 750;
+            border-radius: 9px;
+            padding: 8px 10px;
             text-align: left;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
             cursor: pointer;
             transition: all var(--transition-fast);
-            white-space: nowrap;
-        }
-
-        .guide-nav-btn svg {
-            width: 17px !important;
-            height: 17px !important;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.1px;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            flex-shrink: 0;
-        }
-
-        .guide-nav-btn:hover {
-            background: #f8fafc;
-            color: var(--color-text);
-        }
-
-        .guide-nav-btn.active {
-            background: var(--subject-light);
-            border-color: var(--subject-border);
-            color: var(--subject-color);
-        }
-
-        /* 右側內容區 */
-        .guide-content-stack {
             display: flex;
-            flex-direction: column;
-            gap: 20px;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.4;
         }
 
-        .guide-panel {
-            background: var(--color-surface);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-large);
-            padding: 28px 30px;
-            box-shadow: var(--shadow-small);
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .guide-panel.is-hidden {
-            display: none;
-        }
-
-        .panel-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid #f1f5f9;
-            flex-wrap: wrap;
-        }
-
-        .panel-head-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .panel-icon-badge {
-            width: 40px;
-            height: 40px;
-            border-radius: 11px;
-            background: var(--subject-light);
-            color: var(--subject-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .panel-icon-badge.cn {
-            background: #fef2f2;
-            color: #d16a5d;
-        }
-
-        .panel-icon-badge.success {
-            background: #eaf8f0;
-            color: #2e9b62;
-        }
-
-        .panel-icon-badge svg {
-            width: 20px !important;
-            height: 20px !important;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2.1px;
-            flex-shrink: 0;
-        }
-
-        .panel-head-title h2 {
-            margin: 0;
-            font-size: 19px;
-            font-weight: 850;
-            color: var(--color-text);
-            line-height: 1.3;
-        }
-
-        .panel-head-title p {
-            margin: 2px 0 0;
-            font-size: 13px;
-            color: var(--color-text-secondary);
-        }
-
-        .panel-action-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 7px 14px;
-            border-radius: 9px;
-            border: 1px solid var(--subject-border);
-            background: var(--subject-light);
-            color: var(--subject-color);
-            font-size: 12.5px;
-            font-weight: 800;
-            text-decoration: none;
-            transition: all var(--transition-fast);
-            white-space: nowrap;
-        }
-
-        .panel-action-link:hover {
-            background: var(--subject-color);
-            border-color: var(--subject-color);
-            color: #fff;
-        }
-
-        .panel-action-link svg {
+        .sidebar-doc-btn svg {
             width: 16px !important;
             height: 16px !important;
             stroke: currentColor;
             fill: none;
-            stroke-width: 2.2px;
+            stroke-width: 2px;
             flex-shrink: 0;
+            margin-top: 2px;
         }
 
-        /* 步驟卡片網格 */
-        .steps-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
+        .sidebar-doc-btn span {
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
         }
 
-        .step-box {
+        .sidebar-doc-btn:hover {
             background: #f8fafc;
-            border: 1px solid #eef2f6;
-            border-radius: 14px;
-            padding: 16px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .step-top {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .step-num {
-            width: 24px;
-            height: 24px;
-            border-radius: 8px;
-            background: var(--subject-color);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 850;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-family: monospace;
-        }
-
-        .step-title {
-            font-size: 14.5px;
-            font-weight: 800;
             color: var(--color-text);
-            margin: 0;
         }
 
-        .step-desc {
-            font-size: 13px;
-            color: var(--color-text-secondary);
-            line-height: 1.65;
-            margin: 0;
-        }
-
-        /* 功能重點條列 */
-        .feature-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .feature-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 12px 16px;
-            background: #fafcff;
-            border: 1px solid #edf2f7;
-            border-radius: 12px;
-        }
-
-        .feature-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--subject-color);
-            margin-top: 7px;
-            flex-shrink: 0;
-        }
-
-        .feature-body strong {
-            display: block;
-            font-size: 14px;
+        .sidebar-doc-btn.active {
+            background: var(--doc-primary-light);
+            border-color: var(--doc-primary-border);
+            color: var(--doc-primary);
             font-weight: 800;
-            color: var(--color-text);
-            margin-bottom: 3px;
         }
 
-        .feature-body span {
-            display: block;
-            font-size: 13px;
-            color: var(--color-text-secondary);
-            line-height: 1.65;
-        }
-
-        /* 快捷鍵／操作標籤 */
-        .kbd-chip {
-            display: inline-block;
-            padding: 1px 6px;
-            border-radius: 5px;
-            background: #fff;
-            border: 1px solid #cbd5e1;
-            font-family: monospace;
-            font-size: 11.5px;
-            font-weight: 800;
-            color: var(--color-text);
-            margin: 0 2px;
-        }
-
-        /* 提示重點框 */
-        .tip-callout {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-left: 4px solid #d97706;
-            border-radius: 10px;
-            padding: 12px 16px;
-            font-size: 13px;
-            color: #92400e;
-            line-height: 1.65;
-        }
-
-        /* --- FAQ 手風琴折疊列表 --- */
-        .faq-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .faq-item {
+        /* 手機版快速切換條 */
+        .mobile-doc-bar {
+            display: none;
+            background: var(--color-surface);
             border: 1px solid var(--color-border);
-            border-radius: 12px;
-            background: #fafcff;
-            overflow: hidden;
-            transition: border-color var(--transition-fast);
+            border-radius: var(--radius-medium);
+            padding: 10px 12px;
+            box-shadow: var(--shadow-small);
+            margin-bottom: 14px;
+            gap: 8px;
+            align-items: center;
         }
 
-        .faq-item.open {
-            border-color: var(--subject-border);
-            background: #fff;
+        .mobile-doc-select {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text);
+            outline: none;
         }
 
-        .faq-trigger {
-            width: 100%;
-            border: none;
-            background: transparent;
-            padding: 14px 16px;
+        /* 中央文件閱讀主卡 */
+        .doc-article-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 38px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .doc-meta-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            text-align: left;
-            font-size: 14.5px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .doc-breadcrumb {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+        }
+
+        .doc-cat-badge {
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: var(--doc-primary-light);
+            color: var(--doc-primary);
             font-weight: 800;
+            font-size: 11.5px;
+        }
+
+        .btn-copy-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-copy-link:hover {
+            border-color: var(--doc-primary);
+            color: var(--doc-primary);
+            background: var(--doc-primary-light);
+        }
+
+        .btn-copy-link.copied {
+            border-color: #bbf7d0;
+            background: #eaf8f0;
+            color: #166534;
+        }
+
+        .btn-copy-link svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .doc-title {
+            margin: 0 0 10px;
+            font-size: 28px;
+            font-weight: 850;
             color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .doc-updated-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: var(--color-text-muted);
+            font-weight: 650;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 22px;
+        }
+
+        .doc-slug-chip {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11.5px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .doc-summary-box {
+            background: #f8fbff;
+            border: 1px solid var(--doc-primary-border);
+            border-left: 4px solid var(--doc-primary);
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin-bottom: 24px;
+            font-size: 14.5px;
+            color: #334155;
+            line-height: 1.7;
+            font-weight: 600;
+        }
+
+        /* 官方 Markdown 專業排版 */
+        .doc-body {
+            min-width: 0;
+            font-size: 15.5px;
+            line-height: 1.85;
+            color: #334155;
+            word-break: break-word;
+        }
+
+        .doc-body h2 {
+            font-size: 20px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 30px 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            scroll-margin-top: 96px;
+            letter-spacing: -0.01em;
+        }
+        .doc-body h2:first-child { margin-top: 0; }
+
+        .doc-body h3 {
+            font-size: 17px;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 22px 0 8px;
+            scroll-margin-top: 96px;
+        }
+
+        .doc-body h4 {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+            margin: 18px 0 6px;
+        }
+
+        .doc-body p {
+            margin: 0 0 14px;
+        }
+        .doc-body p:last-child { margin-bottom: 0; }
+
+        .doc-body ul, .doc-body ol {
+            margin: 8px 0 16px;
+            padding-left: 24px;
+        }
+        .doc-body li { margin-bottom: 6px; }
+
+        .doc-body strong { font-weight: 800; color: #0f172a; }
+        .doc-body a { color: var(--doc-primary); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+        .doc-body a:hover { color: var(--doc-primary-dark); }
+
+        .doc-body code {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.88em;
+            color: #0f172a;
+        }
+
+        .doc-code-block {
+            position: relative;
+            margin: 16px 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .doc-code-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 11.5px;
+            font-family: monospace;
+            color: #94a3b8;
+        }
+
+        .btn-copy-code {
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 750;
             cursor: pointer;
         }
+        .btn-copy-code:hover { background: rgba(255, 255, 255, 0.2); }
 
-        .faq-trigger svg {
-            width: 17px !important;
-            height: 17px !important;
-            stroke: var(--color-text-muted);
-            fill: none;
-            stroke-width: 2.2px;
-            flex-shrink: 0;
-            transition: transform var(--transition-fast), stroke var(--transition-fast);
-        }
-
-        .faq-item.open .faq-trigger svg {
-            transform: rotate(180deg);
-            stroke: var(--subject-color);
-        }
-
-        .faq-answer {
-            display: none;
-            padding: 0 16px 16px;
+        .doc-code-block pre {
+            margin: 0;
+            padding: 14px 16px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             font-size: 13.5px;
-            color: var(--color-text-secondary);
-            line-height: 1.75;
+            line-height: 1.6;
+        }
+        .doc-code-block pre code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        /* 表格單行不折行＋橫向卷軸滑動 */
+        .doc-table-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 16px 0;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #ffffff;
+        }
+        .doc-table-wrap::-webkit-scrollbar { height: 7px; }
+        .doc-table-wrap::-webkit-scrollbar-track { background: #f8fafc; border-radius: 0 0 12px 12px; }
+        .doc-table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        .doc-table-wrap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .doc-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .doc-table th {
+            text-align: left;
+            padding: 11px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            font-weight: 800;
+            color: var(--color-text);
+            white-space: nowrap;
+        }
+        .doc-table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            white-space: nowrap;
+        }
+        .doc-table tr:last-child td { border-bottom: none; }
+
+        .doc-blockquote {
+            margin: 16px 0;
+            padding: 12px 18px;
+            background: #f8fafc;
+            border-left: 4px solid #cbd5e1;
+            border-radius: 0 10px 10px 0;
+            color: #475569;
+        }
+
+        .doc-callout {
+            margin: 16px 0;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--doc-primary-border);
+            border-left: 4px solid var(--doc-primary);
+            background: #f8fbff;
+        }
+        .doc-callout.important {
+            border-color: #ddd6fe;
+            border-left-color: #7c3aed;
+            background: #faf5ff;
+        }
+        .doc-callout.warning {
+            border-color: #fde68a;
+            border-left-color: #d97706;
+            background: #fffbeb;
+        }
+        .doc-callout-label {
+            font-size: 11.5px;
+            font-weight: 850;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            color: var(--doc-primary);
+        }
+        .doc-callout.important .doc-callout-label { color: #6d28d9; }
+        .doc-callout.warning .doc-callout-label { color: #b45309; }
+
+        .doc-figure {
+            margin: 18px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .doc-figure img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+        }
+        .doc-figcaption {
+            font-size: 12.5px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .doc-hr {
+            border: 0;
             border-top: 1px solid #f1f5f9;
-            padding-top: 12px;
+            margin: 26px 0;
         }
 
-        .faq-item.open .faq-answer {
+        /* 底部上下篇切換 */
+        .doc-pager {
+            margin-top: 34px;
+            padding-top: 22px;
+            border-top: 1px solid #f1f5f9;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .pager-card {
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            background: #fafcff;
+            text-align: left;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .pager-card.next { text-align: right; align-items: flex-end; }
+        .pager-card:hover {
+            border-color: var(--doc-primary);
+            background: var(--doc-primary-light);
+            transform: translateY(-1px);
+        }
+        .pager-dir { font-size: 11.5px; font-weight: 800; color: var(--color-text-muted); }
+        .pager-title { font-size: 14px; font-weight: 800; color: var(--doc-primary); }
+
+        /* 右側本頁目錄 (On-Page TOC) */
+        .docs-toc {
+            position: sticky;
+            top: 90px;
+            max-height: calc(100vh - 114px);
+            overflow-y: auto;
+            padding: 12px 14px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-small);
+        }
+
+        .toc-heading {
+            font-size: 11.5px;
+            font-weight: 850;
+            color: var(--color-text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin: 0 0 10px;
+        }
+
+        .toc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border-left: 2px solid #f1f5f9;
+        }
+
+        .toc-link {
             display: block;
+            padding: 4px 0 4px 12px;
+            margin-left: -2px;
+            border-left: 2px solid transparent;
+            font-size: 12.5px;
+            font-weight: 650;
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            line-height: 1.45;
+            transition: all var(--transition-fast);
+        }
+        .toc-link.sub { padding-left: 22px; font-size: 12px; }
+        .toc-link:hover { color: var(--doc-primary); }
+        .toc-link.active {
+            color: var(--doc-primary);
+            font-weight: 800;
+            border-left-color: var(--doc-primary);
         }
 
-        /* 空搜尋提示 (簽到卡 DNA) */
-        .empty-search-state {
+        /* 載入與空狀態 (簽到卡 DNA) */
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 90px 20px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+            gap: 12px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .empty-docs-state {
             position: relative;
             overflow: hidden;
             background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
-            border: 1px solid var(--subject-border);
+            border: 1px solid var(--doc-primary-border);
             border-radius: var(--radius-large);
-            padding: 56px 24px;
+            padding: 72px 24px;
             text-align: center;
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            box-shadow: var(--shadow-small);
+            max-width: 560px;
+            margin: 24px auto 0;
         }
-        .empty-search-state::before {
+        .empty-docs-state::before {
             content: "";
             position: absolute;
             top: -50px;
             right: -40px;
-            width: 150px;
-            height: 150px;
+            width: 160px;
+            height: 160px;
             border-radius: 50%;
             background: rgba(11, 118, 209, 0.055);
             pointer-events: none;
         }
-        .empty-search-state h3 { margin: 0; font-size: 17px; font-weight: 850; color: var(--color-text); }
-        .empty-search-state p { margin: 0; font-size: 13.5px; color: var(--color-text-secondary); }
+        .empty-docs-state svg { color: var(--doc-primary); margin-bottom: 14px; stroke-width: 1.8; }
+        .empty-docs-state h3 { margin: 0 0 6px; font-size: 19px; font-weight: 850; color: var(--color-text); }
+        .empty-docs-state p { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
 
-        @media (max-width: 860px) {
-            .guide-workspace {
+        @media (max-width: 1080px) {
+            .docs-layout {
+                grid-template-columns: 240px minmax(0, 1fr);
+            }
+            .docs-toc { display: none; }
+        }
+
+        @media (max-width: 820px) {
+            .docs-layout {
                 grid-template-columns: 1fr;
-                gap: 16px;
             }
-            .guide-sidebar {
-                position: sticky;
-                top: 64px;
-                z-index: 90;
-                flex-direction: row;
-                overflow-x: auto;
-                scrollbar-width: none;
-                padding: 8px;
-                border-radius: 14px;
-            }
-            .guide-sidebar::-webkit-scrollbar { display: none; }
-            .sidebar-section-label { display: none; }
-            .guide-nav-btn {
-                width: auto;
-                padding: 7px 12px;
-                font-size: 12.5px;
-                flex-shrink: 0;
-            }
+            .docs-sidebar { display: none; }
+            .mobile-doc-bar { display: flex; }
         }
 
         @media (max-width: 700px) {
             .page-container { padding: 14px 14px 80px; }
-            .guide-hero-card { padding: 22px 18px; }
-            .hero-title { font-size: 22px; }
+            .docs-hero-card { padding: 22px 18px; }
+            .hero-title { font-size: 21px; }
             .hero-search-wrap { width: 100%; }
-            .guide-panel { padding: 22px 18px; }
-            .steps-grid { grid-template-columns: 1fr; }
+            .doc-article-card { padding: 24px 18px; }
+            .doc-title { font-size: 22px; }
+            .doc-pager { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <header class="site-header" data-subtitle="使用指南" data-back-url="../index.html"></header>
+    <header class="site-header" data-subtitle="官方文獻中心" data-back-url="../index.html"></header>
 
     <main class="page-container">
-        <!-- 頂部 Hero 與關鍵字搜尋 -->
-        <section class="guide-hero-card">
+        <!-- 頂部官方文獻概覽卡 -->
+        <section class="docs-hero-card">
             <div class="hero-left">
-                <span class="hero-pill">平台操作說明</span>
-                <h1 class="hero-title">樂知學 使用指南</h1>
-                <p class="hero-desc">快速認識帳號同步、雲端書架管理、課文雙層劃記、測驗中心與 A4 自由筆記工作台。</p>
+                <span class="hero-pill">Official Documentation</span>
+                <h1 class="hero-title">樂知學官方文獻中心</h1>
+                <p class="hero-desc">彙整平台正式服務條款、使用規範、系統技術文件與官方指引，所有文件由管理中心即時維護同步。</p>
             </div>
 
             <div class="hero-search-wrap">
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" id="guide-search" class="guide-search-input" placeholder="搜尋功能說明或問題關鍵字..." autocomplete="off">
+                <input type="text" id="docs-search" class="docs-search-input" placeholder="搜尋文獻標題或關鍵字..." autocomplete="off">
             </div>
         </section>
 
-        <div class="guide-workspace">
-            <!-- 左側分類導覽 -->
-            <nav class="guide-sidebar" aria-label="指南分類目錄">
-                <span class="sidebar-section-label">指南目錄</span>
-                <button type="button" class="guide-nav-btn active" data-target="all" onclick="filterGuideSection('all', this)">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
-                    <span>全部功能導覽</span>
-                </button>
-                <button type="button" class="guide-nav-btn" data-target="start" onclick="filterGuideSection('start', this)">
-                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    <span>帳號與每日簽到</span>
-                </button>
-                <button type="button" class="guide-nav-btn" data-target="materials" onclick="filterGuideSection('materials', this)">
-                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                    <span>下載與書架管理</span>
-                </button>
-                <button type="button" class="guide-nav-btn" data-target="reading" onclick="filterGuideSection('reading', this)">
-                    <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"></path></svg>
-                    <span>課文精讀與劃記</span>
-                </button>
-                <button type="button" class="guide-nav-btn" data-target="practice" onclick="filterGuideSection('practice', this)">
-                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    <span>圖鑑、測驗與對戰</span>
-                </button>
-                <button type="button" class="guide-nav-btn" data-target="notebook" onclick="filterGuideSection('notebook', this)">
-                    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8H16"></path><path d="M8 12H16"></path><path d="M8 16H13"></path></svg>
-                    <span>A4 自由筆記本</span>
-                </button>
-                <button type="button" class="guide-nav-btn" data-target="faq" onclick="filterGuideSection('faq', this)">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <span>常見問題解答</span>
-                </button>
-            </nav>
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在載入官方文獻資料庫...</div>
+        </div>
 
-            <!-- 右側指南卡片區 -->
-            <div class="guide-content-stack" id="guide-content-stack">
-                <div class="empty-search-state" id="empty-search-state">
-                    <h3>找不到符合關鍵字的說明</h3>
-                    <p>請嘗試更換其他搜尋詞彙，或點選左側「全部功能導覽」瀏覽完整內容。</p>
+        <!-- 無文件空狀態 -->
+        <div id="empty-docs-state" class="empty-docs-state">
+            <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <h3 id="empty-docs-title">目前尚未發布官方文獻</h3>
+            <p id="empty-docs-desc">管理員尚未上架任何公開文獻資料，請稍後再回來查看。</p>
+        </div>
+
+        <!-- 手機版文件下拉切換 -->
+        <div class="mobile-doc-bar" id="mobile-doc-bar">
+            <select id="mobile-doc-select" class="mobile-doc-select" onchange="selectDocBySlug(this.value)"></select>
+        </div>
+
+        <!-- 三欄式文獻主架構 -->
+        <div class="docs-layout" id="docs-layout" style="display: none;">
+            <aside class="docs-sidebar" id="docs-sidebar" aria-label="官方文獻目錄"></aside>
+
+            <article class="doc-article-card" id="doc-article-card">
+                <div class="doc-meta-header">
+                    <div class="doc-breadcrumb">
+                        <span>官方文獻</span>
+                        <span>/</span>
+                        <span class="doc-cat-badge" id="doc-category-badge">--</span>
+                    </div>
+                    <button type="button" class="btn-copy-link" id="btn-copy-link" onclick="copyDocLink()">
+                        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        <span id="copy-link-text">複製文獻連結</span>
+                    </button>
                 </div>
 
-                <!-- 1. 帳號與每日簽到 -->
-                <article class="guide-panel" data-section="start">
-                    <div class="panel-head">
-                        <div class="panel-head-title">
-                            <div class="panel-icon-badge">
-                                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            </div>
-                            <div>
-                                <h2>帳號系統與每日簽到</h2>
-                                <p>登入雲端帳號即可跨裝置同步您的學習紀錄與進度</p>
-                            </div>
-                        </div>
-                        <a href="../auth/login.html" class="panel-action-link">
-                            <span>前往登入</span>
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                    </div>
+                <h1 class="doc-title" id="doc-title">--</h1>
 
-                    <div class="steps-grid">
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">1</span>
-                                <h3 class="step-title">專屬帳號 ID 註冊</h3>
-                            </div>
-                            <p class="step-desc">無需綁定真實電子信箱，僅需設定 3 至 20 碼小寫英文、數字、點或底線作為登入 ID，並可選填就讀縣市與學校。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">2</span>
-                                <h3 class="step-title">個人檔案與頭像</h3>
-                            </div>
-                            <p class="step-desc">登入後點擊右上角頭像膠囊即可進入個人中心，支援更換大頭貼（2MB 以內）、變更顯示名稱、學校設定與修改密碼。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">3</span>
-                                <h3 class="step-title">每日學習簽到</h3>
-                            </div>
-                            <p class="step-desc">首頁左側提供每日簽到卡片，系統依據台灣標準時間每日記錄一次累積簽到天數，並安全儲存於雲端資料庫。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">4</span>
-                                <h3 class="step-title">安裝為應用程式 (PWA)</h3>
-                            </div>
-                            <p class="step-desc">支援在手機或電腦瀏覽器選單點選「加入主畫面」或「安裝樂知學」，即可用獨立視窗快速開啟學習平台。</p>
-                        </div>
-                    </div>
-                </article>
+                <div class="doc-updated-row">
+                    <span id="doc-updated-at">最後修訂：--</span>
+                    <span class="doc-slug-chip" id="doc-slug-chip">--</span>
+                </div>
 
-                <!-- 2. 下載中心與個人化書架 -->
-                <article class="guide-panel" data-section="materials">
-                    <div class="panel-head">
-                        <div class="panel-head-title">
-                            <div class="panel-icon-badge">
-                                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                            </div>
-                            <div>
-                                <h2>教材下載中心與書架管理</h2>
-                                <p>自由挑選版本課次、自訂書架分類並管理學習範圍</p>
-                            </div>
-                        </div>
-                        <a href="../english/materials.html" class="panel-action-link">
-                            <span>查看英文書架</span>
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                    </div>
+                <div class="doc-summary-box" id="doc-summary-box" style="display: none;"></div>
 
-                    <div class="feature-list">
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>階層瀏覽與批量下載</strong>
-                                <span>進入英文或國文「下載中心」後，可逐層進入教材資料夾勾選單一課次，或直接勾選整個資料夾一次打包收錄至您的帳號。</span>
-                            </div>
-                        </div>
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>輸入兌換代碼解鎖特訓課程</strong>
-                                <span>點擊下載中心右上角的「輸入兌換代碼」，輸入指定序號即可立即解鎖專屬教材或合輯課次。</span>
-                            </div>
-                        </div>
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>自訂多書架與管理模式</strong>
-                                <span>書架頂部可建立多個分類書架（例如「段考範圍」、「高一上」）。開啟右上角「管理模式」後，點擊書架名稱可改名或刪除（留空即刪除），點擊課程卡片上的 <span class="kbd-chip">+</span> 可加入其他書架，點擊 <span class="kbd-chip">×</span> 可從目前書架移出或徹底刪除下載。</span>
-                            </div>
-                        </div>
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>跨課選取與底部功能切換</strong>
-                                <span>點選一課或多課卡片（可點擊版本右側「全選此版本」），底部操作列會依據所選課次實際含有的內容自動啟用對應學習模組。</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
+                <div class="doc-body" id="doc-body"></div>
 
-                <!-- 3. 課文精讀、雙層劃記與語音跟讀 -->
-                <article class="guide-panel" data-section="reading">
-                    <div class="panel-head">
-                        <div class="panel-head-title">
-                            <div class="panel-icon-badge cn">
-                                <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18"></path></svg>
-                            </div>
-                            <div>
-                                <h2>課文精讀、互動註釋與劃記筆記</h2>
-                                <p>支援單句翻譯對照、安全雙層劃記與多段語音跟讀</p>
-                            </div>
-                        </div>
-                        <a href="../chinese/materials.html" class="panel-action-link">
-                            <span>查看國文書架</span>
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                    </div>
+                <nav class="doc-pager" id="doc-pager" aria-label="文獻上下篇切換"></nav>
+            </article>
 
-                    <div class="steps-grid">
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">1</span>
-                                <h3 class="step-title">單句翻譯與課文註釋</h3>
-                            </div>
-                            <p class="step-desc">點擊任一課文段落即可展開或收合中文翻譯／白話語譯；國文課文中帶有底線與編號的重點字詞，點擊即可彈出釋義氣泡。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">2</span>
-                                <h3 class="step-title">反白劃記與註記工具</h3>
-                            </div>
-                            <p class="step-desc">反白課文文字即可開啟工具列，進行雙色螢光標記、字詞註記、整句／整段筆記或即時朗讀；點擊已劃記文字可刪除劃記或檢視註解。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">3</span>
-                                <h3 class="step-title">字級調整與盲讀測試</h3>
-                            </div>
-                            <p class="step-desc">頂部工具列可切換「小／中／大」三段字級，並可一鍵隱藏自訂劃記、課文註釋標號或顯示全文翻譯，方便自我背誦檢查。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">4</span>
-                                <h3 class="step-title">底部語音跟讀列</h3>
-                            </div>
-                            <p class="step-desc">支援連續朗讀與自動滾動聚焦、單篇循環播放以及 <span class="kbd-chip">0.8x</span>／<span class="kbd-chip">1.0x</span>／<span class="kbd-chip">1.2x</span> 語速切換；英文單字學習亦支援單字重複 1～3 次。</p>
-                        </div>
-                    </div>
-
-                    <div class="tip-callout">
-                        <strong>手機觸控操作提示：</strong>在手機上反白選字時，系統原生的「複製／全選」選單會出現在文字上方。為避免按鈕被遮擋，樂知學的劃記與註記工具列在手機版會自動固定停靠於底部播放列正上方，讓您單指即可輕鬆點擊。
-                    </div>
-                </article>
-
-                <!-- 4. 圖鑑、測驗中心、單字知識王與錯題複習 -->
-                <article class="guide-panel" data-section="practice">
-                    <div class="panel-head">
-                        <div class="panel-head-title">
-                            <div class="panel-icon-badge success">
-                                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </div>
-                            <div>
-                                <h2>圖鑑查詢、測驗中心與即時對戰</h2>
-                                <p>結合 7000 單字與成語資料庫、多元題型檢定與錯題強化</p>
-                            </div>
-                        </div>
-                        <a href="../quiz/index.html" class="panel-action-link">
-                            <span>進入測驗中心</span>
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                    </div>
-
-                    <div class="feature-list">
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>7000 單字與國文成語圖鑑</strong>
-                                <span>英文圖鑑支援等級（LV 1～6）與 A–Z 檢索、不規則時態反查，例句內的英文單字可直接點擊彈出查詢氣泡；成語圖鑑支援隱藏注音、褒貶義篩選、近反義詞跳轉與 10 題隨堂抽考。</span>
-                            </div>
-                        </div>
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>全科測驗中心與快捷鍵</strong>
-                                <span>整合英文單字測驗（含片語積木填空）、動態克漏字、翻譯紅筆原地批改及國文註釋測驗。選擇題支援鍵盤 <span class="kbd-chip">A</span>–<span class="kbd-chip">D</span> 或 <span class="kbd-chip">1</span>–<span class="kbd-chip">4</span> 快速作答，英文單字題可按 <span class="kbd-chip">Space</span> 重複聽取發音。</span>
-                            </div>
-                        </div>
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>單字知識王 1v1 即時對戰</strong>
-                                <span>在「英文學科」內可建立房間並產生 6 位數房號邀請好友加入對戰，依答題速度與連擊 Combo 計算積分，結束後寫入英雄排行榜。</span>
-                            </div>
-                        </div>
-                        <div class="feature-row">
-                            <span class="feature-dot"></span>
-                            <div class="feature-body">
-                                <strong>錯題紀錄與翻牌複習</strong>
-                                <span>測驗中答錯或於單字列表手動標記常錯的英文單字，會自動同步至「錯題紀錄中心」，提供清單瀏覽與卡片翻牌抽查，熟練後點擊勾選即可移除。</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- 5. A4 自由筆記工作台 -->
-                <article class="guide-panel" data-section="notebook">
-                    <div class="panel-head">
-                        <div class="panel-head-title">
-                            <div class="panel-icon-badge">
-                                <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8H16"></path><path d="M8 12H16"></path><path d="M8 16H13"></path></svg>
-                            </div>
-                            <div>
-                                <h2>A4 自由筆記工作台</h2>
-                                <p>固定標準 A4 比例的雲端圖文手帳，支援多頁自動接續與列印匯出</p>
-                            </div>
-                        </div>
-                        <a href="../tools/notebook.html" class="panel-action-link">
-                            <span>開啟筆記本</span>
-                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </a>
-                    </div>
-
-                    <div class="steps-grid">
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">1</span>
-                                <h3 class="step-title">三種紙張背景與自動分頁</h3>
-                            </div>
-                            <p class="step-desc">可自由切換「橫線」、「點陣」與「空白」版面。當文字超過單頁 A4 高度時，按下 Enter 或輸入會自動延展至下一頁。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">2</span>
-                                <h3 class="step-title">圖片貼上與八向縮放</h3>
-                            </div>
-                            <p class="step-desc">支援直接 <span class="kbd-chip">Ctrl+V</span> 貼上截圖、拖曳圖片或按鈕上傳；點選圖片可拖曳八個邊角控制點調整大小，並支援靠左／置中／靠右與圖說輸入。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">3</span>
-                                <h3 class="step-title">錦囊提示卡與待辦清單</h3>
-                            </div>
-                            <p class="step-desc">工具列內建「錦囊」可插入重點提醒框、「待辦」可插入可勾選的複習清單，搭配字體大小、色彩與螢光筆標記整理重點。</p>
-                        </div>
-                        <div class="step-box">
-                            <div class="step-top">
-                                <span class="step-num">4</span>
-                                <h3 class="step-title">即時自動存檔與 PDF 輸出</h3>
-                            </div>
-                            <p class="step-desc">輸入時右上角同步燈號會自動儲存至雲端；點擊工具列「列印」即可透過瀏覽器列印或另存為標準 A4 比例 PDF 檔案。</p>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- 6. 常見問題解答 (FAQ) -->
-                <article class="guide-panel" data-section="faq">
-                    <div class="panel-head">
-                        <div class="panel-head-title">
-                            <div class="panel-icon-badge">
-                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                            </div>
-                            <div>
-                                <h2>常見問題解答</h2>
-                                <p>使用過程中遇到疑問時可先查看以下說明</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="faq-stack">
-                        <div class="faq-item open">
-                            <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
-                                <span>為什麼需要登入才能使用書架、下載中心與筆記本？</span>
-                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                            </button>
-                            <div class="faq-answer">
-                                樂知學採用純雲端架構保存個人學習進度。您的每日簽到、已下載課程、書架分類、最愛與常錯單字以及 A4 自由筆記本皆綁定於個人帳號，登入後無論更換手機或電腦都能保持資料完整不遺失。
-                            </div>
-                        </div>
-
-                        <div class="faq-item">
-                            <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
-                                <span>點擊語音朗讀卻聽不到聲音怎麼辦？</span>
-                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                            </button>
-                            <div class="faq-answer">
-                                本平台採用瀏覽器內建的語音合成技術（Web Speech API）。若沒有聲音，請先確認裝置媒體音量是否開啟、手機是否解除靜音模式，或嘗試更新／改用 Chrome、Edge、Safari 等主流瀏覽器，並確認作業系統已安裝對應語言（英文／中文）語音包。
-                            </div>
-                        </div>
-
-                        <div class="faq-item">
-                            <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
-                                <span>課文頁面的螢光筆劃記與句子筆記會跨裝置同步嗎？</span>
-                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                            </button>
-                            <div class="faq-answer">
-                                個人「A4 自由筆記本」、書架、最愛與錯題紀錄皆會即時同步至雲端帳號；而國／英文課文精讀與賞析頁面的即時螢光筆劃記與字詞註記，目前為確保畫記回應速度是暫存於目前使用的瀏覽器本機空間，建議避免於無痕模式使用或隨意清除網站快取。
-                            </div>
-                        </div>
-
-                        <div class="faq-item">
-                            <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
-                                <span>為什麼在 7000 單字圖鑑搜尋動詞過去式或複數也能找到單字？</span>
-                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                            </button>
-                            <div class="faq-answer">
-                                7000 單字探索圖鑑內建了不規則詞態對照索引與字尾還原演算法，搜尋變化形（例如過去式、進行式或複數形）時會自動對應回原型單字；若您在例句中看到不認識的單字，也可以直接點擊該詞彙開啟即時探查氣泡。
-                            </div>
-                        </div>
-
-                        <div class="faq-item">
-                            <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
-                                <span>點選「下載課程」卻發現書架找不到，或課次裡沒有按鈕可以點？</span>
-                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                            </button>
-                            <div class="faq-answer">
-                                請先檢查「書架分類與管理」是否切換在只含部分課次的自訂書架，切回「全部課程」即可看到所有已下載課次。另外，底部功能按鈕（如單字、課文、克漏字、翻譯）會依該課次實際已建置的教材內容自動啟用或停用。
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            </div>
+            <aside class="docs-toc" id="docs-toc" aria-label="本頁目錄">
+                <div class="toc-heading">本頁章節目錄</div>
+                <div class="toc-list" id="toc-list"></div>
+            </aside>
         </div>
     </main>
 
-    <script src="../js/components.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+
     <script>
         const state = {
-            activeSection: 'all',
-            searchQuery: ''
+            allDocs: [],
+            filteredDocs: [],
+            activeSlug: null,
+            searchQuery: '',
+            tocObserver: null
         };
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchInp = document.getElementById('guide-search');
+        const ICON_DOC = `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            const searchInp = document.getElementById('docs-search');
             if (searchInp) {
                 searchInp.addEventListener('input', (e) => {
                     state.searchQuery = e.target.value.trim().toLowerCase();
-                    applyFilter();
+                    applySearchFilter();
                 });
             }
-        });
 
-        function filterGuideSection(section, btn) {
-            state.activeSection = section;
-            document.querySelectorAll('.guide-nav-btn').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            applyFilter();
+            try {
+                if (!window.supabaseClient) throw new Error('資料庫連線尚未就緒。');
 
-            if (window.innerWidth <= 860 && btn) {
-                btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                const { data, error } = await window.supabaseClient
+                    .from('guide_documents')
+                    .select('id, slug, category, title, summary, content, sort_order, updated_at, created_at')
+                    .eq('is_published', true)
+                    .order('sort_order', { ascending: true })
+                    .order('created_at', { ascending: true });
+
+                if (error) throw error;
+
+                state.allDocs = data || [];
+                state.filteredDocs = [...state.allDocs];
+
+                document.getElementById('loading-state').style.display = 'none';
+
+                if (state.allDocs.length === 0) {
+                    document.getElementById('empty-docs-state').style.display = 'flex';
+                    return;
+                }
+
+                document.getElementById('docs-layout').style.display = 'grid';
+
+                const urlSlug = new URLSearchParams(window.location.search).get('doc');
+                const initialDoc = (urlSlug && state.allDocs.find(d => d.slug === urlSlug)) || state.allDocs[0];
+
+                renderSidebarAndSelect();
+                selectDocBySlug(initialDoc.slug, false);
+
+            } catch (err) {
+                console.error('載入官方文獻失敗:', err);
+                document.getElementById('loading-state').innerHTML = `<span style="color:var(--color-danger)">${escapeHtml(err.message || '無法讀取官方文獻資料庫。')}</span>`;
             }
         }
 
-        function applyFilter() {
-            const panels = document.querySelectorAll('.guide-panel');
-            const query = state.searchQuery;
-            let visibleCount = 0;
-
-            panels.forEach(panel => {
-                const matchSection = state.activeSection === 'all' || panel.dataset.section === state.activeSection;
-                const text = (panel.textContent || '').toLowerCase();
-                const matchQuery = !query || text.includes(query);
-
-                const show = matchSection && matchQuery;
-                panel.classList.toggle('is-hidden', !show);
-                if (show) visibleCount++;
+        function applySearchFilter() {
+            const q = state.searchQuery;
+            state.filteredDocs = state.allDocs.filter(d => {
+                if (!q) return true;
+                const hay = `${d.title} ${d.category} ${d.summary || ''} ${d.content || ''} ${d.slug}`.toLowerCase();
+                return hay.includes(q);
             });
 
-            const emptyEl = document.getElementById('empty-search-state');
-            emptyEl.style.display = visibleCount === 0 ? 'flex' : 'none';
+            renderSidebarAndSelect();
+
+            if (state.filteredDocs.length === 0) {
+                document.getElementById('docs-layout').style.display = 'none';
+                document.getElementById('mobile-doc-bar').style.display = 'none';
+                document.getElementById('empty-docs-title').textContent = '查無符合關鍵字的文獻';
+                document.getElementById('empty-docs-desc').textContent = '請嘗試更換搜尋關鍵字，或清空搜尋欄位瀏覽全部官方文獻。';
+                document.getElementById('empty-docs-state').style.display = 'flex';
+                return;
+            }
+
+            document.getElementById('empty-docs-state').style.display = 'none';
+            document.getElementById('docs-layout').style.display = 'grid';
+            if (window.innerWidth <= 820) {
+                document.getElementById('mobile-doc-bar').style.display = 'flex';
+            }
+
+            if (!state.filteredDocs.some(d => d.slug === state.activeSlug)) {
+                selectDocBySlug(state.filteredDocs[0].slug, false);
+            }
         }
 
-        function toggleFaq(btn) {
-            const item = btn.closest('.faq-item');
-            if (item) item.classList.toggle('open');
+        function renderSidebarAndSelect() {
+            const sidebar = document.getElementById('docs-sidebar');
+            const mobileSel = document.getElementById('mobile-doc-select');
+            sidebar.innerHTML = '';
+            mobileSel.innerHTML = '';
+
+            const groups = new Map();
+            state.filteredDocs.forEach(doc => {
+                const cat = doc.category || '一般文件';
+                if (!groups.has(cat)) groups.set(cat, []);
+                groups.get(cat).push(doc);
+            });
+
+            groups.forEach((docs, catName) => {
+                const groupEl = document.createElement('div');
+                groupEl.className = 'sidebar-group';
+
+                const labelEl = document.createElement('div');
+                labelEl.className = 'sidebar-group-title';
+                labelEl.textContent = catName;
+                groupEl.appendChild(labelEl);
+
+                const optGroup = document.createElement('optgroup');
+                optGroup.label = catName;
+
+                docs.forEach(doc => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `sidebar-doc-btn ${doc.slug === state.activeSlug ? 'active' : ''}`;
+                    btn.dataset.slug = doc.slug;
+                    btn.innerHTML = `${ICON_DOC}<span>${escapeHtml(doc.title)}</span>`;
+                    btn.onclick = () => selectDocBySlug(doc.slug, true);
+                    groupEl.appendChild(btn);
+
+                    const opt = new Option(doc.title, doc.slug);
+                    opt.selected = doc.slug === state.activeSlug;
+                    optGroup.appendChild(opt);
+                });
+
+                sidebar.appendChild(groupEl);
+                mobileSel.appendChild(optGroup);
+            });
+        }
+
+        function selectDocBySlug(slug, updateUrl = true) {
+            const doc = state.allDocs.find(d => d.slug === slug);
+            if (!doc) return;
+
+            state.activeSlug = doc.slug;
+
+            if (updateUrl) {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('doc', doc.slug);
+                    window.history.replaceState({}, '', url.toString());
+                } catch (e) {}
+            }
+
+            document.querySelectorAll('.sidebar-doc-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.slug === doc.slug);
+            });
+            const mobileSel = document.getElementById('mobile-doc-select');
+            if (mobileSel) mobileSel.value = doc.slug;
+
+            document.getElementById('doc-category-badge').textContent = doc.category || '平台總則';
+            document.getElementById('doc-title').textContent = doc.title;
+            document.getElementById('doc-slug-chip').textContent = doc.slug;
+
+            const dateStr = new Date(doc.updated_at || doc.created_at).toLocaleDateString('zh-TW', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+            document.getElementById('doc-updated-at').textContent = `最後修訂：${dateStr}`;
+
+            const summaryBox = document.getElementById('doc-summary-box');
+            if (doc.summary && doc.summary.trim()) {
+                summaryBox.textContent = doc.summary.trim();
+                summaryBox.style.display = 'block';
+            } else {
+                summaryBox.style.display = 'none';
+            }
+
+            const { html, toc } = renderOfficialMarkdown(doc.content || '');
+            document.getElementById('doc-body').innerHTML = html || '<p style="color:var(--color-text-muted);">此文獻尚無內文。</p>';
+
+            renderOnPageToc(toc);
+            renderPager(doc.slug);
+
+            if (updateUrl) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function renderOnPageToc(toc) {
+            const tocBox = document.getElementById('docs-toc');
+            const tocList = document.getElementById('toc-list');
+
+            if (state.tocObserver) {
+                state.tocObserver.disconnect();
+                state.tocObserver = null;
+            }
+
+            if (!toc || toc.length === 0) {
+                tocBox.style.visibility = 'hidden';
+                tocList.innerHTML = '';
+                return;
+            }
+
+            tocBox.style.visibility = 'visible';
+            tocList.innerHTML = toc.map((item, idx) => `
+                <a href="#${item.id}" class="toc-link ${item.level === 3 ? 'sub' : ''} ${idx === 0 ? 'active' : ''}" data-target-id="${item.id}">
+                    ${escapeHtml(item.text)}
+                </a>
+            `).join('');
+
+            const headings = toc.map(t => document.getElementById(t.id)).filter(Boolean);
+            if ('IntersectionObserver' in window && headings.length > 0) {
+                state.tocObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            document.querySelectorAll('.toc-link').forEach(link => {
+                                link.classList.toggle('active', link.dataset.targetId === entry.target.id);
+                            });
+                        }
+                    });
+                }, { rootMargin: '-90px 0px -70% 0px' });
+
+                headings.forEach(h => state.tocObserver.observe(h));
+            }
+        }
+
+        function renderPager(currentSlug) {
+            const pager = document.getElementById('doc-pager');
+            const list = state.filteredDocs.length > 0 ? state.filteredDocs : state.allDocs;
+            const idx = list.findIndex(d => d.slug === currentSlug);
+
+            const prev = idx > 0 ? list[idx - 1] : null;
+            const next = (idx >= 0 && idx < list.length - 1) ? list[idx + 1] : null;
+
+            pager.innerHTML = `
+                ${prev ? `
+                    <button type="button" class="pager-card prev" onclick="selectDocBySlug('${escapeHtml(prev.slug)}', true)">
+                        <span class="pager-dir">上一篇文獻</span>
+                        <span class="pager-title">${escapeHtml(prev.title)}</span>
+                    </button>
+                ` : '<div></div>'}
+                ${next ? `
+                    <button type="button" class="pager-card next" onclick="selectDocBySlug('${escapeHtml(next.slug)}', true)">
+                        <span class="pager-dir">下一篇文獻</span>
+                        <span class="pager-title">${escapeHtml(next.title)}</span>
+                    </button>
+                ` : '<div></div>'}
+            `;
+        }
+
+        async function copyDocLink() {
+            const btn = document.getElementById('btn-copy-link');
+            const label = document.getElementById('copy-link-text');
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                btn.classList.add('copied');
+                label.textContent = '已複製連結';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    label.textContent = '複製文獻連結';
+                }, 1800);
+            } catch (e) {}
+        }
+
+        window.copyCodeBlock = async function (btn) {
+            const pre = btn.closest('.doc-code-block')?.querySelector('pre');
+            if (!pre) return;
+            try {
+                await navigator.clipboard.writeText(pre.textContent || '');
+                const orig = btn.textContent;
+                btn.textContent = '已複製';
+                setTimeout(() => { btn.textContent = orig; }, 1500);
+            } catch (e) {}
+        };
+
+        // =========================================================
+        // 官方文獻專用 Markdown 解析引擎 (支援表格、程式碼塊、Callout、TOC)
+        // =========================================================
+        function renderOfficialMarkdown(raw) {
+            const lines = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+            const blocks = [];
+            const toc = [];
+
+            let i = 0;
+            while (i < lines.length) {
+                const rawLine = lines[i];
+                const trimmed = rawLine.trim();
+
+                if (!trimmed) {
+                    i++;
+                    continue;
+                }
+
+                if (trimmed.startsWith('```')) {
+                    const lang = trimmed.slice(3).trim() || 'text';
+                    const codeLines = [];
+                    i++;
+                    while (i < lines.length && !lines[i].trim().startsWith('```')) {
+                        codeLines.push(lines[i]);
+                        i++;
+                    }
+                    i++;
+                    blocks.push(`
+                        <div class="doc-code-block">
+                            <div class="doc-code-head">
+                                <span>${escapeHtml(lang)}</span>
+                                <button type="button" class="btn-copy-code" onclick="copyCodeBlock(this)">複製</button>
+                            </div>
+                            <pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>
+                        </div>
+                    `);
+                    continue;
+                }
+
+                const imgM = trimmed.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
+                if (imgM) {
+                    const cap = imgM[1].trim();
+                    blocks.push(`
+                        <figure class="doc-figure">
+                            <img src="${escapeHtml(imgM[2].trim())}" alt="${escapeHtml(cap)}" loading="lazy">
+                            ${cap ? `<figcaption class="doc-figcaption">${escapeHtml(cap)}</figcaption>` : ''}
+                        </figure>
+                    `);
+                    i++;
+                    continue;
+                }
+
+                const hM = trimmed.match(/^(#{1,4})\s+(.+)$/);
+                if (hM) {
+                    const lvl = Math.min(4, Math.max(2, hM[1].length === 1 ? 2 : hM[1].length));
+                    const titleText = hM[2].trim();
+                    const cleanText = titleText.replace(/[*_`~]/g, '');
+                    const id = `doc-sec-${toc.length}`;
+                    if (lvl <= 3) toc.push({ id, level: lvl, text: cleanText });
+                    blocks.push(`<h${lvl} id="${id}">${parseInlineMarkdown(titleText)}</h${lvl}>`);
+                    i++;
+                    continue;
+                }
+
+                if (/^(---|\*\*\*|___)$/.test(trimmed)) {
+                    blocks.push('<hr class="doc-hr">');
+                    i++;
+                    continue;
+                }
+
+                if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1].trim())) {
+                    const splitRow = (rowStr) => rowStr.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+                    const headers = splitRow(trimmed);
+                    i += 2;
+                    const rows = [];
+                    while (i < lines.length && lines[i].trim().startsWith('|')) {
+                        rows.push(splitRow(lines[i].trim()));
+                        i++;
+                    }
+                    blocks.push(`
+                        <div class="doc-table-wrap">
+                            <table class="doc-table">
+                                <thead><tr>${headers.map(h => `<th>${parseInlineMarkdown(h)}</th>`).join('')}</tr></thead>
+                                <tbody>${rows.map(r => `<tr>${headers.map((_, cIdx) => `<td>${parseInlineMarkdown(r[cIdx] || '')}</td>`).join('')}</tr>`).join('')}</tbody>
+                            </table>
+                        </div>
+                    `);
+                    continue;
+                }
+
+                if (trimmed.startsWith('>')) {
+                    const qLines = [];
+                    while (i < lines.length && lines[i].trim().startsWith('>')) {
+                        qLines.push(lines[i].trim().replace(/^>\s?/, ''));
+                        i++;
+                    }
+                    const calloutM = qLines[0] ? qLines[0].match(/^\[!(NOTE|IMPORTANT|WARNING)\]\s*(.*)$/i) : null;
+                    if (calloutM) {
+                        const kind = calloutM[1].toLowerCase();
+                        const labelMap = { note: '補充說明', important: '重要規範', warning: '注意事項' };
+                        const bodyLines = [calloutM[2], ...qLines.slice(1)].filter(Boolean);
+                        blocks.push(`
+                            <div class="doc-callout ${kind}">
+                                <div class="doc-callout-label">${labelMap[kind] || '說明'}</div>
+                                <div>${parseInlineMarkdown(bodyLines.join('\n'))}</div>
+                            </div>
+                        `);
+                    } else {
+                        blocks.push(`<blockquote class="doc-blockquote">${parseInlineMarkdown(qLines.join('\n'))}</blockquote>`);
+                    }
+                    continue;
+                }
+
+                if (/^[-*]\s+/.test(trimmed)) {
+                    const items = [];
+                    while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+                        items.push(lines[i].trim().replace(/^[-*]\s+/, ''));
+                        i++;
+                    }
+                    blocks.push(`<ul>${items.map(it => `<li>${parseInlineMarkdown(it)}</li>`).join('')}</ul>`);
+                    continue;
+                }
+
+                if (/^\d+\.\s+/.test(trimmed)) {
+                    const items = [];
+                    while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+                        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+                        i++;
+                    }
+                    blocks.push(`<ol>${items.map(it => `<li>${parseInlineMarkdown(it)}</li>`).join('')}</ol>`);
+                    continue;
+                }
+
+                const pLines = [];
+                while (
+                    i < lines.length &&
+                    lines[i].trim() &&
+                    !lines[i].trim().startsWith('#') &&
+                    !lines[i].trim().startsWith('```') &&
+                    !lines[i].trim().startsWith('>') &&
+                    !lines[i].trim().startsWith('|') &&
+                    !/^[-*]\s+/.test(lines[i].trim()) &&
+                    !/^\d+\.\s+/.test(lines[i].trim()) &&
+                    !/^(---|\*\*\*|___)$/.test(lines[i].trim()) &&
+                    !/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/.test(lines[i].trim())
+                ) {
+                    pLines.push(lines[i].trim());
+                    i++;
+                }
+                if (pLines.length > 0) {
+                    blocks.push(`<p>${parseInlineMarkdown(pLines.join('\n'))}</p>`);
+                }
+            }
+
+            return { html: blocks.join(''), toc };
+        }
+
+        function parseInlineMarkdown(text) {
+            if (!text) return '';
+            const ph = [];
+            const save = (html) => {
+                ph.push(html);
+                return `@@DOCPH${ph.length - 1}@@`;
+            };
+
+            text = text.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (_, label, url) => {
+                const isExt = /^https?:\/\//i.test(url);
+                const attrs = isExt ? ' target="_blank" rel="noopener noreferrer"' : '';
+                return save(`<a href="${escapeHtml(url)}"${attrs}>${escapeHtml(label)}</a>`);
+            });
+
+            text = text.replace(/`([^`]+)`/g, (_, code) => save(`<code>${escapeHtml(code)}</code>`));
+
+            text = escapeHtml(text);
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/(^|[^*])\*(?!\*)(.*?)\*(?!\*)/g, '$1<em>$2</em>');
+            text = text.replace(/__(.*?)__/g, '<u>$1</u>');
+            text = text.replace(/~~(.*?)~~/g, '<s>$1</s>');
+            text = text.replace(/\n/g, '<br>');
+
+            return text.replace(/@@DOCPH(\d+)@@/g, (_, idx) => ph[Number(idx)] || '');
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
     </script>
 </body>

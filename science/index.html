@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學自然科學探索館，涵蓋化學、物理、地球科學與生物互動模擬實驗室與常數速查。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>自然科學｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 自然科學探索館大廳 (science/index.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #4f9b72;
+            --subject-dark: #357a55;
+            --subject-light: #eef8f2;
+            --subject-border: #c5e6d2;
+
+            --chem-color: #d16a5d;
+            --chem-light: #fef2f2;
+            --phys-color: #5b7fc1;
+            --phys-light: #eef4fc;
+            --earth-color: #c08b46;
+            --earth-light: #fdf6ec;
+            --bio-color: #4f9b72;
+            --bio-light: #eef8f2;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 24px 20px 100px;
+        }
+
+        /* --- 1. 自然科主題 Hero 卡 (簽到卡 DNA) --- */
+        .science-hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f2fbf6 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 34px 36px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .science-hero::before {
+            content: "";
+            position: absolute;
+            top: -65px;
+            right: -50px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.06);
+            pointer-events: none;
+        }
+
+        .science-hero::after {
+            content: "";
+            position: absolute;
+            bottom: -85px;
+            left: -55px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            max-width: 620px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--subject-light);
+            color: var(--subject-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .hero-left h1 {
+            margin: 2px 0 4px;
+            font-size: 28px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-left p {
+            margin: 0;
+            font-size: 14.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        .hero-icon-box {
+            position: relative;
+            z-index: 1;
+            width: 74px;
+            height: 74px;
+            border-radius: 20px;
+            background: var(--subject-light);
+            border: 1px solid var(--subject-border);
+            color: var(--subject-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .hero-icon-box svg {
+            width: 36px !important;
+            height: 36px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9px;
+            flex-shrink: 0;
+        }
+
+        /* --- 2. 篩選與搜尋工具列 --- */
+        .control-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .discipline-tabs {
+            display: flex;
+            background: #e9eef4;
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .discipline-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-disc-tab {
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-disc-tab:hover { color: var(--color-text); }
+
+        .btn-disc-tab.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .search-box {
+            position: relative;
+            width: min(100%, 280px);
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 13px;
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border-radius: 11px;
+            border: 1.5px solid var(--color-border);
+            background: var(--color-surface);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .search-input:focus {
+            border-color: var(--subject-color);
+            box-shadow: 0 0 0 3px rgba(79, 155, 114, 0.14);
+        }
+
+        /* --- 3. 互動實驗室模組網格 --- */
+        .labs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 36px;
+        }
+
+        .lab-card {
+            position: relative;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 26px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-decoration: none;
+            color: var(--color-text);
+            box-shadow: var(--shadow-small);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
+            overflow: hidden;
+        }
+
+        .lab-card:hover {
+            transform: translateY(-4px);
+            border-color: #cbdce9;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .lab-card.is-hidden {
+            display: none;
+        }
+
+        .lab-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .lab-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .lab-icon svg {
+            width: 26px !important;
+            height: 26px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .lab-card.chem .lab-icon { background: var(--chem-light); color: var(--chem-color); }
+        .lab-card.phys .lab-icon { background: var(--phys-light); color: var(--phys-color); }
+        .lab-card.earth .lab-icon { background: var(--earth-light); color: var(--earth-color); }
+        .lab-card.bio .lab-icon { background: var(--bio-light); color: var(--bio-color); }
+
+        .lab-badge {
+            padding: 3px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+        }
+
+        .lab-card.chem .lab-badge { background: var(--chem-light); color: var(--chem-color); }
+        .lab-card.phys .lab-badge { background: var(--phys-light); color: var(--phys-color); }
+        .lab-card.earth .lab-badge { background: var(--earth-light); color: var(--earth-color); }
+        .lab-card.bio .lab-badge { background: var(--bio-light); color: var(--bio-color); }
+
+        .lab-card h2 {
+            margin: 0 0 6px;
+            font-size: 18px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.35;
+        }
+
+        .lab-card p {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        .lab-tags {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .lab-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            background: #f8fafc;
+            border: 1px solid #eef2f6;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* 空搜尋提示 */
+        .empty-filter-state {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f2fbf6 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 56px 24px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 36px;
+        }
+        .empty-filter-state h3 { margin: 0; font-size: 17px; font-weight: 850; color: var(--color-text); }
+        .empty-filter-state p { margin: 0; font-size: 13.5px; color: var(--color-text-secondary); }
+
+        /* --- 4. 常用理化常數速查列 --- */
+        .constants-section {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 24px 26px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .constants-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .constants-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .constants-accent {
+            width: 4px;
+            height: 20px;
+            border-radius: 999px;
+            background: var(--subject-color);
+        }
+
+        .constants-title h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 850;
+            color: var(--color-text);
+        }
+
+        .constants-hint {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        .constants-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .const-chip-btn {
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .const-chip-btn:hover {
+            border-color: var(--subject-color);
+            background: var(--subject-light);
+            transform: translateY(-1px);
+        }
+
+        .const-chip-btn.copied {
+            border-color: #bbf7d0;
+            background: #eaf8f0;
+        }
+
+        .const-name {
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            display: block;
+        }
+
+        .const-val {
+            font-size: 14px;
+            font-weight: 850;
+            color: var(--color-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            margin-top: 2px;
+            display: block;
+        }
+
+        .const-copy-icon {
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .const-chip-btn:hover .const-copy-icon { color: var(--subject-dark); }
+        .const-chip-btn.copied .const-copy-icon { color: #166534; }
+        .const-copy-icon svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 980px) {
+            .labs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .constants-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 700px) {
+            .page-container { padding: 14px 14px 80px; }
+            .science-hero {
+                padding: 24px 20px;
+                flex-direction: column-reverse;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .hero-left h1 { font-size: 23px; }
+            .hero-icon-box { width: 58px; height: 58px; border-radius: 16px; }
+            .hero-icon-box svg { width: 28px !important; height: 28px !important; }
+            .search-box { width: 100%; }
+            .labs-grid { grid-template-columns: 1fr; gap: 14px; }
+            .constants-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="自然科學" data-back-url="../index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部自然科學主題 Hero -->
+        <section class="science-hero">
+            <div class="hero-left">
+                <span class="hero-pill">Interactive Science Labs</span>
+                <h1>探索微觀與宏觀的自然世界</h1>
+                <p>整合化學、物理、地球科學與生命科學六大互動實驗室，從原子軌域、運動光學到天文地質即時演算模擬。</p>
+            </div>
+            <div class="hero-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 3H15"></path>
+                    <path d="M10 3V8L5 18.5C4.35 19.86 5.34 21.5 6.85 21.5H17.15C18.66 21.5 19.65 19.86 19 18.5L14 8V3"></path>
+                    <path d="M7 17H17"></path>
+                </svg>
+            </div>
+        </section>
+
+        <!-- 領域篩選與搜尋列 -->
+        <div class="control-bar">
+            <div class="discipline-tabs" role="tablist" aria-label="自然學科領域篩選">
+                <button type="button" class="btn-disc-tab active" onclick="setDiscipline('all', this)">全部領域</button>
+                <button type="button" class="btn-disc-tab" onclick="setDiscipline('chem', this)">化學</button>
+                <button type="button" class="btn-disc-tab" onclick="setDiscipline('phys', this)">物理</button>
+                <button type="button" class="btn-disc-tab" onclick="setDiscipline('earth', this)">地球科學</button>
+                <button type="button" class="btn-disc-tab" onclick="setDiscipline('bio', this)">生物</button>
+            </div>
+
+            <div class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="lab-search" class="search-input" placeholder="搜尋實驗室或科學主題..." autocomplete="off">
+            </div>
+        </div>
+
+        <!-- 無篩選結果提示 -->
+        <div class="empty-filter-state" id="empty-filter-state">
+            <h3>查無符合的自然科學模組</h3>
+            <p>請嘗試更換關鍵字，或切換回「全部領域」檢視所有互動實驗室。</p>
+        </div>
+
+        <!-- 六大互動實驗室網格 -->
+        <section class="labs-grid" id="labs-grid" aria-label="自然科學互動實驗室">
+            <!-- 1. 化學：互動元素週期表 -->
+            <a href="periodic-table.html" class="lab-card chem" data-disc="chem">
+                <div class="lab-card-top">
+                    <div class="lab-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"></ellipse></svg>
+                    </div>
+                    <span class="lab-badge">化學</span>
+                </div>
+                <div>
+                    <h2>互動元素週期表</h2>
+                    <p>檢索 118 種化學元素性質、價電子分佈與動態波耳原子軌域模型。</p>
+                </div>
+                <div class="lab-tags">
+                    <span class="lab-tag">118 元素</span>
+                    <span class="lab-tag">波耳原子模型</span>
+                    <span class="lab-tag">族別篩選</span>
+                </div>
+            </a>
+
+            <!-- 2. 化學：化學計量與反應配平工坊 -->
+            <a href="stoichiometry.html" class="lab-card chem" data-disc="chem">
+                <div class="lab-card-top">
+                    <div class="lab-icon">
+                        <svg viewBox="0 0 24 24"><path d="M9 3H15"></path><path d="M10 3V8L5 18.5C4.35 19.86 5.34 21.5 6.85 21.5H17.15C18.66 21.5 19.65 19.86 19 18.5L14 8V3"></path><path d="M7.5 15.5H16.5"></path></svg>
+                    </div>
+                    <span class="lab-badge">化學</span>
+                </div>
+                <div>
+                    <h2>化學計量與反應配平</h2>
+                    <p>解析含括號與結晶水之化學式計算莫耳質量，並支援化學反應方程式自動配平。</p>
+                </div>
+                <div class="lab-tags">
+                    <span class="lab-tag">莫耳質量</span>
+                    <span class="lab-tag">反應方程式配平</span>
+                    <span class="lab-tag">元素佔比</span>
+                </div>
+            </a>
+
+            <!-- 3. 物理：運動、光學與電路模擬實驗室 -->
+            <a href="physics-lab.html" class="lab-card phys" data-disc="phys">
+                <div class="lab-card-top">
+                    <div class="lab-icon">
+                        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <span class="lab-badge">物理</span>
+                </div>
+                <div>
+                    <h2>物理互動模擬實驗室</h2>
+                    <p>即時調整參數進行拋體運動軌跡、透鏡成像光路追蹤與串並聯電路歐姆定律演算。</p>
+                </div>
+                <div class="lab-tags">
+                    <span class="lab-tag">拋體運動</span>
+                    <span class="lab-tag">透鏡光學</span>
+                    <span class="lab-tag">歐姆定律</span>
+                </div>
+            </a>
+
+            <!-- 4. 地球科學：天文與日地月觀測儀 -->
+            <a href="astronomy-lab.html" class="lab-card earth" data-disc="earth">
+                <div class="lab-card-top">
+                    <div class="lab-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M17.66 17.66l1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="M6.34 17.66l-1.41 1.41"></path><path d="M19.07 4.93l-1.41 1.41"></path></svg>
+                    </div>
+                    <span class="lab-badge">地球科學</span>
+                </div>
+                <div>
+                    <h2>天文與日地月觀測儀</h2>
+                    <p>以 3D 空間模擬月相盈虧與潮汐、地軸傾斜造成的四季晝夜變化及太陽系行星運行。</p>
+                </div>
+                <div class="lab-tags">
+                    <span class="lab-tag">月相與潮汐</span>
+                    <span class="lab-tag">四季直射緯度</span>
+                    <span class="lab-tag">太陽系軌道</span>
+                </div>
+            </a>
+
+            <!-- 5. 地球科學：地質斷層、岩礦與氣象站 -->
+            <a href="geology-lab.html" class="lab-card earth" data-disc="earth">
+                <div class="lab-card-top">
+                    <div class="lab-icon">
+                        <svg viewBox="0 0 24 24"><path d="M3 20h18L14 7l-4 7-3-4-4 10z"></path></svg>
+                    </div>
+                    <span class="lab-badge">地球科學</span>
+                </div>
+                <div>
+                    <h2>地質斷層、岩礦與氣象</h2>
+                    <p>立體演示正、逆與平移斷層受力錯動，對照三大岩類特徵、地質年代表與鋒面氣壓判讀。</p>
+                </div>
+                <div class="lab-tags">
+                    <span class="lab-tag">斷層力學</span>
+                    <span class="lab-tag">岩礦與地質年代</span>
+                    <span class="lab-tag">鋒面氣壓</span>
+                </div>
+            </a>
+
+            <!-- 6. 生物：細胞構造與遺傳實驗室 -->
+            <a href="biology-lab.html" class="lab-card bio" data-disc="bio">
+                <div class="lab-card-top">
+                    <div class="lab-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle><path d="M7.5 16.5c1.5-1.2 3.2-1.5 4.5-1.5s3 .3 4.5 1.5"></path></svg>
+                    </div>
+                    <span class="lab-badge">生物</span>
+                </div>
+                <div>
+                    <h2>細胞構造與遺傳探索</h2>
+                    <p>互動解析動植物細胞胞器分工差異，搭配孟德爾遺傳棋盤格與 ABO 血型遺傳模擬器。</p>
+                </div>
+                <div class="lab-tags">
+                    <span class="lab-tag">細胞胞器圖解</span>
+                    <span class="lab-tag">遺傳棋盤格</span>
+                    <span class="lab-tag">血型遺傳</span>
+                </div>
+            </a>
+        </section>
+
+        <!-- 常用科學常數速查區 -->
+        <section class="constants-section" aria-label="常用自然科學常數速查">
+            <div class="constants-header">
+                <div class="constants-title">
+                    <span class="constants-accent" aria-hidden="true"></span>
+                    <h2>常用科學常數速查</h2>
+                </div>
+                <span class="constants-hint">點擊任一常數卡片即可複製數值</span>
+            </div>
+
+            <div class="constants-grid" id="constants-grid"></div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        const SCIENCE_CONSTANTS = [
+            { name: '標準重力加速度 (g)', display: '9.8 m/s²', copyVal: '9.8' },
+            { name: '亞佛加厥常數 (N_A)', display: '6.02 × 10²³ /mol', copyVal: '6.02e23' },
+            { name: '真空光速 (c)', display: '3.0 × 10⁸ m/s', copyVal: '3.0e8' },
+            { name: '理想氣體常數 (R)', display: '0.082 L·atm/(mol·K)', copyVal: '0.082' },
+            { name: '地球自轉軸傾角', display: '23.5°', copyVal: '23.5' },
+            { name: '1 大氣壓 (1 atm)', display: '1013 hPa / 76 cmHg', copyVal: '1013' }
+        ];
+
+        const ICON_COPY = `<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+        const ICON_CHECK = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+        const state = {
+            discipline: 'all',
+            searchQuery: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderConstants();
+            document.getElementById('lab-search').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                applyFilter();
+            });
+        });
+
+        function setDiscipline(disc, btn) {
+            state.discipline = disc;
+            document.querySelectorAll('.btn-disc-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            applyFilter();
+        }
+
+        function applyFilter() {
+            const cards = document.querySelectorAll('.lab-card');
+            let visible = 0;
+
+            cards.forEach(card => {
+                const matchDisc = state.discipline === 'all' || card.dataset.disc === state.discipline;
+                const text = (card.textContent || '').toLowerCase();
+                const matchQuery = !state.searchQuery || text.includes(state.searchQuery);
+                const show = matchDisc && matchQuery;
+                card.classList.toggle('is-hidden', !show);
+                if (show) visible++;
+            });
+
+            document.getElementById('empty-filter-state').style.display = visible === 0 ? 'flex' : 'none';
+        }
+
+        function renderConstants() {
+            const grid = document.getElementById('constants-grid');
+            grid.innerHTML = '';
+
+            SCIENCE_CONSTANTS.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'const-chip-btn';
+                btn.innerHTML = `
+                    <div>
+                        <span class="const-name">${item.name}</span>
+                        <span class="const-val">${item.display}</span>
+                    </div>
+                    <span class="const-copy-icon">${ICON_COPY}</span>
+                `;
+                btn.onclick = async () => {
+                    try {
+                        await navigator.clipboard.writeText(item.copyVal);
+                        const iconSpan = btn.querySelector('.const-copy-icon');
+                        btn.classList.add('copied');
+                        iconSpan.innerHTML = ICON_CHECK;
+                        setTimeout(() => {
+                            btn.classList.remove('copied');
+                            iconSpan.innerHTML = ICON_COPY;
+                        }, 1300);
+                    } catch (e) {}
+                };
+                grid.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>

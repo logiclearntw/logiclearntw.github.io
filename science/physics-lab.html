@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學物理互動模擬實驗室，支援拋體運動軌跡、薄透鏡光學成像追蹤與串並聯歐姆定律模擬。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>物理互動模擬實驗室｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 物理互動模擬實驗室 (science/physics-lab.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #5b7fc1;
+            --subject-dark: #4364a3;
+            --subject-light: #eef4fc;
+            --subject-border: #c7d9f2;
+
+            --sci-green: #4f9b72;
+            --sci-green-light: #eef8f2;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- 1. 頂部實驗室模式切換列 --- */
+        .mode-bar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .lab-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .lab-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-lab-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-lab-tab svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-lab-tab.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .lab-pane { display: none; }
+        .lab-pane.active {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.22s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. 雙欄實驗室佈局 --- */
+        .lab-workspace {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .ctrl-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ctrl-heading {
+            margin: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 16.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-heading svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: var(--subject-color);
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .slider-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        .slider-val-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--subject-dark);
+            background: var(--subject-light);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        input[type="range"].phys-range {
+            width: 100%;
+            accent-color: var(--subject-color);
+            cursor: pointer;
+        }
+
+        .seg-bar {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 9px;
+            gap: 3px;
+        }
+
+        .btn-seg {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 7px 8px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-seg.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+        }
+
+        .check-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--subject-color);
+            cursor: pointer;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-phys {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-phys svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .btn-phys-primary {
+            background: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(91, 127, 193, 0.25);
+        }
+        .btn-phys-primary:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        .btn-phys-outline {
+            background: #fff;
+            color: var(--color-text-secondary);
+            border-color: var(--color-border);
+        }
+        .btn-phys-outline:hover { border-color: var(--subject-color); color: var(--subject-dark); background: var(--subject-light); }
+
+        /* --- 3. 畫布與數據結果區 --- */
+        .stage-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .canvas-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 16px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .canvas-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+        }
+
+        .sim-canvas {
+            width: 100%;
+            height: 360px;
+            display: block;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #fafcff;
+        }
+
+        .sim-canvas.interactive-drag {
+            cursor: ew-resize;
+            touch-action: none;
+        }
+
+        /* 簽到卡 DNA 數據監測卡 */
+        .telemetry-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f3f7fd 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .telemetry-card::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -45px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(91, 127, 193, 0.06);
+            pointer-events: none;
+        }
+
+        .telemetry-card::after {
+            content: "";
+            position: absolute;
+            bottom: -65px;
+            left: -50px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(91, 127, 193, 0.035);
+            pointer-events: none;
+        }
+
+        .telemetry-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .tele-box {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid #dce7f3;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .tele-label {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .tele-val {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--subject-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .formula-note {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.65;
+            background: rgba(255, 255, 255, 0.72);
+            border-left: 3.5px solid var(--subject-color);
+            padding: 9px 14px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .optics-badge-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .optics-nature-pill {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 850;
+            background: var(--subject-light);
+            color: var(--subject-dark);
+            border: 1px solid var(--subject-border);
+        }
+
+        .optics-app-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+        }
+
+        @media (max-width: 940px) {
+            .lab-workspace { grid-template-columns: 1fr; }
+            .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .sim-canvas { height: 280px; }
+            .ctrl-card, .telemetry-card { padding: 18px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="物理互動模擬實驗室" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部模組切換列 -->
+        <div class="mode-bar-card">
+            <div class="lab-tabs" role="tablist">
+                <button type="button" class="btn-lab-tab active" onclick="switchLab('projectile', this)">
+                    <svg viewBox="0 0 24 24"><path d="M3 20c4-12 10-15 18-10"></path><circle cx="21" cy="10" r="1.5"></circle></svg>
+                    <span>拋體運動模擬</span>
+                </button>
+                <button type="button" class="btn-lab-tab" onclick="switchLab('optics', this)">
+                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span>薄透鏡成像光路</span>
+                </button>
+                <button type="button" class="btn-lab-tab" onclick="switchLab('circuit', this)">
+                    <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>串並聯與歐姆定律</span>
+                </button>
+            </div>
+            <span style="font-size:12px; font-weight:750; color:var(--color-text-muted);">即時演算與向量圖示模擬</span>
+        </div>
+
+        <!-- =========================================================
+             實驗室一：拋體運動與軌跡分析
+             ========================================================= -->
+        <section class="lab-pane active" id="pane-projectile">
+            <div class="lab-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><path d="M3 20c4-12 10-15 18-10"></path></svg>
+                        拋體參數設定
+                    </h2>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>初速度 (v₀)</span>
+                            <span class="slider-val-badge" id="val-v0">28 m/s</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-v0" min="5" max="60" step="1" value="28" oninput="onProjParamChange()">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>發射仰角 (θ)</span>
+                            <span class="slider-val-badge" id="val-angle">45°</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-angle" min="0" max="85" step="1" value="45" oninput="onProjParamChange()">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>起始高度 (h₀)</span>
+                            <span class="slider-val-badge" id="val-h0">0 m</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-h0" min="0" max="50" step="1" value="0" oninput="onProjParamChange()">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>重力加速度環境 (g)</span>
+                            <span class="slider-val-badge" id="val-g">9.8 m/s²</span>
+                        </div>
+                        <div class="seg-bar">
+                            <button type="button" class="btn-seg active" onclick="setGravity(9.8, this)">地球</button>
+                            <button type="button" class="btn-seg" onclick="setGravity(1.62, this)">月球</button>
+                            <button type="button" class="btn-seg" onclick="setGravity(3.71, this)">火星</button>
+                        </div>
+                    </div>
+
+                    <label class="check-row">
+                        <span>顯示瞬時分速度向量 (vx, vy)</span>
+                        <input type="checkbox" id="chk-vectors" checked onchange="drawProjectileFrame()">
+                    </label>
+
+                    <label class="check-row">
+                        <span>保留歷史軌跡以供對比</span>
+                        <input type="checkbox" id="chk-trail">
+                    </label>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn-phys btn-phys-primary" id="btn-proj-fire" onclick="fireProjectile()">
+                            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            <span>發射模擬</span>
+                        </button>
+                        <button type="button" class="btn-phys btn-phys-outline" onclick="clearProjectileTrails()">
+                            <span>清除軌跡</span>
+                        </button>
+                    </div>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="canvas-card">
+                        <div class="canvas-head">
+                            <span>二維平面拋體運動畫布（忽略空氣阻力）</span>
+                            <span id="proj-live-time">t = 0.00 s</span>
+                        </div>
+                        <canvas id="canvas-proj" class="sim-canvas"></canvas>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="telemetry-inner">
+                            <div class="telemetry-grid">
+                                <div class="tele-box">
+                                    <span class="tele-label">總飛行時間 (T)</span>
+                                    <span class="tele-val" id="res-proj-time">--</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">最大高度 (Hmax)</span>
+                                    <span class="tele-val" id="res-proj-hmax">--</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">水平射程 (R)</span>
+                                    <span class="tele-val" id="res-proj-range">--</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">著地速率 (vf)</span>
+                                    <span class="tele-val" id="res-proj-vf">--</span>
+                                </div>
+                            </div>
+                            <div class="formula-note" id="proj-formula-note">
+                                水平等速度運動：x(t) = (v₀ cosθ) t；鉛直等加速度運動：y(t) = h₀ + (v₀ sinθ) t - ½ g t²。當 h₀ = 0 時，45° 仰角可得最大水平射程。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             實驗室二：薄透鏡成像與光路追蹤
+             ========================================================= -->
+        <section class="lab-pane" id="pane-optics">
+            <div class="lab-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        光學透鏡參數
+                    </h2>
+
+                    <div class="slider-item">
+                        <span class="slider-label-row">透鏡種類</span>
+                        <div class="seg-bar">
+                            <button type="button" class="btn-seg active" id="lens-btn-convex" onclick="setLensType('convex', this)">凸透鏡 (匯聚)</button>
+                            <button type="button" class="btn-seg" id="lens-btn-concave" onclick="setLensType('concave', this)">凹透鏡 (發散)</button>
+                        </div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>焦距大小 (|f|)</span>
+                            <span class="slider-val-badge" id="val-f">25 cm</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-f" min="10" max="45" step="1" value="25" oninput="updateOptics()">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>物距 (p)</span>
+                            <span class="slider-val-badge" id="val-p">40 cm</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-p" min="5" max="110" step="1" value="40" oninput="updateOptics()">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>物體高度 (h₀)</span>
+                            <span class="slider-val-badge" id="val-ho">24 cm</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-ho" min="10" max="36" step="1" value="24" oninput="updateOptics()">
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn-phys btn-phys-outline" onclick="setObjectDistancePreset(2.5)">&gt; 2F</button>
+                        <button type="button" class="btn-phys btn-phys-outline" onclick="setObjectDistancePreset(2)">= 2F</button>
+                        <button type="button" class="btn-phys btn-phys-outline" onclick="setObjectDistancePreset(1.5)">F ~ 2F</button>
+                        <button type="button" class="btn-phys btn-phys-outline" onclick="setObjectDistancePreset(0.6)">&lt; F</button>
+                    </div>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="canvas-card">
+                        <div class="canvas-head">
+                            <span>薄透鏡光路追蹤圖（可直接在畫布上左右拖曳藍色物體箭頭）</span>
+                            <span id="optics-drag-hint">左側為實物區</span>
+                        </div>
+                        <canvas id="canvas-optics" class="sim-canvas interactive-drag"></canvas>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="telemetry-inner">
+                            <div class="optics-badge-row">
+                                <span class="optics-nature-pill" id="optics-nature-pill">倒立放大實像</span>
+                                <span class="optics-app-text" id="optics-app-text">常見應用：投影機、顯微鏡物鏡</span>
+                            </div>
+
+                            <div class="telemetry-grid">
+                                <div class="tele-box">
+                                    <span class="tele-label">焦距 (f)</span>
+                                    <span class="tele-val" id="res-opt-f">+25 cm</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">物距 (p)</span>
+                                    <span class="tele-val" id="res-opt-p">40 cm</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">像距 (q)</span>
+                                    <span class="tele-val" id="res-opt-q">66.7 cm</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">放大率 (M)</span>
+                                    <span class="tele-val" id="res-opt-m">-1.67×</span>
+                                </div>
+                            </div>
+
+                            <div class="formula-note">
+                                高斯薄透鏡公式：1/p + 1/q = 1/f；橫向放大率 M = -q/p。q &gt; 0 為倒立實像（位於透鏡右側）；q &lt; 0 為正立虛像（位於透鏡左側）。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             實驗室三：串並聯電路與歐姆定律
+             ========================================================= -->
+        <section class="lab-pane" id="pane-circuit">
+            <div class="lab-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        電路元件配置
+                    </h2>
+
+                    <div class="slider-item">
+                        <span class="slider-label-row">連接方式</span>
+                        <div class="seg-bar">
+                            <button type="button" class="btn-seg active" onclick="setCircuitMode('series', this)">串聯電路</button>
+                            <button type="button" class="btn-seg" onclick="setCircuitMode('parallel', this)">並聯電路</button>
+                        </div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>電池總電壓 (V)</span>
+                            <span class="slider-val-badge" id="val-volt">12.0 V</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-volt" min="1.5" max="24" step="0.5" value="12" oninput="updateCircuit()">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>電阻器 R₁</span>
+                            <span class="slider-val-badge" id="val-r1">6 Ω</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-r1" min="2" max="60" step="1" value="6" oninput="updateCircuit()">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label-row">
+                            <span>電阻器 R₂</span>
+                            <span class="slider-val-badge" id="val-r2">12 Ω</span>
+                        </div>
+                        <input type="range" class="phys-range" id="inp-r2" min="2" max="60" step="1" value="12" oninput="updateCircuit()">
+                    </div>
+
+                    <label class="check-row">
+                        <span>閉合開關（通路供電）</span>
+                        <input type="checkbox" id="chk-switch" checked onchange="updateCircuit()">
+                    </label>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="canvas-card">
+                        <div class="canvas-head">
+                            <span>動態電流與電壓分佈示意圖（圓點移動速率代表電流大小）</span>
+                            <span id="circuit-status-text">通路運作中</span>
+                        </div>
+                        <canvas id="canvas-circuit" class="sim-canvas"></canvas>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="telemetry-inner">
+                            <div class="telemetry-grid">
+                                <div class="tele-box">
+                                    <span class="tele-label">等效總電阻 (Req)</span>
+                                    <span class="tele-val" id="res-cir-req">--</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">總電流 (I total)</span>
+                                    <span class="tele-val" id="res-cir-itot">--</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">R₁ (電流 / 電壓 / 功率)</span>
+                                    <span class="tele-val" id="res-cir-r1" style="font-size:13.5px;">--</span>
+                                </div>
+                                <div class="tele-box">
+                                    <span class="tele-label">R₂ (電流 / 電壓 / 功率)</span>
+                                    <span class="tele-val" id="res-cir-r2" style="font-size:13.5px;">--</span>
+                                </div>
+                            </div>
+                            <div class="formula-note" id="circuit-formula-note">
+                                串聯電路中處處電流相等（I = I₁ = I₂），總電壓按電阻比例分配（V = V₁ + V₂），等效電阻為各電阻之和。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        const state = {
+            activeLab: 'projectile',
+
+            // 1. 拋體運動
+            proj: {
+                v0: 28, angle: 45, h0: 0, g: 9.8,
+                t: 0, totalTime: 0, hMax: 0, range: 0,
+                isFlying: false, raf: null, lastTs: 0,
+                historyTrails: []
+            },
+
+            // 2. 透鏡光學
+            optics: {
+                type: 'convex', fMag: 25, p: 40, ho: 24,
+                isDragging: false, pxPerCm: 2.5, lensX: 300
+            },
+
+            // 3. 電路
+            circuit: {
+                mode: 'series', volt: 12, r1: 6, r2: 12, isClosed: true,
+                phase: 0, raf: null,
+                iTot: 0, i1: 0, i2: 0, v1: 0, v2: 0, p1: 0, p2: 0, req: 0
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initOpticsDrag();
+            onProjParamChange();
+            updateOptics();
+            updateCircuit();
+            startCircuitLoop();
+
+            window.addEventListener('resize', () => {
+                if (state.activeLab === 'projectile') drawProjectileFrame();
+                else if (state.activeLab === 'optics') drawOpticsFrame();
+                else if (state.activeLab === 'circuit') drawCircuitFrame();
+            });
+        });
+
+        function setupCrispCanvas(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.clientWidth || 640;
+            const h = canvas.clientHeight || 360;
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w, h };
+        }
+
+        function switchLab(lab, btn) {
+            state.activeLab = lab;
+            document.querySelectorAll('.btn-lab-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.lab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${lab}`).classList.add('active');
+
+            if (lab === 'projectile') drawProjectileFrame();
+            else if (lab === 'optics') drawOpticsFrame();
+            else if (lab === 'circuit') drawCircuitFrame();
+        }
+
+        // =========================================================
+        // 實驗室 1：拋體運動模擬
+        // =========================================================
+        function setGravity(g, btn) {
+            state.proj.g = g;
+            document.getElementById('val-g').textContent = `${g} m/s²`;
+            btn.parentElement.querySelectorAll('.btn-seg').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            onProjParamChange();
+        }
+
+        function onProjParamChange() {
+            const p = state.proj;
+            p.v0 = parseFloat(document.getElementById('inp-v0').value);
+            p.angle = parseFloat(document.getElementById('inp-angle').value);
+            p.h0 = parseFloat(document.getElementById('inp-h0').value);
+
+            document.getElementById('val-v0').textContent = `${p.v0} m/s`;
+            document.getElementById('val-angle').textContent = `${p.angle}°`;
+            document.getElementById('val-h0').textContent = `${p.h0} m`;
+
+            const rad = (p.angle * Math.PI) / 180;
+            const vx = p.v0 * Math.cos(rad);
+            const vy = p.v0 * Math.sin(rad);
+
+            p.totalTime = (vy + Math.sqrt(vy * vy + 2 * p.g * p.h0)) / p.g;
+            p.hMax = p.h0 + (vy * vy) / (2 * p.g);
+            p.range = vx * p.totalTime;
+            const vf = Math.sqrt(p.v0 * p.v0 + 2 * p.g * p.h0);
+
+            document.getElementById('res-proj-time').textContent = `${p.totalTime.toFixed(2)} s`;
+            document.getElementById('res-proj-hmax').textContent = `${p.hMax.toFixed(1)} m`;
+            document.getElementById('res-proj-range').textContent = `${p.range.toFixed(1)} m`;
+            document.getElementById('res-proj-vf').textContent = `${vf.toFixed(1)} m/s`;
+
+            if (!p.isFlying) {
+                p.t = p.totalTime;
+                document.getElementById('proj-live-time').textContent = `t = ${p.t.toFixed(2)} s`;
+                drawProjectileFrame();
+            }
+        }
+
+        function fireProjectile() {
+            const p = state.proj;
+            cancelAnimationFrame(p.raf);
+
+            if (document.getElementById('chk-trail').checked) {
+                const rad = (p.angle * Math.PI) / 180;
+                p.historyTrails.push({
+                    v0: p.v0, angle: p.angle, h0: p.h0, g: p.g,
+                    totalTime: p.totalTime, range: p.range, hMax: p.hMax,
+                    vx: p.v0 * Math.cos(rad), vy: p.v0 * Math.sin(rad)
+                });
+                if (p.historyTrails.length > 5) p.historyTrails.shift();
+            } else {
+                p.historyTrails = [];
+            }
+
+            p.t = 0;
+            p.isFlying = true;
+            p.lastTs = performance.now();
+
+            const step = (now) => {
+                const dt = Math.min(0.05, (now - p.lastTs) / 1000);
+                p.lastTs = now;
+                p.t += dt;
+
+                if (p.t >= p.totalTime) {
+                    p.t = p.totalTime;
+                    p.isFlying = false;
+                    document.getElementById('proj-live-time').textContent = `t = ${p.t.toFixed(2)} s`;
+                    drawProjectileFrame();
+                    return;
+                }
+
+                document.getElementById('proj-live-time').textContent = `t = ${p.t.toFixed(2)} s`;
+                drawProjectileFrame();
+                p.raf = requestAnimationFrame(step);
+            };
+            p.raf = requestAnimationFrame(step);
+        }
+
+        function clearProjectileTrails() {
+            cancelAnimationFrame(state.proj.raf);
+            state.proj.isFlying = false;
+            state.proj.historyTrails = [];
+            state.proj.t = state.proj.totalTime;
+            drawProjectileFrame();
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - 8 * Math.cos(ang - 0.45), y2 - 8 * Math.sin(ang - 0.45));
+            ctx.lineTo(x2 - 8 * Math.cos(ang + 0.45), y2 - 8 * Math.sin(ang + 0.45));
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '700 11px sans-serif';
+                ctx.fillText(label, x2 + 5, y2 - 4);
+            }
+            ctx.restore();
+        }
+
+        function drawProjectileFrame() {
+            const canvas = document.getElementById('canvas-proj');
+            if (!canvas || canvas.clientWidth === 0) return;
+            const { ctx, w, h } = setupCrispCanvas(canvas);
+            const p = state.proj;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 44, padR = 28, padT = 24, padB = 34;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            let maxX = Math.max(20, p.range * 1.12);
+            let maxY = Math.max(15, p.hMax * 1.22);
+            p.historyTrails.forEach(tr => {
+                maxX = Math.max(maxX, tr.range * 1.12);
+                maxY = Math.max(maxY, tr.hMax * 1.22);
+            });
+
+            const scale = Math.min(plotW / maxX, plotH / maxY);
+            const toCx = x => padL + x * scale;
+            const toCy = y => h - padB - y * scale;
+
+            // 網格與刻度
+            ctx.strokeStyle = '#eef2f6';
+            ctx.lineWidth = 1;
+            const stepM = Math.max(10, Math.pow(10, Math.floor(Math.log10(maxX))) / 2);
+            for (let x = 0; x <= maxX; x += stepM) {
+                const cx = toCx(x);
+                if (cx > w - padR) break;
+                ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+                ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px monospace';
+                ctx.fillText(`${Math.round(x)}m`, cx - 10, h - 14);
+            }
+            for (let y = 0; y <= maxY; y += stepM) {
+                const cy = toCy(y);
+                if (cy < padT) break;
+                ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+                ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px monospace';
+                ctx.fillText(`${Math.round(y)}m`, 6, cy + 3);
+            }
+
+            // 地面線
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(padL, toCy(0)); ctx.lineTo(w - padR, toCy(0)); ctx.stroke();
+
+            // 歷史軌跡
+            p.historyTrails.forEach(tr => {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                const steps = 60;
+                for (let i = 0; i <= steps; i++) {
+                    const tt = (tr.totalTime * i) / steps;
+                    const xx = tr.vx * tt;
+                    const yy = Math.max(0, tr.h0 + tr.vy * tt - 0.5 * tr.g * tt * tt);
+                    if (i === 0) ctx.moveTo(toCx(xx), toCy(yy));
+                    else ctx.lineTo(toCx(xx), toCy(yy));
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 當前軌跡
+            const rad = (p.angle * Math.PI) / 180;
+            const vx = p.v0 * Math.cos(rad);
+            const vy0 = p.v0 * Math.sin(rad);
+
+            ctx.save();
+            ctx.strokeStyle = '#5b7fc1';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            const curSteps = 80;
+            for (let i = 0; i <= curSteps; i++) {
+                const tt = (p.t * i) / curSteps;
+                const xx = vx * tt;
+                const yy = Math.max(0, p.h0 + vy0 * tt - 0.5 * p.g * tt * tt);
+                if (i === 0) ctx.moveTo(toCx(xx), toCy(yy));
+                else ctx.lineTo(toCx(xx), toCy(yy));
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // 起始高台
+            if (p.h0 > 0) {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(padL - 10, toCy(p.h0), 14, toCy(0) - toCy(p.h0));
+            }
+
+            // 當前物體與分速度向量
+            const curX = vx * p.t;
+            const curY = Math.max(0, p.h0 + vy0 * p.t - 0.5 * p.g * p.t * p.t);
+            const ballCx = toCx(curX);
+            const ballCy = toCy(curY);
+
+            if (document.getElementById('chk-vectors').checked) {
+                const vyNow = vy0 - p.g * p.t;
+                const vScale = 1.6;
+                drawArrow(ctx, ballCx, ballCy, ballCx + vx * vScale, ballCy, '#4f9b72', 'vx');
+                drawArrow(ctx, ballCx, ballCy, ballCx, ballCy - vyNow * vScale, '#d16a5d', 'vy');
+            }
+
+            ctx.fillStyle = '#0b76d1';
+            ctx.beginPath();
+            ctx.arc(ballCx, ballCy, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // =========================================================
+        // 實驗室 2：薄透鏡成像光路追蹤
+        // =========================================================
+        function setLensType(type, btn) {
+            state.optics.type = type;
+            document.getElementById('lens-btn-convex').classList.toggle('active', type === 'convex');
+            document.getElementById('lens-btn-concave').classList.toggle('active', type === 'concave');
+            updateOptics();
+        }
+
+        function setObjectDistancePreset(factor) {
+            const fMag = parseFloat(document.getElementById('inp-f').value);
+            const targetP = Math.max(5, Math.min(110, Math.round(fMag * factor)));
+            document.getElementById('inp-p').value = targetP;
+            updateOptics();
+        }
+
+        function initOpticsDrag() {
+            const canvas = document.getElementById('canvas-optics');
+            const handlePointer = (clientX) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const cm = Math.round((state.optics.lensX - x) / state.optics.pxPerCm);
+                const clamped = Math.max(5, Math.min(110, cm));
+                document.getElementById('inp-p').value = clamped;
+                updateOptics();
+            };
+
+            canvas.addEventListener('pointerdown', (e) => {
+                state.optics.isDragging = true;
+                canvas.setPointerCapture?.(e.pointerId);
+                handlePointer(e.clientX);
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (!state.optics.isDragging) return;
+                handlePointer(e.clientX);
+            });
+            window.addEventListener('pointerup', () => {
+                state.optics.isDragging = false;
+            });
+        }
+
+        function updateOptics() {
+            const opt = state.optics;
+            opt.fMag = parseFloat(document.getElementById('inp-f').value);
+            opt.p = parseFloat(document.getElementById('inp-p').value);
+            opt.ho = parseFloat(document.getElementById('inp-ho').value);
+
+            document.getElementById('val-f').textContent = `${opt.fMag} cm`;
+            document.getElementById('val-p').textContent = `${opt.p} cm`;
+            document.getElementById('val-ho').textContent = `${opt.ho} cm`;
+
+            const f = opt.type === 'convex' ? opt.fMag : -opt.fMag;
+            document.getElementById('res-opt-f').textContent = `${f > 0 ? '+' : ''}${f} cm`;
+            document.getElementById('res-opt-p').textContent = `${opt.p} cm`;
+
+            const pill = document.getElementById('optics-nature-pill');
+            const appText = document.getElementById('optics-app-text');
+
+            if (opt.type === 'convex' && Math.abs(opt.p - f) < 0.5) {
+                document.getElementById('res-opt-q').textContent = '無窮遠';
+                document.getElementById('res-opt-m').textContent = '--';
+                pill.textContent = '不成像（平行折射光）';
+                appText.textContent = '常見應用：探照燈、燈塔平行光源';
+            } else {
+                const q = (opt.p * f) / (opt.p - f);
+                const m = -q / opt.p;
+                document.getElementById('res-opt-q').textContent = `${q.toFixed(1)} cm`;
+                document.getElementById('res-opt-m').textContent = `${m.toFixed(2)}×`;
+
+                if (opt.type === 'concave') {
+                    pill.textContent = '正立縮小虛像';
+                    appText.textContent = '常見應用：近視眼鏡、貓眼廣角鏡';
+                } else if (opt.p > 2 * opt.fMag + 0.5) {
+                    pill.textContent = '倒立縮小實像';
+                    appText.textContent = '常見應用：數位相機、人眼視網膜成像';
+                } else if (Math.abs(opt.p - 2 * opt.fMag) <= 0.5) {
+                    pill.textContent = '倒立等大實像';
+                    appText.textContent = '應用特徵：p = q = 2f（物像距離最近：4f）';
+                } else if (opt.p > opt.fMag) {
+                    pill.textContent = '倒立放大實像';
+                    appText.textContent = '常見應用：投影機、顯微鏡物鏡';
+                } else {
+                    pill.textContent = '正立放大虛像';
+                    appText.textContent = '常見應用：手持放大鏡、遠視／老花眼鏡';
+                }
+            }
+
+            drawOpticsFrame();
+        }
+
+        function drawOpticsFrame() {
+            const canvas = document.getElementById('canvas-optics');
+            if (!canvas || canvas.clientWidth === 0) return;
+            const { ctx, w, h } = setupCrispCanvas(canvas);
+            const opt = state.optics;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w * 0.5;
+            const cy = h * 0.52;
+            const pxPerCm = Math.max(1.6, Math.min(3.2, (w * 0.44) / 115));
+            opt.lensX = cx;
+            opt.pxPerCm = pxPerCm;
+
+            const f = opt.type === 'convex' ? opt.fMag : -opt.fMag;
+            const fPx = opt.fMag * pxPerCm;
+
+            // 主光軸
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(12, cy); ctx.lineTo(w - 12, cy); ctx.stroke();
+
+            // 標記 F 與 2F
+            const markPoint = (x, label) => {
+                ctx.fillStyle = '#475569';
+                ctx.beginPath(); ctx.arc(x, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '700 11px sans-serif';
+                ctx.fillText(label, x - 6, cy + 16);
+            };
+            markPoint(cx - fPx, 'F');
+            markPoint(cx + fPx, "F'");
+            markPoint(cx - 2 * fPx, '2F');
+            markPoint(cx + 2 * fPx, "2F'");
+
+            // 畫透鏡 (凸 / 凹)
+            const lensHalfH = Math.min(130, h * 0.42);
+            ctx.save();
+            ctx.strokeStyle = '#4f9b72';
+            ctx.fillStyle = 'rgba(79, 155, 114, 0.14)';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            if (opt.type === 'convex') {
+                ctx.moveTo(cx, cy - lensHalfH);
+                ctx.quadraticCurveTo(cx + 20, cy, cx, cy + lensHalfH);
+                ctx.quadraticCurveTo(cx - 20, cy, cx, cy - lensHalfH);
+            } else {
+                ctx.moveTo(cx - 12, cy - lensHalfH);
+                ctx.lineTo(cx + 12, cy - lensHalfH);
+                ctx.quadraticCurveTo(cx + 2, cy, cx + 12, cy + lensHalfH);
+                ctx.lineTo(cx - 12, cy + lensHalfH);
+                ctx.quadraticCurveTo(cx - 2, cy, cx - 12, cy - lensHalfH);
+            }
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 物體位置
+            const objX = cx - opt.p * pxPerCm;
+            const objH = opt.ho * pxPerCm;
+            const objTopY = cy - objH;
+
+            drawArrow(ctx, objX, cy, objX, objTopY, '#0b76d1', '物');
+
+            // 計算成像與光路
+            const isAtFocal = opt.type === 'convex' && Math.abs(opt.p - f) < 0.5;
+            const q = isAtFocal ? Infinity : (opt.p * f) / (opt.p - f);
+            const m = isAtFocal ? Infinity : -q / opt.p;
+
+            // 光線 1：平行主軸入射 -> 過焦點折射
+            ctx.save();
+            ctx.strokeStyle = '#d16a5d';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(objX, objTopY);
+            ctx.lineTo(cx, objTopY);
+
+            if (opt.type === 'convex') {
+                // 指向右側焦點 (cx + fPx, cy) 並延伸
+                const slope1 = (cy - objTopY) / fPx;
+                ctx.lineTo(w - 10, objTopY + slope1 * (w - 10 - cx));
+            } else {
+                // 從左側焦點 (cx - fPx, cy) 發散而出
+                const slope1 = (objTopY - cy) / fPx;
+                ctx.lineTo(w - 10, objTopY + slope1 * (w - 10 - cx));
+                ctx.stroke();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(209, 106, 93, 0.5)';
+                ctx.beginPath();
+                ctx.moveTo(cx, objTopY);
+                ctx.lineTo(cx - fPx, cy);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // 光線 2：通過光心直進
+            ctx.save();
+            ctx.strokeStyle = '#e49b32';
+            ctx.lineWidth = 1.8;
+            const slope2 = (cy - objTopY) / (cx - objX);
+            ctx.beginPath();
+            ctx.moveTo(objX, objTopY);
+            ctx.lineTo(w - 10, objTopY + slope2 * (w - 10 - objX));
+            ctx.stroke();
+            ctx.restore();
+
+            if (!isAtFocal) {
+                const imgX = cx + q * pxPerCm;
+                const imgH = objH * m;
+                const imgTopY = cy - imgH;
+
+                // 若為虛像 (q < 0)，補畫右側光線反向虛線延伸到左側虛像頂點
+                if (q < 0) {
+                    ctx.save();
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = 'rgba(209, 106, 93, 0.45)';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath(); ctx.moveTo(cx, objTopY); ctx.lineTo(imgX, imgTopY); ctx.stroke();
+                    ctx.strokeStyle = 'rgba(228, 155, 50, 0.55)';
+                    ctx.beginPath(); ctx.moveTo(objX, objTopY); ctx.lineTo(imgX, imgTopY); ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 繪製像
+                if (imgX > 10 && imgX < w - 10) {
+                    ctx.save();
+                    if (q < 0) ctx.setLineDash([4, 3]);
+                    drawArrow(ctx, imgX, cy, imgX, imgTopY, q > 0 ? '#357a55' : '#9333ea', q > 0 ? '實像' : '虛像');
+                    ctx.restore();
+                }
+            }
+        }
+
+        // =========================================================
+        // 實驗室 3：串並聯電路與歐姆定律
+        // =========================================================
+        function setCircuitMode(mode, btn) {
+            state.circuit.mode = mode;
+            btn.parentElement.querySelectorAll('.btn-seg').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateCircuit();
+        }
+
+        function updateCircuit() {
+            const c = state.circuit;
+            c.volt = parseFloat(document.getElementById('inp-volt').value);
+            c.r1 = parseFloat(document.getElementById('inp-r1').value);
+            c.r2 = parseFloat(document.getElementById('inp-r2').value);
+            c.isClosed = document.getElementById('chk-switch').checked;
+
+            document.getElementById('val-volt').textContent = `${c.volt.toFixed(1)} V`;
+            document.getElementById('val-r1').textContent = `${c.r1} Ω`;
+            document.getElementById('val-r2').textContent = `${c.r2} Ω`;
+            document.getElementById('circuit-status-text').textContent = c.isClosed ? '通路供電中' : '斷路（開關未閉合）';
+
+            if (c.mode === 'series') {
+                c.req = c.r1 + c.r2;
+                c.iTot = c.isClosed ? (c.volt / c.req) : 0;
+                c.i1 = c.iTot;
+                c.i2 = c.iTot;
+                c.v1 = c.i1 * c.r1;
+                c.v2 = c.i2 * c.r2;
+                document.getElementById('circuit-formula-note').textContent =
+                    '串聯電路中處處電流相等（I = I₁ = I₂），總電壓按電阻比例分配（V = V₁ + V₂），等效電阻 Req = R₁ + R₂。';
+            } else {
+                c.req = (c.r1 * c.r2) / (c.r1 + c.r2);
+                c.v1 = c.isClosed ? c.volt : 0;
+                c.v2 = c.isClosed ? c.volt : 0;
+                c.i1 = c.isClosed ? (c.volt / c.r1) : 0;
+                c.i2 = c.isClosed ? (c.volt / c.r2) : 0;
+                c.iTot = c.i1 + c.i2;
+                document.getElementById('circuit-formula-note').textContent =
+                    '並聯電路中各支路電壓相等（V = V₁ = V₂），總電流為支路電流之和（I = I₁ + I₂），1/Req = 1/R₁ + 1/R₂。';
+            }
+
+            c.p1 = c.v1 * c.i1;
+            c.p2 = c.v2 * c.i2;
+
+            document.getElementById('res-cir-req').textContent = `${c.req.toFixed(2)} Ω`;
+            document.getElementById('res-cir-itot').textContent = `${c.iTot.toFixed(2)} A`;
+            document.getElementById('res-cir-r1').textContent = `${c.i1.toFixed(2)}A / ${c.v1.toFixed(1)}V / ${c.p1.toFixed(1)}W`;
+            document.getElementById('res-cir-r2').textContent = `${c.i2.toFixed(2)}A / ${c.v2.toFixed(1)}V / ${c.p2.toFixed(1)}W`;
+
+            drawCircuitFrame();
+        }
+
+        function startCircuitLoop() {
+            const tick = () => {
+                if (state.activeLab === 'circuit' && state.circuit.isClosed) {
+                    state.circuit.phase = (state.circuit.phase + Math.min(0.08, 0.012 + state.circuit.iTot * 0.008)) % 1;
+                    drawCircuitFrame();
+                }
+                state.circuit.raf = requestAnimationFrame(tick);
+            };
+            state.circuit.raf = requestAnimationFrame(tick);
+        }
+
+        function drawResistorBox(ctx, x, y, label, sub) {
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#5b7fc1';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(x - 38, y - 16, 76, 32, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '800 12.5px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, y + 4);
+
+            ctx.fillStyle = '#4364a3';
+            ctx.font = '700 11px monospace';
+            ctx.fillText(sub, x, y - 22);
+            ctx.restore();
+        }
+
+        function drawMovingDotsOnPath(ctx, pts, count, offsetPhase, color) {
+            let totalLen = 0;
+            const segs = [];
+            for (let i = 0; i < pts.length - 1; i++) {
+                const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+                segs.push({ p1: pts[i], p2: pts[i + 1], len });
+                totalLen += len;
+            }
+            if (totalLen <= 0) return;
+
+            ctx.save();
+            ctx.fillStyle = color;
+            for (let k = 0; k < count; k++) {
+                let d = ((k / count + offsetPhase) % 1) * totalLen;
+                for (const s of segs) {
+                    if (d <= s.len) {
+                        const r = d / s.len;
+                        const x = s.p1[0] + (s.p2[0] - s.p1[0]) * r;
+                        const y = s.p1[1] + (s.p2[1] - s.p1[1]) * r;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                    }
+                    d -= s.len;
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawCircuitFrame() {
+            const canvas = document.getElementById('canvas-circuit');
+            if (!canvas || canvas.clientWidth === 0) return;
+            const { ctx, w, h } = setupCrispCanvas(canvas);
+            const c = state.circuit;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const left = Math.max(60, w * 0.16);
+            const right = Math.min(w - 60, w * 0.84);
+            const top = 64;
+            const bottom = h - 54;
+            const midY = (top + bottom) / 2;
+
+            // 導線繪製
+            ctx.strokeStyle = c.isClosed ? '#334155' : '#94a3b8';
+            ctx.lineWidth = 2.6;
+
+            if (c.mode === 'series') {
+                const loopPts = [[left, midY], [left, top], [right, top], [right, bottom], [left, bottom], [left, midY]];
+                ctx.beginPath();
+                loopPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
+                ctx.stroke();
+
+                if (c.isClosed && c.iTot > 0) {
+                    drawMovingDotsOnPath(ctx, loopPts, 14, c.phase, '#0b76d1');
+                }
+
+                const span = right - left;
+                drawResistorBox(ctx, left + span * 0.34, top, `R₁ = ${c.r1}Ω`, `${c.v1.toFixed(1)}V · ${c.i1.toFixed(2)}A`);
+                drawResistorBox(ctx, left + span * 0.68, top, `R₂ = ${c.r2}Ω`, `${c.v2.toFixed(1)}V · ${c.i2.toFixed(2)}A`);
+            } else {
+                const y1 = top + 12;
+                const y2 = top + (bottom - top) * 0.56;
+                const mainLoop = [[left, midY], [left, y1], [right, y1], [right, bottom], [left, bottom], [left, midY]];
+
+                ctx.beginPath();
+                mainLoop.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
+                ctx.moveTo(left, y2);
+                ctx.lineTo(right, y2);
+                ctx.stroke();
+
+                if (c.isClosed && c.iTot > 0) {
+                    drawMovingDotsOnPath(ctx, [[left, y1], [right, y1]], 7, (c.phase * (c.i1 / Math.max(0.1, c.iTot) + 0.5)) % 1, '#4f9b72');
+                    drawMovingDotsOnPath(ctx, [[left, y2], [right, y2]], 7, (c.phase * (c.i2 / Math.max(0.1, c.iTot) + 0.5)) % 1, '#d16a5d');
+                    drawMovingDotsOnPath(ctx, [[right, y1], [right, bottom], [left, bottom], [left, y1]], 10, c.phase, '#0b76d1');
+                }
+
+                const midX = (left + right) / 2;
+                drawResistorBox(ctx, midX, y1, `R₁ = ${c.r1}Ω`, `${c.v1.toFixed(1)}V · ${c.i1.toFixed(2)}A`);
+                drawResistorBox(ctx, midX, y2, `R₂ = ${c.r2}Ω`, `${c.v2.toFixed(1)}V · ${c.i2.toFixed(2)}A`);
+            }
+
+            // 電池符號（左側）
+            ctx.fillStyle = '#fafcff';
+            ctx.fillRect(left - 22, midY - 16, 44, 32);
+            ctx.strokeStyle = '#0b76d1';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(left - 18, midY - 6); ctx.lineTo(left + 18, midY - 6); ctx.stroke();
+            ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(left - 10, midY + 6); ctx.lineTo(left + 10, midY + 6); ctx.stroke();
+
+            ctx.fillStyle = '#0b76d1';
+            ctx.font = '850 12.5px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${c.volt.toFixed(1)} V`, left - 24, midY + 4);
+
+            // 開關符號（底部中央）
+            const swX = (left + right) / 2;
+            ctx.fillStyle = '#fafcff';
+            ctx.fillRect(swX - 24, bottom - 14, 48, 28);
+            ctx.strokeStyle = c.isClosed ? '#357a55' : '#d16a5d';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(swX - 22, bottom);
+            if (c.isClosed) ctx.lineTo(swX + 22, bottom);
+            else ctx.lineTo(swX + 18, bottom - 18);
+            ctx.stroke();
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '750 11.5px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(c.isClosed ? '開關：閉合' : '開關：斷開', swX, bottom + 22);
+        }
+    </script>
+</body>
+</html>

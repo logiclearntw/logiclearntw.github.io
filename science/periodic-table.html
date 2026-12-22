@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學互動元素週期表，完整收錄 118 種化學元素中英文名稱、原子量、電負度與動態波耳原子模型。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>互動元素週期表｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 互動元素週期表與波耳原子實驗室 (science/periodic-table.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #4f9b72;
+            --subject-dark: #357a55;
+            --subject-light: #eef8f2;
+            --subject-border: #c5e6d2;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- 1. 頂部控制列 --- */
+        .pt-controls-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 13px;
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .search-input:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 155, 114, 0.14);
+        }
+
+        .state-seg {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .state-seg::-webkit-scrollbar { display: none; }
+
+        .btn-state {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-state.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+        }
+
+        .btn-reset-filter {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--subject-border);
+            background: var(--subject-light);
+            color: var(--subject-dark);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+        .btn-reset-filter.show { display: inline-flex; }
+
+        /* --- 2. 週期表畫布 --- */
+        .pt-board-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 20px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .pt-scroll-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
+        }
+
+        .pt-scroll-wrap::-webkit-scrollbar { height: 7px; }
+        .pt-scroll-wrap::-webkit-scrollbar-track { background: #f8fafc; border-radius: 999px; }
+        .pt-scroll-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        .pt-grid {
+            display: grid;
+            grid-template-columns: 28px repeat(18, minmax(46px, 1fr));
+            grid-template-rows: 24px repeat(7, 62px) 12px repeat(2, 62px);
+            gap: 4px;
+            min-width: 900px;
+            position: relative;
+        }
+
+        .pt-axis-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            user-select: none;
+            line-height: 1.1;
+        }
+
+        .pt-series-tag {
+            grid-column: 2 / 4;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            user-select: none;
+        }
+
+        /* 嵌入中空區的高雅族別圖例篩選器 */
+        .legend-area {
+            grid-column: 4 / 14;
+            grid-row: 2 / 5;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: #ffffff;
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .legend-chip:hover {
+            border-color: var(--subject-color);
+            transform: translateY(-1px);
+        }
+
+        .legend-chip.active {
+            border-color: var(--color-text);
+            background: #1e293b;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(30, 41, 59, 0.2);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* 元素格 */
+        .el-cell {
+            position: relative;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 5px 3px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease, filter 0.2s ease;
+            user-select: none;
+            background: #f1f5f9;
+        }
+
+        .el-cell:hover {
+            transform: scale(1.1);
+            z-index: 15;
+            box-shadow: 0 0 0 2px #fff, 0 8px 18px rgba(15, 23, 42, 0.16);
+        }
+
+        .el-cell.active {
+            transform: scale(1.08);
+            z-index: 16;
+            box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--subject-dark), 0 8px 20px rgba(53, 122, 85, 0.28);
+        }
+
+        .el-cell.dimmed {
+            opacity: 0.18;
+            filter: grayscale(0.75);
+            transform: scale(0.95);
+        }
+
+        .el-cell.placeholder {
+            cursor: pointer;
+            opacity: 0.88;
+        }
+
+        .el-num {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 9.5px;
+            font-weight: 800;
+            opacity: 0.78;
+            line-height: 1;
+        }
+
+        .el-state-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+        .el-state-dot.gas { background: #0284c7; }
+        .el-state-dot.liquid { background: #dc2626; }
+
+        .el-sym {
+            font-size: 16px;
+            font-weight: 850;
+            line-height: 1.15;
+            margin-top: 6px;
+        }
+
+        .el-name {
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        .el-cell.placeholder .el-sym {
+            font-size: 11.5px;
+            margin-top: 8px;
+        }
+
+        /* 10 大家族協調色票 */
+        .grp-alkali          { background: #fee2e2; color: #991b1b; }
+        .grp-alkaline        { background: #ffedd5; color: #9a3412; }
+        .grp-transition      { background: #fef9c3; color: #854d0e; }
+        .grp-post-transition { background: #e0f2fe; color: #075985; }
+        .grp-metalloid       { background: #ccfbf1; color: #115e59; }
+        .grp-nonmetal        { background: #dcfce7; color: #166534; }
+        .grp-halogen         { background: #dbeafe; color: #1e40af; }
+        .grp-noblegas        { background: #f3e8ff; color: #6b21a8; }
+        .grp-lanthanide      { background: #fae8ff; color: #86198f; }
+        .grp-actinide        { background: #fce7f3; color: #9d174d; }
+
+        /* --- 3. 元素深度檢視與波耳原子實驗室 (簽到卡 DNA) --- */
+        .inspector-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f2fbf6 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 30px;
+            box-shadow: var(--shadow-small);
+            display: grid;
+            grid-template-columns: 310px minmax(0, 1fr);
+            gap: 28px;
+            align-items: center;
+        }
+
+        .inspector-card::before {
+            content: "";
+            position: absolute;
+            top: -65px;
+            right: -50px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.06);
+            pointer-events: none;
+        }
+
+        .inspector-card::after {
+            content: "";
+            position: absolute;
+            bottom: -85px;
+            left: -55px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.035);
+            pointer-events: none;
+        }
+
+        .atom-stage-wrap {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .atom-stage {
+            width: 290px;
+            height: 290px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--subject-border);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: inset 0 0 24px rgba(79, 155, 114, 0.06);
+        }
+
+        .atom-nucleus {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #5ab382, #357a55);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 4px 14px rgba(53, 122, 85, 0.35);
+        }
+
+        .atom-shell-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1.5px solid rgba(79, 155, 114, 0.22);
+            pointer-events: none;
+        }
+
+        .atom-shell-ring.valence {
+            border-color: rgba(79, 155, 114, 0.48);
+        }
+
+        .electron-orbit {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: orbitSpin linear infinite;
+        }
+
+        .atom-stage.paused .electron-orbit {
+            animation-play-state: paused;
+        }
+
+        .atom-electron {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--subject-dark);
+            box-shadow: 0 0 6px rgba(53, 122, 85, 0.45);
+        }
+
+        .atom-electron.valence {
+            width: 9px;
+            height: 9px;
+            background: #0b76d1;
+            box-shadow: 0 0 8px rgba(11, 118, 209, 0.55);
+        }
+
+        @keyframes orbitSpin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        .atom-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-atom-ctrl {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-atom-ctrl:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-dark);
+            background: var(--subject-light);
+        }
+        .btn-atom-ctrl svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        /* 右側元素資料區 */
+        .inspector-info {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .info-header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .info-title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .info-symbol-tile {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .info-symbol-tile small {
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+            opacity: 0.8;
+        }
+
+        .info-symbol-tile strong {
+            font-size: 24px;
+            line-height: 1.15;
+        }
+
+        .info-names h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--color-text);
+            line-height: 1.25;
+        }
+
+        .info-names-sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+        }
+
+        .info-pill {
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 6px;
+        }
+
+        .stepper-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-step:hover:not(:disabled) {
+            border-color: var(--subject-color);
+            color: var(--subject-dark);
+            background: var(--subject-light);
+        }
+        .btn-step:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-step svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        /* 屬性網格 */
+        .props-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .prop-box {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 11px 14px;
+        }
+
+        .prop-label {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .prop-value {
+            font-size: 15px;
+            font-weight: 850;
+            color: var(--color-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans TC", sans-serif;
+            word-break: break-word;
+        }
+
+        .shell-pills-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .shell-pill {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid var(--subject-border);
+            color: var(--subject-dark);
+            font-family: monospace;
+        }
+
+        .shell-pill.valence {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+        }
+
+        .el-note-box {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--subject-border);
+            border-left: 4px solid var(--subject-color);
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.65;
+        }
+
+        @media (max-width: 900px) {
+            .inspector-card {
+                grid-template-columns: 1fr;
+                padding: 24px 20px;
+                justify-items: center;
+            }
+            .inspector-info { width: 100%; }
+        }
+
+        @media (max-width: 700px) {
+            .page-container { padding: 14px 14px 80px; }
+            .pt-board-card { padding: 14px 12px; }
+            .props-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .atom-stage { width: 250px; height: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="互動元素週期表" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部搜尋與狀態過濾 -->
+        <section class="pt-controls-card">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="pt-search" class="search-input" placeholder="搜尋原子序、符號、中英文名稱（如：26、Fe、鐵、Iron）..." autocomplete="off">
+            </div>
+
+            <div class="state-seg" role="tablist" aria-label="常溫物態篩選">
+                <button type="button" class="btn-state active" onclick="setStateFilter('all', this)">全部物態</button>
+                <button type="button" class="btn-state" onclick="setStateFilter('solid', this)">固態</button>
+                <button type="button" class="btn-state" onclick="setStateFilter('liquid', this)">液態</button>
+                <button type="button" class="btn-state" onclick="setStateFilter('gas', this)">氣態</button>
+            </div>
+
+            <button type="button" class="btn-reset-filter" id="btn-reset-filter" onclick="resetAllFilters()">清除篩選</button>
+        </section>
+
+        <!-- 週期表主畫布 -->
+        <section class="pt-board-card">
+            <div class="pt-scroll-wrap">
+                <div class="pt-grid" id="pt-grid"></div>
+            </div>
+        </section>
+
+        <!-- 底部元素深度檢視與波耳原子模型 -->
+        <section class="inspector-card" id="inspector-card">
+            <div class="atom-stage-wrap">
+                <div class="atom-stage" id="atom-stage"></div>
+                <div class="atom-controls">
+                    <button type="button" class="btn-atom-ctrl" id="btn-toggle-anim" onclick="toggleAtomAnim()">
+                        <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                        <span id="anim-btn-label">暫停軌域</span>
+                    </button>
+                    <button type="button" class="btn-atom-ctrl" onclick="copyAtomicMass()">
+                        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span id="copy-mass-label">複製原子量</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="inspector-info">
+                <div class="info-header-row">
+                    <div class="info-title-group">
+                        <div class="info-symbol-tile grp-nonmetal" id="info-tile">
+                            <small id="info-tile-num">1</small>
+                            <strong id="info-tile-sym">H</strong>
+                        </div>
+                        <div class="info-names">
+                            <h2 id="info-name">氫</h2>
+                            <div class="info-names-sub">
+                                <span id="info-en">Hydrogen</span>
+                                <span class="info-pill grp-nonmetal" id="info-group-badge">非金屬</span>
+                                <span class="info-pill" id="info-state-badge" style="background:#e0f2fe; color:#0369a1;">氣態</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stepper-group">
+                        <button type="button" class="btn-step" id="btn-prev-el" onclick="stepElement(-1)" title="上一個元素 (左方向鍵)">
+                            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            <span>上一號</span>
+                        </button>
+                        <button type="button" class="btn-step" id="btn-next-el" onclick="stepElement(1)" title="下一個元素 (右方向鍵)">
+                            <span>下一號</span>
+                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="props-grid">
+                    <div class="prop-box">
+                        <span class="prop-label">標準原子量</span>
+                        <span class="prop-value" id="prop-mass">1.008</span>
+                    </div>
+                    <div class="prop-box">
+                        <span class="prop-label">週期 / 族別</span>
+                        <span class="prop-value" id="prop-loc">第 1 週期 · 第 1 族</span>
+                    </div>
+                    <div class="prop-box">
+                        <span class="prop-label">分區 / 電負度</span>
+                        <span class="prop-value" id="prop-block-eneg">s 區 · 2.20</span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="prop-label" style="margin-bottom:6px;">電子層分佈（藍色為最外層價電子）</span>
+                    <div class="shell-pills-row" id="shell-pills-row"></div>
+                </div>
+
+                <div class="el-note-box" id="el-note-box"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        const GROUPS = [
+            { id: 'alkali', name: '鹼金屬', dot: '#ef4444' },
+            { id: 'alkaline', name: '鹼土金屬', dot: '#f97316' },
+            { id: 'transition', name: '過渡金屬', dot: '#eab308' },
+            { id: 'post-transition', name: '後過渡金屬', dot: '#0ea5e9' },
+            { id: 'metalloid', name: '類金屬', dot: '#14b8a6' },
+            { id: 'nonmetal', name: '非金屬', dot: '#22c55e' },
+            { id: 'halogen', name: '鹵素', dot: '#3b82f6' },
+            { id: 'noblegas', name: '惰性氣體', dot: '#a855f7' },
+            { id: 'lanthanide', name: '鑭系元素', dot: '#d946ef' },
+            { id: 'actinide', name: '錒系元素', dot: '#ec4899' }
+        ];
+
+        const SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
+        const ROMAN_GROUPS = {
+            1: 'IA', 2: 'IIA', 3: 'IIIB', 4: 'IVB', 5: 'VB', 6: 'VIB', 7: 'VIIB',
+            8: 'VIIIB', 9: 'VIIIB', 10: 'VIIIB', 11: 'IB', 12: 'IIB',
+            13: 'IIIA', 14: 'IVA', 15: 'VA', 16: 'VIA', 17: 'VIIA', 18: 'VIIIA'
+        };
+
+        // [原子序, 符號, 繁體中文, 英文, 原子量, 族別, 列, 欄, 電子層陣列, 物態, 電負度, 區塊]
+        const RAW_ELEMENTS = [
+            [1,'H','氫','Hydrogen','1.008','nonmetal',1,1,[1],'gas',2.20,'s'],
+            [2,'He','氦','Helium','4.0026','noblegas',1,18,[2],'gas',null,'s'],
+            [3,'Li','鋰','Lithium','6.94','alkali',2,1,[2,1],'solid',0.98,'s'],
+            [4,'Be','鈹','Beryllium','9.0122','alkaline',2,2,[2,2],'solid',1.57,'s'],
+            [5,'B','硼','Boron','10.81','metalloid',2,13,[2,3],'solid',2.04,'p'],
+            [6,'C','碳','Carbon','12.011','nonmetal',2,14,[2,4],'solid',2.55,'p'],
+            [7,'N','氮','Nitrogen','14.007','nonmetal',2,15,[2,5],'gas',3.04,'p'],
+            [8,'O','氧','Oxygen','15.999','nonmetal',2,16,[2,6],'gas',3.44,'p'],
+            [9,'F','氟','Fluorine','18.998','halogen',2,17,[2,7],'gas',3.98,'p'],
+            [10,'Ne','氖','Neon','20.180','noblegas',2,18,[2,8],'gas',null,'p'],
+            [11,'Na','鈉','Sodium','22.990','alkali',3,1,[2,8,1],'solid',0.93,'s'],
+            [12,'Mg','鎂','Magnesium','24.305','alkaline',3,2,[2,8,2],'solid',1.31,'s'],
+            [13,'Al','鋁','Aluminum','26.982','post-transition',3,13,[2,8,3],'solid',1.61,'p'],
+            [14,'Si','矽','Silicon','28.085','metalloid',3,14,[2,8,4],'solid',1.90,'p'],
+            [15,'P','磷','Phosphorus','30.974','nonmetal',3,15,[2,8,5],'solid',2.19,'p'],
+            [16,'S','硫','Sulfur','32.06','nonmetal',3,16,[2,8,6],'solid',2.58,'p'],
+            [17,'Cl','氯','Chlorine','35.45','halogen',3,17,[2,8,7],'gas',3.16,'p'],
+            [18,'Ar','氬','Argon','39.948','noblegas',3,18,[2,8,8],'gas',null,'p'],
+            [19,'K','鉀','Potassium','39.098','alkali',4,1,[2,8,8,1],'solid',0.82,'s'],
+            [20,'Ca','鈣','Calcium','40.078','alkaline',4,2,[2,8,8,2],'solid',1.00,'s'],
+            [21,'Sc','鈧','Scandium','44.956','transition',4,3,[2,8,9,2],'solid',1.36,'d'],
+            [22,'Ti','鈦','Titanium','47.867','transition',4,4,[2,8,10,2],'solid',1.54,'d'],
+            [23,'V','釩','Vanadium','50.942','transition',4,5,[2,8,11,2],'solid',1.63,'d'],
+            [24,'Cr','鉻','Chromium','51.996','transition',4,6,[2,8,13,1],'solid',1.66,'d'],
+            [25,'Mn','錳','Manganese','54.938','transition',4,7,[2,8,13,2],'solid',1.55,'d'],
+            [26,'Fe','鐵','Iron','55.845','transition',4,8,[2,8,14,2],'solid',1.83,'d'],
+            [27,'Co','鈷','Cobalt','58.933','transition',4,9,[2,8,15,2],'solid',1.88,'d'],
+            [28,'Ni','鎳','Nickel','58.693','transition',4,10,[2,8,16,2],'solid',1.91,'d'],
+            [29,'Cu','銅','Copper','63.546','transition',4,11,[2,8,18,1],'solid',1.90,'d'],
+            [30,'Zn','鋅','Zinc','65.38','transition',4,12,[2,8,18,2],'solid',1.65,'d'],
+            [31,'Ga','鎵','Gallium','69.723','post-transition',4,13,[2,8,18,3],'solid',1.81,'p'],
+            [32,'Ge','鍺','Germanium','72.630','metalloid',4,14,[2,8,18,4],'solid',2.01,'p'],
+            [33,'As','砷','Arsenic','74.922','metalloid',4,15,[2,8,18,5],'solid',2.18,'p'],
+            [34,'Se','硒','Selenium','78.971','nonmetal',4,16,[2,8,18,6],'solid',2.55,'p'],
+            [35,'Br','溴','Bromine','79.904','halogen',4,17,[2,8,18,7],'liquid',2.96,'p'],
+            [36,'Kr','氪','Krypton','83.798','noblegas',4,18,[2,8,18,8],'gas',3.00,'p'],
+            [37,'Rb','銣','Rubidium','85.468','alkali',5,1,[2,8,18,8,1],'solid',0.82,'s'],
+            [38,'Sr','鍶','Strontium','87.62','alkaline',5,2,[2,8,18,8,2],'solid',0.95,'s'],
+            [39,'Y','釔','Yttrium','88.906','transition',5,3,[2,8,18,9,2],'solid',1.22,'d'],
+            [40,'Zr','鋯','Zirconium','91.224','transition',5,4,[2,8,18,10,2],'solid',1.33,'d'],
+            [41,'Nb','鈮','Niobium','92.906','transition',5,5,[2,8,18,12,1],'solid',1.60,'d'],
+            [42,'Mo','鉬','Molybdenum','95.95','transition',5,6,[2,8,18,13,1],'solid',2.16,'d'],
+            [43,'Tc','鎝','Technetium','[98]','transition',5,7,[2,8,18,13,2],'solid',1.90,'d'],
+            [44,'Ru','釕','Ruthenium','101.07','transition',5,8,[2,8,18,15,1],'solid',2.20,'d'],
+            [45,'Rh','銠','Rhodium','102.91','transition',5,9,[2,8,18,16,1],'solid',2.28,'d'],
+            [46,'Pd','鈀','Palladium','106.42','transition',5,10,[2,8,18,18],'solid',2.20,'d'],
+            [47,'Ag','銀','Silver','107.87','transition',5,11,[2,8,18,18,1],'solid',1.93,'d'],
+            [48,'Cd','鎘','Cadmium','112.41','transition',5,12,[2,8,18,18,2],'solid',1.69,'d'],
+            [49,'In','銦','Indium','114.82','post-transition',5,13,[2,8,18,18,3],'solid',1.78,'p'],
+            [50,'Sn','錫','Tin','118.71','post-transition',5,14,[2,8,18,18,4],'solid',1.96,'p'],
+            [51,'Sb','銻','Antimony','121.76','metalloid',5,15,[2,8,18,18,5],'solid',2.05,'p'],
+            [52,'Te','碲','Tellurium','127.60','metalloid',5,16,[2,8,18,18,6],'solid',2.10,'p'],
+            [53,'I','碘','Iodine','126.90','halogen',5,17,[2,8,18,18,7],'solid',2.66,'p'],
+            [54,'Xe','氙','Xenon','131.29','noblegas',5,18,[2,8,18,18,8],'gas',2.60,'p'],
+            [55,'Cs','銫','Cesium','132.91','alkali',6,1,[2,8,18,18,8,1],'solid',0.79,'s'],
+            [56,'Ba','鋇','Barium','137.33','alkaline',6,2,[2,8,18,18,8,2],'solid',0.89,'s'],
+            [57,'La','鑭','Lanthanum','138.91','lanthanide',9,4,[2,8,18,18,9,2],'solid',1.10,'f'],
+            [58,'Ce','鈰','Cerium','140.12','lanthanide',9,5,[2,8,18,19,9,2],'solid',1.12,'f'],
+            [59,'Pr','鐠','Praseodymium','140.91','lanthanide',9,6,[2,8,18,21,8,2],'solid',1.13,'f'],
+            [60,'Nd','釹','Neodymium','144.24','lanthanide',9,7,[2,8,18,22,8,2],'solid',1.14,'f'],
+            [61,'Pm','鉕','Promethium','[145]','lanthanide',9,8,[2,8,18,23,8,2],'solid',1.13,'f'],
+            [62,'Sm','釤','Samarium','150.36','lanthanide',9,9,[2,8,18,24,8,2],'solid',1.17,'f'],
+            [63,'Eu','銪','Europium','151.96','lanthanide',9,10,[2,8,18,25,8,2],'solid',1.20,'f'],
+            [64,'Gd','釓','Gadolinium','157.25','lanthanide',9,11,[2,8,18,25,9,2],'solid',1.20,'f'],
+            [65,'Tb','鋱','Terbium','158.93','lanthanide',9,12,[2,8,18,27,8,2],'solid',1.10,'f'],
+            [66,'Dy','鏑','Dysprosium','162.50','lanthanide',9,13,[2,8,18,28,8,2],'solid',1.22,'f'],
+            [67,'Ho','鈥','Holmium','164.93','lanthanide',9,14,[2,8,18,29,8,2],'solid',1.23,'f'],
+            [68,'Er','鉺','Erbium','167.26','lanthanide',9,15,[2,8,18,30,8,2],'solid',1.24,'f'],
+            [69,'Tm','銩','Thulium','168.93','lanthanide',9,16,[2,8,18,31,8,2],'solid',1.25,'f'],
+            [70,'Yb','鐿','Ytterbium','173.05','lanthanide',9,17,[2,8,18,32,8,2],'solid',1.10,'f'],
+            [71,'Lu','鎦','Lutetium','174.97','lanthanide',9,18,[2,8,18,32,9,2],'solid',1.27,'d'],
+            [72,'Hf','鉿','Hafnium','178.49','transition',6,4,[2,8,18,32,10,2],'solid',1.30,'d'],
+            [73,'Ta','鉭','Tantalum','180.95','transition',6,5,[2,8,18,32,11,2],'solid',1.50,'d'],
+            [74,'W','鎢','Tungsten','183.84','transition',6,6,[2,8,18,32,12,2],'solid',2.36,'d'],
+            [75,'Re','錸','Rhenium','186.21','transition',6,7,[2,8,18,32,13,2],'solid',1.90,'d'],
+            [76,'Os','鋨','Osmium','190.23','transition',6,8,[2,8,18,32,14,2],'solid',2.20,'d'],
+            [77,'Ir','銥','Iridium','192.22','transition',6,9,[2,8,18,32,15,2],'solid',2.20,'d'],
+            [78,'Pt','鉑','Platinum','195.08','transition',6,10,[2,8,18,32,17,1],'solid',2.28,'d'],
+            [79,'Au','金','Gold','196.97','transition',6,11,[2,8,18,32,18,1],'solid',2.54,'d'],
+            [80,'Hg','汞','Mercury','200.59','transition',6,12,[2,8,18,32,18,2],'liquid',2.00,'d'],
+            [81,'Tl','鉈','Thallium','204.38','post-transition',6,13,[2,8,18,32,18,3],'solid',1.62,'p'],
+            [82,'Pb','鉛','Lead','207.2','post-transition',6,14,[2,8,18,32,18,4],'solid',2.33,'p'],
+            [83,'Bi','鉍','Bismuth','208.98','post-transition',6,15,[2,8,18,32,18,5],'solid',2.02,'p'],
+            [84,'Po','釙','Polonium','[209]','metalloid',6,16,[2,8,18,32,18,6],'solid',2.00,'p'],
+            [85,'At','砈','Astatine','[210]','halogen',6,17,[2,8,18,32,18,7],'solid',2.20,'p'],
+            [86,'Rn','氡','Radon','[222]','noblegas',6,18,[2,8,18,32,18,8],'gas',2.20,'p'],
+            [87,'Fr','鍅','Francium','[223]','alkali',7,1,[2,8,18,32,18,8,1],'solid',0.70,'s'],
+            [88,'Ra','鐳','Radium','[226]','alkaline',7,2,[2,8,18,32,18,8,2],'solid',0.90,'s'],
+            [89,'Ac','錒','Actinium','[227]','actinide',10,4,[2,8,18,32,18,9,2],'solid',1.10,'f'],
+            [90,'Th','釷','Thorium','232.04','actinide',10,5,[2,8,18,32,18,10,2],'solid',1.30,'f'],
+            [91,'Pa','鏷','Protactinium','231.04','actinide',10,6,[2,8,18,32,20,9,2],'solid',1.50,'f'],
+            [92,'U','鈾','Uranium','238.03','actinide',10,7,[2,8,18,32,21,9,2],'solid',1.38,'f'],
+            [93,'Np','錼','Neptunium','[237]','actinide',10,8,[2,8,18,32,22,9,2],'solid',1.36,'f'],
+            [94,'Pu','鈽','Plutonium','[244]','actinide',10,9,[2,8,18,32,24,8,2],'solid',1.28,'f'],
+            [95,'Am','鋂','Americium','[243]','actinide',10,10,[2,8,18,32,25,8,2],'solid',1.30,'f'],
+            [96,'Cm','鋦','Curium','[247]','actinide',10,11,[2,8,18,32,25,9,2],'solid',1.30,'f'],
+            [97,'Bk','鉳','Berkelium','[247]','actinide',10,12,[2,8,18,32,27,8,2],'solid',1.30,'f'],
+            [98,'Cf','鉲','Californium','[251]','actinide',10,13,[2,8,18,32,28,8,2],'solid',1.30,'f'],
+            [99,'Es','鑀','Einsteinium','[252]','actinide',10,14,[2,8,18,32,29,8,2],'solid',1.30,'f'],
+            [100,'Fm','鐨','Fermium','[257]','actinide',10,15,[2,8,18,32,30,8,2],'solid',1.30,'f'],
+            [101,'Md','鍆','Mendelevium','[258]','actinide',10,16,[2,8,18,32,31,8,2],'solid',1.30,'f'],
+            [102,'No','鍩','Nobelium','[259]','actinide',10,17,[2,8,18,32,32,8,2],'solid',1.30,'f'],
+            [103,'Lr','鐒','Lawrencium','[266]','actinide',10,18,[2,8,18,32,32,8,3],'solid',1.30,'d'],
+            [104,'Rf','鑪','Rutherfordium','[267]','transition',7,4,[2,8,18,32,32,10,2],'unknown',null,'d'],
+            [105,'Db','𨧀','Dubnium','[268]','transition',7,5,[2,8,18,32,32,11,2],'unknown',null,'d'],
+            [106,'Sg','𨭎','Seaborgium','[269]','transition',7,6,[2,8,18,32,32,12,2],'unknown',null,'d'],
+            [107,'Bh','𨨏','Bohrium','[270]','transition',7,7,[2,8,18,32,32,13,2],'unknown',null,'d'],
+            [108,'Hs','𨭆','Hassium','[269]','transition',7,8,[2,8,18,32,32,14,2],'unknown',null,'d'],
+            [109,'Mt','䥑','Meitnerium','[278]','transition',7,9,[2,8,18,32,32,15,2],'unknown',null,'d'],
+            [110,'Ds','鐽','Darmstadtium','[281]','transition',7,10,[2,8,18,32,32,17,1],'unknown',null,'d'],
+            [111,'Rg','錀','Roentgenium','[282]','transition',7,11,[2,8,18,32,32,18,1],'unknown',null,'d'],
+            [112,'Cn','鎶','Copernicium','[285]','transition',7,12,[2,8,18,32,32,18,2],'unknown',null,'d'],
+            [113,'Nh','鉨','Nihonium','[286]','post-transition',7,13,[2,8,18,32,32,18,3],'unknown',null,'p'],
+            [114,'Fl','鈇','Flerovium','[289]','post-transition',7,14,[2,8,18,32,32,18,4],'unknown',null,'p'],
+            [115,'Mc','鏌','Moscovium','[290]','post-transition',7,15,[2,8,18,32,32,18,5],'unknown',null,'p'],
+            [116,'Lv','鉝','Livermorium','[293]','post-transition',7,16,[2,8,18,32,32,18,6],'unknown',null,'p'],
+            [117,'Ts','鿬','Tennessine','[294]','halogen',7,17,[2,8,18,32,32,18,7],'unknown',null,'p'],
+            [118,'Og','鿫','Oganesson','[294]','noblegas',7,18,[2,8,18,32,32,18,8],'unknown',null,'p']
+        ];
+
+        const ELEMENTS = RAW_ELEMENTS.map(r => ({
+            num: r[0], sym: r[1], name: r[2], en: r[3], mass: r[4],
+            group: r[5], row: r[6], col: r[7], shells: r[8],
+            state: r[9], eneg: r[10], block: r[11]
+        }));
+
+        const GROUP_NOTES = {
+            alkali: '屬於第 1 族鹼金屬（除氫外），最外層僅 1 個價電子，極易失去電子形成 +1 價陽離子，與水劇烈反應呈鹼性。',
+            alkaline: '屬於第 2 族鹼土金屬，最外層有 2 個價電子，常見氧化數為 +2，多數存在於地殼礦物中。',
+            transition: '屬於 d 區過渡金屬，具有多種可變氧化數與形成錯合物、呈現豐富顏色的特性，多數為優良導體與催化劑。',
+            'post-transition': '位於過渡金屬與類金屬之間的金屬元素，熔點通常低於過渡金屬，質地相對較軟。',
+            metalloid: '兼具金屬與非金屬雙重特性的半導體核心元素（如矽、鍺），導電性隨溫度上升而增強。',
+            nonmetal: '構成有機生命體與大氣的主要元素，易獲得或共用電子形成共價鍵與負離子。',
+            halogen: '屬於第 17 族鹵素，最外層有 7 個價電子，化學活性極強，常與金屬結合生成鹽類。',
+            noblegas: '屬於第 18 族惰性氣體，價電子層呈現八隅體（氦為 2 電子）全滿穩定結構，極難參與一般化學反應。',
+            lanthanide: '屬於第 6 週期 f 區鑭系稀土元素，化學性質相近，廣泛應用於雷射、強磁鐵與光電材料。',
+            actinide: '屬於第 7 週期 f 區錒系元素，全數具備放射性，部分元素可用於核能發電或人工核反應合成。'
+        };
+
+        const CUSTOM_NOTES = {
+            1: '宇宙中含量最豐富的元素（約佔 75% 質量），常溫下以雙原子分子 H₂ 存在，具可燃性，燃燒產物僅為水。',
+            2: '化學性質極端穩定，密度僅次於氫且不具可燃性，常用於填充氣球與超導低溫冷卻。',
+            6: '有機化學的骨架元素，能形成四條共價鍵，常見同素異形體包含鑽石、石墨與富勒烯（C₆₀）。',
+            7: '佔地球大氣體積約 78%，雙原子分子 N₂ 具有極穩固的三鍵，是蛋白質與核酸的關鍵組成。',
+            8: '佔地球大氣約 21%，也是地殼中質量佔比最高的元素（約 46%），同素異形體為氧氣（O₂）與臭氧（O₃）。',
+            11: '化學活性極高的鹼金屬，切開呈銀白色光澤，投入水中會劇烈反應並產生氫氣與氫氧化鈉。',
+            14: '地殼中含量第二高的元素，高純度單晶矽是現代半導體晶片與太陽能電池的基石。',
+            17: '黃綠色具刺激性氣味的氣體，常用於自來水消毒殺菌與聚氯乙烯（PVC）塑料製造。',
+            26: '地核與現代工業的核心金屬，血液中血紅蛋白亦仰賴亞鐵離子結合並運輸氧氣。',
+            29: '導電與導熱性僅次於銀的紅褐色金屬，廣泛用於電線與青銅、黃銅等合金材料。',
+            35: '常溫下唯一呈現液態的非金屬元素，為深紅棕色揮發性液體。',
+            79: '極穩定的貴金屬，延展性在所有金屬中名列前茅，可製成極薄的金箔且抗酸鹼腐蝕。',
+            80: '常溫下唯一呈現液態的金屬元素（俗稱水銀），密度極高，過去常應用於氣壓計與溫度計。',
+            92: '自然界中原子序最大的天然元素，同位素鈾-235 可發生核分裂反應釋放巨大能量。'
+        };
+
+        const STATE_LABEL = {
+            solid: { text: '常溫固態', bg: '#f1f5f9', color: '#475569' },
+            liquid: { text: '常溫液態', bg: '#fee2e2', color: '#b91c1c' },
+            gas: { text: '常溫氣態', bg: '#e0f2fe', color: '#0369a1' },
+            unknown: { text: '人工合成 / 預測', bg: '#f3e8ff', color: '#6b21a8' }
+        };
+
+        const state = {
+            selectedNum: 1,
+            filterGroup: null,
+            filterState: 'all',
+            searchQuery: '',
+            isAnimPaused: false
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            selectElement(1, false);
+
+            document.getElementById('pt-search').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                applyTableFilters();
+
+                if (state.searchQuery) {
+                    const firstMatch = ELEMENTS.find(el => matchesFilters(el));
+                    if (firstMatch) selectElement(firstMatch.num, false);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+                if (e.key === 'ArrowLeft') stepElement(-1);
+                else if (e.key === 'ArrowRight') stepElement(1);
+            });
+        });
+
+        function renderTable() {
+            const grid = document.getElementById('pt-grid');
+            grid.innerHTML = '';
+
+            // 頂部族別編號 (1~18)
+            for (let c = 1; c <= 18; c++) {
+                const label = document.createElement('div');
+                label.className = 'pt-axis-label';
+                label.style.gridRow = 1;
+                label.style.gridColumn = c + 1;
+                label.innerHTML = `<span>${c}</span><span style="font-size:8.5px;opacity:0.7;">${ROMAN_GROUPS[c]}</span>`;
+                grid.appendChild(label);
+            }
+
+            // 左側週期編號 (1~7)
+            for (let p = 1; p <= 7; p++) {
+                const label = document.createElement('div');
+                label.className = 'pt-axis-label';
+                label.style.gridRow = p + 1;
+                label.style.gridColumn = 1;
+                label.textContent = p;
+                grid.appendChild(label);
+            }
+
+            // 鑭系／錒系導引標籤
+            const laTag = document.createElement('div');
+            laTag.className = 'pt-series-tag';
+            laTag.style.gridRow = 10;
+            laTag.textContent = '57-71 鑭系';
+            grid.appendChild(laTag);
+
+            const acTag = document.createElement('div');
+            acTag.className = 'pt-series-tag';
+            acTag.style.gridRow = 11;
+            acTag.textContent = '89-103 錒系';
+            grid.appendChild(acTag);
+
+            // 嵌入式族別圖例篩選器
+            const legendArea = document.createElement('div');
+            legendArea.className = 'legend-area';
+            GROUPS.forEach(g => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'legend-chip';
+                chip.dataset.group = g.id;
+                chip.innerHTML = `<span class="legend-dot" style="background:${g.dot}"></span><span>${g.name}</span>`;
+                chip.onclick = () => toggleGroupFilter(g.id);
+                legendArea.appendChild(chip);
+            });
+            grid.appendChild(legendArea);
+
+            // 佔位格 (La-Lu / Ac-Lr)
+            [
+                { num: '57-71', sym: 'La-Lu', name: '鑭系', group: 'lanthanide', row: 6, col: 3, target: 57 },
+                { num: '89-103', sym: 'Ac-Lr', name: '錒系', group: 'actinide', row: 7, col: 3, target: 89 }
+            ].forEach(ph => {
+                const cell = document.createElement('div');
+                cell.className = `el-cell placeholder grp-${ph.group}`;
+                cell.dataset.group = ph.group;
+                cell.style.gridRow = ph.row + 1;
+                cell.style.gridColumn = ph.col + 1;
+                cell.innerHTML = `
+                    <span class="el-num">${ph.num}</span>
+                    <span class="el-sym">${ph.sym}</span>
+                    <span class="el-name">${ph.name}</span>
+                `;
+                cell.onclick = () => toggleGroupFilter(ph.group);
+                grid.appendChild(cell);
+            });
+
+            // 118 種正式元素格
+            ELEMENTS.forEach(el => {
+                const cell = document.createElement('div');
+                cell.className = `el-cell grp-${el.group}`;
+                cell.id = `el-cell-${el.num}`;
+                cell.dataset.num = el.num;
+                cell.dataset.group = el.group;
+                cell.dataset.state = el.state;
+                cell.style.gridRow = el.row + 1;
+                cell.style.gridColumn = el.col + 1;
+
+                const stateDot = (el.state === 'gas' || el.state === 'liquid')
+                    ? `<span class="el-state-dot ${el.state}" title="${STATE_LABEL[el.state].text}"></span>`
+                    : '';
+
+                cell.innerHTML = `
+                    <span class="el-num">${el.num}</span>
+                    ${stateDot}
+                    <span class="el-sym">${el.sym}</span>
+                    <span class="el-name">${el.name}</span>
+                `;
+                cell.onclick = () => selectElement(el.num, window.innerWidth <= 900);
+                grid.appendChild(cell);
+            });
+        }
+
+        function toggleGroupFilter(groupId) {
+            state.filterGroup = (state.filterGroup === groupId) ? null : groupId;
+            document.querySelectorAll('.legend-chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.group === state.filterGroup);
+            });
+            applyTableFilters();
+        }
+
+        function setStateFilter(st, btn) {
+            state.filterState = st;
+            document.querySelectorAll('.btn-state').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            applyTableFilters();
+        }
+
+        function resetAllFilters() {
+            state.filterGroup = null;
+            state.filterState = 'all';
+            state.searchQuery = '';
+            document.getElementById('pt-search').value = '';
+            document.querySelectorAll('.legend-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.btn-state').forEach((b, i) => b.classList.toggle('active', i === 0));
+            applyTableFilters();
+        }
+
+        function matchesFilters(el) {
+            if (state.filterGroup && el.group !== state.filterGroup) return false;
+            if (state.filterState !== 'all' && el.state !== state.filterState) return false;
+            if (state.searchQuery) {
+                const q = state.searchQuery;
+                const match = String(el.num) === q ||
+                    el.sym.toLowerCase().includes(q) ||
+                    el.name.includes(q) ||
+                    el.en.toLowerCase().includes(q);
+                if (!match) return false;
+            }
+            return true;
+        }
+
+        function applyTableFilters() {
+            const hasActiveFilter = Boolean(state.filterGroup || state.filterState !== 'all' || state.searchQuery);
+            document.getElementById('btn-reset-filter').classList.toggle('show', hasActiveFilter);
+
+            ELEMENTS.forEach(el => {
+                const cell = document.getElementById(`el-cell-${el.num}`);
+                if (!cell) return;
+                cell.classList.toggle('dimmed', hasActiveFilter && !matchesFilters(el));
+            });
+
+            document.querySelectorAll('.el-cell.placeholder').forEach(ph => {
+                const phMatch = !hasActiveFilter || (state.filterGroup === ph.dataset.group && state.filterState === 'all' && !state.searchQuery);
+                ph.classList.toggle('dimmed', !phMatch);
+            });
+        }
+
+        function selectElement(num, scrollIntoView = false) {
+            const el = ELEMENTS.find(item => item.num === num);
+            if (!el) return;
+
+            state.selectedNum = num;
+
+            document.querySelectorAll('.el-cell.active').forEach(c => c.classList.remove('active'));
+            const activeCell = document.getElementById(`el-cell-${num}`);
+            if (activeCell) activeCell.classList.add('active');
+
+            // 更新標頭資訊卡
+            const tile = document.getElementById('info-tile');
+            tile.className = `info-symbol-tile grp-${el.group}`;
+            document.getElementById('info-tile-num').textContent = el.num;
+            document.getElementById('info-tile-sym').textContent = el.sym;
+            document.getElementById('info-name').textContent = el.name;
+            document.getElementById('info-en').textContent = el.en;
+
+            const grpObj = GROUPS.find(g => g.id === el.group);
+            const grpBadge = document.getElementById('info-group-badge');
+            grpBadge.className = `info-pill grp-${el.group}`;
+            grpBadge.textContent = grpObj ? grpObj.name : el.group;
+
+            const stInfo = STATE_LABEL[el.state] || STATE_LABEL.unknown;
+            const stBadge = document.getElementById('info-state-badge');
+            stBadge.textContent = stInfo.text;
+            stBadge.style.background = stInfo.bg;
+            stBadge.style.color = stInfo.color;
+
+            // 屬性格
+            document.getElementById('prop-mass').textContent = el.mass;
+            const displayPeriod = el.row >= 9 ? (el.row - 3) : el.row;
+            const groupText = (el.row >= 9 && el.col >= 4 && el.col <= 18) ? '第 3 族 (f區)' : `第 ${el.col} 族 (${ROMAN_GROUPS[el.col]})`;
+            document.getElementById('prop-loc').textContent = `第 ${displayPeriod} 週期 · ${groupText}`;
+            document.getElementById('prop-block-eneg').textContent = `${el.block} 區 · ${el.eneg !== null ? el.eneg.toFixed(2) : '無'}`;
+
+            // 電子層膠囊
+            const shellRow = document.getElementById('shell-pills-row');
+            shellRow.innerHTML = el.shells.map((cnt, idx) => {
+                const isValence = idx === el.shells.length - 1;
+                return `<span class="shell-pill ${isValence ? 'valence' : ''}">${SHELL_NAMES[idx]}=${cnt}</span>`;
+            }).join('');
+
+            // 特性說明
+            const note = CUSTOM_NOTES[el.num] || GROUP_NOTES[el.group] || '';
+            document.getElementById('el-note-box').textContent = note;
+
+            document.getElementById('btn-prev-el').disabled = num <= 1;
+            document.getElementById('btn-next-el').disabled = num >= 118;
+
+            renderBohrAtom(el);
+
+            if (scrollIntoView) {
+                document.getElementById('inspector-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function renderBohrAtom(el) {
+            const stage = document.getElementById('atom-stage');
+            stage.innerHTML = '';
+
+            const nucleus = document.createElement('div');
+            nucleus.className = 'atom-nucleus';
+            nucleus.textContent = el.sym;
+            stage.appendChild(nucleus);
+
+            const totalShells = el.shells.length;
+            const minDiameter = 74;
+            const maxDiameter = window.innerWidth <= 700 ? 226 : 262;
+            const step = totalShells > 1 ? (maxDiameter - minDiameter) / (totalShells - 1) : 0;
+
+            el.shells.forEach((count, sIdx) => {
+                const diameter = minDiameter + sIdx * step;
+                const isValence = sIdx === totalShells - 1;
+
+                const ring = document.createElement('div');
+                ring.className = `atom-shell-ring ${isValence ? 'valence' : ''}`;
+                ring.style.width = `${diameter}px`;
+                ring.style.height = `${diameter}px`;
+                stage.appendChild(ring);
+
+                const orbit = document.createElement('div');
+                orbit.className = 'electron-orbit';
+                orbit.style.animationDuration = `${4.5 + sIdx * 2.2}s`;
+                if (sIdx % 2 === 1) orbit.style.animationDirection = 'reverse';
+
+                const r = diameter / 2;
+                const angleStep = (Math.PI * 2) / count;
+                for (let i = 0; i < count; i++) {
+                    const angle = i * angleStep;
+                    const x = Math.cos(angle) * r;
+                    const y = Math.sin(angle) * r;
+
+                    const dot = document.createElement('div');
+                    dot.className = `atom-electron ${isValence ? 'valence' : ''}`;
+                    dot.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+                    orbit.appendChild(dot);
+                }
+
+                stage.appendChild(orbit);
+            });
+        }
+
+        function stepElement(dir) {
+            const nextNum = state.selectedNum + dir;
+            if (nextNum >= 1 && nextNum <= 118) {
+                selectElement(nextNum, false);
+            }
+        }
+
+        function toggleAtomAnim() {
+            state.isAnimPaused = !state.isAnimPaused;
+            const stage = document.getElementById('atom-stage');
+            const label = document.getElementById('anim-btn-label');
+            const svg = document.querySelector('#btn-toggle-anim svg');
+
+            stage.classList.toggle('paused', state.isAnimPaused);
+            label.textContent = state.isAnimPaused ? '恢復軌域' : '暫停軌域';
+            svg.innerHTML = state.isAnimPaused
+                ? '<polygon points="6 4 18 12 6 20 6 4"></polygon>'
+                : '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        }
+
+        async function copyAtomicMass() {
+            const el = ELEMENTS.find(item => item.num === state.selectedNum);
+            if (!el) return;
+            const numericMass = String(el.mass).replace(/[\[\]]/g, '');
+            const label = document.getElementById('copy-mass-label');
+            try {
+                await navigator.clipboard.writeText(numericMass);
+                label.textContent = `已複製 ${numericMass}`;
+                setTimeout(() => { label.textContent = '複製原子量'; }, 1400);
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
