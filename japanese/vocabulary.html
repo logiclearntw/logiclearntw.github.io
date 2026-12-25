@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學日語單字探索圖鑑，收錄 JLPT N5 至 N1 核心詞彙，支援假名與中文遮蔽背誦、詞性篩選、同反義詞跳轉、例句朗讀與隨堂抽考。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>單字探索圖鑑｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           樂知學 - 日語單字探索圖鑑 (japanese/vocabulary.html)
+           ========================================================= */
+
+        :root {
+            --jp-color: #c75d6d;
+            --jp-dark: #a64454;
+            --jp-light: #fff2f4;
+            --jp-border: #f0ccd2;
+
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        body.hide-furigana rt { display: none; }
+        body.hide-chinese .w-chinese,
+        body.hide-chinese .ex-tw {
+            color: transparent !important;
+            background: #e9eef4;
+            border-radius: 6px;
+            user-select: none;
+        }
+
+        .jp-font {
+            font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Noto Sans TC", sans-serif;
+        }
+
+        /* --- 1. 頂部概覽 Hero 卡 (簽到卡 DNA) --- */
+        .vocab-hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 26px 30px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .vocab-hero::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -45px;
+            width: 195px;
+            height: 195px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.06);
+            pointer-events: none;
+        }
+
+        .vocab-hero::after {
+            content: "";
+            position: absolute;
+            bottom: -75px;
+            left: -50px;
+            width: 185px;
+            height: 185px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hero-pill-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--jp-light);
+            color: var(--jp-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        .source-status-pill {
+            display: none;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #b45309;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .source-status-pill.show { display: inline-flex; }
+
+        .hero-title {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .mode-seg {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            background: rgba(241, 245, 249, 0.92);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .btn-page-mode {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-page-mode svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-page-mode.active {
+            background: #fff;
+            color: var(--jp-dark);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* --- 2. 黏性篩選與工具中樞 --- */
+        .toolbar-sticky {
+            position: sticky;
+            top: 72px;
+            z-index: 100;
+            background: rgba(245, 247, 250, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 4px 0 10px;
+        }
+
+        .toolbar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 13px;
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .search-input:focus {
+            border-color: var(--jp-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(199, 93, 109, 0.14);
+        }
+
+        .tool-select {
+            padding: 8px 11px;
+            border-radius: 9px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .count-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--jp-dark);
+            background: var(--jp-light);
+            border: 1px solid var(--jp-border);
+            padding: 6px 11px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .level-seg {
+            display: inline-flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 3px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .level-seg::-webkit-scrollbar { display: none; }
+
+        .btn-lv {
+            border: none;
+            background: transparent;
+            padding: 6px 13px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-lv.active {
+            background: #fff;
+            color: var(--jp-dark);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .quick-toggles {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tool-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-tool-pill:hover {
+            border-color: var(--jp-color);
+            color: var(--jp-dark);
+            background: var(--jp-light);
+        }
+
+        .btn-tool-pill.active {
+            background: var(--jp-color);
+            border-color: var(--jp-color);
+            color: #fff;
+        }
+
+        /* --- 3. 單字卡片列表 --- */
+        .vocab-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .vocab-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-small);
+            cursor: pointer;
+            transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+            user-select: none;
+        }
+
+        .vocab-card:hover {
+            border-color: var(--jp-border);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .vocab-card.expanded {
+            border-color: var(--jp-color);
+            box-shadow: 0 8px 24px rgba(199, 93, 109, 0.09);
+        }
+
+        .card-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .w-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .lv-badge {
+            font-size: 11px;
+            font-weight: 850;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--jp-light);
+            color: var(--jp-dark);
+            border: 1px solid var(--jp-border);
+            flex-shrink: 0;
+        }
+
+        .w-word-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .w-kanji {
+            font-size: 21px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.5;
+        }
+
+        .w-kanji ruby { ruby-position: over; }
+        .w-kanji rt {
+            font-size: 0.5em;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            user-select: none;
+        }
+
+        .w-pos {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: var(--color-text-muted);
+        }
+
+        .w-romaji {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .card-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-speak {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-speak:hover {
+            border-color: var(--jp-color);
+            background: var(--jp-light);
+            color: var(--jp-dark);
+        }
+
+        .btn-speak svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+
+        .expand-arrow {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            transition: transform var(--transition-fast), stroke var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .vocab-card.expanded .expand-arrow {
+            transform: rotate(180deg);
+            stroke: var(--jp-color);
+        }
+
+        .w-chinese-row {
+            margin-top: 6px;
+        }
+
+        .w-chinese {
+            display: inline-block;
+            font-size: 15px;
+            font-weight: 750;
+            color: var(--jp-dark);
+            line-height: 1.45;
+            padding: 0 2px;
+            transition: all var(--transition-fast);
+        }
+
+        /* 展開詳情區 */
+        .vocab-detail {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            flex-direction: column;
+            gap: 12px;
+            user-select: text;
+        }
+
+        .vocab-card.expanded .vocab-detail {
+            display: flex;
+            animation: slideDown 0.2s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-desc {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.7;
+            background: #f8fafc;
+            border-left: 3.5px solid var(--jp-color);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .relation-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+        }
+
+        .rel-label {
+            font-weight: 800;
+            color: var(--color-text-muted);
+        }
+
+        .rel-chip {
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .rel-chip:hover {
+            border-color: var(--jp-color);
+            background: var(--jp-light);
+            color: var(--jp-dark);
+        }
+
+        .sentences-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sentence-card {
+            background: #fafcff;
+            border: 1px solid #edf2f7;
+            border-radius: 10px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .ex-jp {
+            font-size: 15.5px;
+            font-weight: 600;
+            color: var(--color-text);
+            line-height: 1.75;
+        }
+
+        .ex-jp rt {
+            font-size: 0.56em;
+            color: var(--color-text-muted);
+            font-weight: 600;
+        }
+
+        .ex-tw {
+            display: inline-block;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-top: 2px;
+            padding: 0 2px;
+        }
+
+        /* --- 4. 隨堂抽考舞台 --- */
+        .quiz-view {
+            display: none;
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .quiz-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .hud-progress-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hud-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        .hud-track {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .hud-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--jp-color);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .stage-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 36px 26px;
+            text-align: center;
+            box-shadow: var(--shadow-medium);
+            margin-bottom: 16px;
+        }
+
+        .stage-card::before {
+            content: "";
+            position: absolute;
+            top: -45px;
+            right: -45px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.055);
+            pointer-events: none;
+        }
+
+        .stage-q-type {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--jp-dark);
+            background: var(--jp-light);
+            border: 1px solid var(--jp-border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-q-text {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--color-text);
+            line-height: 1.35;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-speak-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 2;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .option-tile {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: 14px;
+            padding: 15px 18px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            box-shadow: var(--shadow-small);
+        }
+
+        .option-tile:hover:not(:disabled) {
+            border-color: var(--jp-color);
+            background: #fff9fa;
+            transform: translateY(-2px);
+        }
+
+        .option-text {
+            font-size: 15px;
+            font-weight: 750;
+            color: var(--color-text);
+            line-height: 1.4;
+        }
+
+        .option-key {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-tile.correct {
+            border-color: var(--success-color) !important;
+            background: var(--success-light) !important;
+        }
+        .option-tile.correct .option-text { color: #166534; }
+        .option-tile.correct .option-key { background: var(--success-color); color: #fff; border-color: var(--success-color); }
+
+        .option-tile.wrong {
+            border-color: var(--danger-color) !important;
+            background: var(--danger-light) !important;
+        }
+        .option-tile.wrong .option-text { color: #991b1b; }
+        .option-tile.wrong .option-key { background: var(--danger-color); color: #fff; border-color: var(--danger-color); }
+
+        .quiz-feedback {
+            display: none;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--color-text-secondary);
+            margin-bottom: 14px;
+        }
+        .quiz-feedback.show { display: block; }
+
+        .quiz-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-quiz-next {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: var(--jp-color);
+            color: #fff;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .quiz-result-card {
+            display: none;
+            max-width: 540px;
+            width: 100%;
+            margin: 0 auto;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: var(--shadow-small);
+        }
+
+        .result-ring {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: var(--jp-light);
+            border: 4px solid var(--jp-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--jp-dark);
+        }
+
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            color: var(--color-text-muted);
+            font-weight: 700;
+            gap: 12px;
+        }
+
+        .empty-state {
+            display: none;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 56px 24px;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state h3 { margin: 0; font-size: 18px; font-weight: 850; color: var(--color-text); }
+        .empty-state p { margin: 0; font-size: 13.5px; }
+
+        .scroll-sentinel {
+            height: 36px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        @media (max-width: 720px) {
+            .page-container { padding: 12px 14px 100px; }
+            .toolbar-sticky { top: 60px; }
+            .vocab-hero { padding: 20px 18px; }
+            .vocab-card { padding: 14px 16px; }
+            .w-kanji { font-size: 19px; }
+            .option-grid { grid-template-columns: 1fr; }
+            .stage-q-text { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="單字探索圖鑑" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部概覽與模式切換 -->
+        <section class="vocab-hero">
+            <div class="hero-left">
+                <div class="hero-pill-row">
+                    <span class="hero-pill">JLPT N5–N1 詞彙庫</span>
+                    <span class="source-status-pill" id="source-status-pill">目前使用內建離線精選詞庫</span>
+                </div>
+                <h1 class="hero-title">日語單字探索圖鑑</h1>
+                <p class="hero-desc">支援等級與詞性篩選、假名／中文遮蔽背誦、同反義詞跳轉與例句語音朗讀。</p>
+            </div>
+
+            <div class="mode-seg">
+                <button type="button" class="btn-page-mode active" id="mode-btn-browse" onclick="switchPageMode('browse')">
+                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>圖鑑瀏覽</span>
+                </button>
+                <button type="button" class="btn-page-mode" id="mode-btn-quiz" onclick="switchPageMode('quiz')">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>隨堂抽考</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <div>正在載入日語 N5–N1 單字索引...</div>
+        </div>
+
+        <!-- 瀏覽視圖 -->
+        <section id="browse-view" style="display: none;">
+            <div class="toolbar-sticky">
+                <div class="toolbar-card">
+                    <div class="search-row">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" id="vocab-search" class="search-input" placeholder="搜尋漢字、假名、羅馬拼音、中文或同反義詞..." autocomplete="off">
+                        </div>
+
+                        <select id="pos-filter" class="tool-select" aria-label="詞性篩選">
+                            <option value="all">全部詞性</option>
+                        </select>
+
+                        <select id="jp-speed" class="tool-select" aria-label="朗讀語速">
+                            <option value="0.7">0.7x</option>
+                            <option value="0.9" selected>0.9x</option>
+                            <option value="1.05">1.05x</option>
+                        </select>
+
+                        <span class="count-badge" id="count-badge">0 / 0</span>
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="level-seg" role="tablist" aria-label="JLPT 等級篩選">
+                            <button type="button" class="btn-lv" data-lv="all" onclick="switchLevel('all')">全部</button>
+                            <button type="button" class="btn-lv active" data-lv="N5" onclick="switchLevel('N5')">N5</button>
+                            <button type="button" class="btn-lv" data-lv="N4" onclick="switchLevel('N4')">N4</button>
+                            <button type="button" class="btn-lv" data-lv="N3" onclick="switchLevel('N3')">N3</button>
+                            <button type="button" class="btn-lv" data-lv="N2" onclick="switchLevel('N2')">N2</button>
+                            <button type="button" class="btn-lv" data-lv="N1" onclick="switchLevel('N1')">N1</button>
+                        </div>
+
+                        <div class="quick-toggles">
+                            <button type="button" class="btn-tool-pill" id="btn-toggle-ruby" onclick="toggleRuby()">隱藏假名</button>
+                            <button type="button" class="btn-tool-pill" id="btn-toggle-zh" onclick="toggleChinese()">隱藏中文</button>
+                            <button type="button" class="btn-tool-pill" id="btn-toggle-expand" onclick="toggleExpandAll()">展開全部</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" id="empty-state">
+                <h3>查無符合條件的日語單字</h3>
+                <p>請嘗試更換搜尋關鍵字、詞性，或切換至「全部」等級查詢。</p>
+            </div>
+
+            <div class="vocab-list" id="vocab-list"></div>
+            <div class="scroll-sentinel" id="scroll-sentinel">載入更多單字中...</div>
+        </section>
+
+        <!-- 隨堂抽考視圖 -->
+        <section id="quiz-view" class="quiz-view">
+            <div class="quiz-hud">
+                <div class="hud-progress-wrap">
+                    <div class="hud-labels">
+                        <span id="quiz-scope-label">單字隨堂抽考</span>
+                        <span id="quiz-progress-text">1 / 10</span>
+                    </div>
+                    <div class="hud-track"><div class="hud-bar" id="quiz-progress-bar"></div></div>
+                </div>
+            </div>
+
+            <div class="stage-card">
+                <button type="button" class="btn-speak stage-speak-btn" id="btn-quiz-speak" onclick="speakQuizWord()" title="朗讀題目發音">
+                    <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                </button>
+                <span class="stage-q-type" id="quiz-q-type">單字選中文</span>
+                <div class="stage-q-text jp-font" id="quiz-q-text">--</div>
+            </div>
+
+            <div class="option-grid" id="quiz-option-grid"></div>
+            <div class="quiz-feedback" id="quiz-feedback"></div>
+
+            <div class="quiz-footer">
+                <button type="button" class="btn-tool-pill" onclick="switchPageMode('browse')">返回圖鑑</button>
+                <button type="button" class="btn-quiz-next" id="btn-quiz-next" onclick="nextQuizQuestion()">下一題</button>
+            </div>
+        </section>
+
+        <!-- 抽考結算卡 -->
+        <section id="quiz-result-card" class="quiz-result-card">
+            <div class="result-ring" id="quiz-result-ring">0%</div>
+            <h2 id="quiz-result-title" style="margin:0 0 6px; font-size:22px; font-weight:850;">抽考完成</h2>
+            <p id="quiz-result-desc" style="margin:0 0 22px; font-size:14px; color:var(--color-text-secondary);">--</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn-tool-pill" onclick="startVocabQuiz()">再測 10 題</button>
+                <button type="button" class="btn-tool-pill active" onclick="switchPageMode('browse')">回到單字圖鑑</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script src="../js/utils.js" defer></script>
+    <script>
+        const REMOTE_VOCAB_URL = 'https://raw.githubusercontent.com/logiclearntw/data/refs/heads/main/japanese-vocab.json';
+
+        // 離線備援精選詞庫（若遠端連線失敗時自動啟用，確保頁面立即可用）
+        const BUILTIN_VOCAB_FALLBACK = [
+            { level: 'N5', data: [
+                { word: '学校', kana: 'がっこう', romaji: 'gakkō', pos: '名詞', chinese: '學校', desc: '包含促音「っ」與長音「こう」，共有四拍。', syn: [], ant: [], sentences: [{ jp: '[私|わたし]は[毎日|まいにち][学校|がっこう]へ[行|い]きます。', tw: '我每天去學校。' }] },
+                { word: '食べる', kana: 'たべる', romaji: 'taberu', pos: '動詞', chinese: '吃', desc: '二類動詞（一段動詞），ます形為「食べます」。', syn: [], ant: ['飲む'], sentences: [{ jp: '[朝|あさ]ごはんを[食|た]べましたか。', tw: '你吃早餐了嗎？' }] },
+                { word: '飲む', kana: 'のむ', romaji: 'nomu', pos: '動詞', chinese: '喝；服用', desc: '一類動詞（五段動詞），亦可用於吃藥「薬を飲む」。', syn: [], ant: ['食べる'], sentences: [{ jp: '[水|みず]を[飲|の]みます。', tw: '喝水。' }] },
+                { word: '大きい', kana: 'おおきい', romaji: 'ōkii', pos: 'い形容詞', chinese: '大的', desc: '修飾名詞直接接續，如「大きい犬」。', syn: [], ant: ['小さい'], sentences: [{ jp: 'この[部屋|へや]は[大|おお]きいです。', tw: '這個房間很大。' }] },
+                { word: '小さい', kana: 'ちいさい', romaji: 'chiisai', pos: 'い形容詞', chinese: '小的', desc: '反義詞為「大きい」。', syn: [], ant: ['大きい'], sentences: [{ jp: '[小|ちい]さい[猫|ねこ]がいます。', tw: '有一隻小貓。' }] }
+            ]},
+            { level: 'N4', data: [
+                { word: '経験', kana: 'けいけん', romaji: 'keiken', pos: '名詞・する動詞', chinese: '經驗', desc: '常與動詞「する」或「がある」搭配使用。', syn: ['体験'], ant: [], sentences: [{ jp: 'いい[経験|けいけん]になりました。', tw: '這成為了一次很好的經驗。' }] },
+                { word: '準備', kana: 'じゅんび', romaji: 'junbi', pos: '名詞・する動詞', chinese: '準備', desc: '指事先為某事件或活動做好預備。', syn: ['用意'], ant: [], sentences: [{ jp: '[旅行|りょこう]の[準備|じゅんび]をします。', tw: '做旅行的準備。' }] },
+                { word: '習慣', kana: 'しゅうかん', romaji: 'shūkan', pos: '名詞', chinese: '習慣；風俗', desc: '可用於個人生活習慣或社會文化習俗。', syn: [], ant: [], sentences: [{ jp: '[早起|はやお]きする[習慣|しゅうかん]があります。', tw: '我有早起的習慣。' }] }
+            ]},
+            { level: 'N3', data: [
+                { word: '影響', kana: 'えいきょう', romaji: 'eikyō', pos: '名詞・する動詞', chinese: '影響', desc: '常見句型為「〜に影響を与える（對…造成影響）」。', syn: [], ant: [], sentences: [{ jp: '[天気|てんき]が[試合|しあい]に[影響|えいきょう]する。', tw: '天氣會影響比賽。' }] },
+                { word: '確認', kana: 'かくにん', romaji: 'kakunin', pos: '名詞・する動詞', chinese: '確認；核實', desc: '工作與日常生活中極常用的動詞。', syn: [], ant: [], sentences: [{ jp: '[予定|よてい]を[確認|かくにん]してください。', tw: '請確認行程。' }] }
+            ]},
+            { level: 'N2', data: [
+                { word: '改善', kana: 'かいぜん', romaji: 'kaizen', pos: '名詞・する動詞', chinese: '改善；改進', desc: '指將不良的狀態或方法修正得更好。', syn: ['改良'], ant: ['悪化'], sentences: [{ jp: '[環境|かんきょう]を[改善|かいぜん]する[必要|ひつよう]がある。', tw: '有必要改善環境。' }] },
+                { word: '悪化', kana: 'あっか', romaji: 'akka', pos: '名詞・する動詞', chinese: '惡化', desc: '指病情、關係或局勢變得更糟。', syn: [], ant: ['改善'], sentences: [{ jp: '[症状|しょうじょう]が[悪化|あっか]した。', tw: '症狀惡化了。' }] }
+            ]},
+            { level: 'N1', data: [
+                { word: '把握', kana: 'はあく', romaji: 'haaku', pos: '名詞・する動詞', chinese: '掌握；理解', desc: '多用於抽象的現況、趨勢或整體結構。', syn: ['理解'], ant: [], sentences: [{ jp: '[全体|ぜんたい]の[状況|じょうきょう]を[把握|はあく]する。', tw: '掌握整體狀況。' }] },
+                { word: '柔軟', kana: 'じゅうなん', romaji: 'jūnan', pos: 'な形容詞', chinese: '柔軟的；具彈性的', desc: '可用於物體材質，亦常用於形容思維與應對彈性。', syn: [], ant: [], sentences: [{ jp: '[柔軟|じゅうなん]な[発想|はっそう]が[求|もと]められる。', tw: '需要具彈性的發想。' }] }
+            ]}
+        ];
+
+        const state = {
+            allWords: [],
+            filteredWords: [],
+            renderedCount: 0,
+            chunkSize: 36,
+
+            level: 'N5',
+            pos: 'all',
+            searchQuery: '',
+            hideChinese: false,
+            expandAll: false,
+            pageMode: 'browse',
+            searchTimer: null,
+
+            quizQueue: [],
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false,
+            quizCurrentSpeak: ''
+        };
+
+        const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+        const SVG_ARROW = `<svg class="expand-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            syncRubyButton();
+
+            let rawLevels = null;
+            try {
+                const res = await fetch(REMOTE_VOCAB_URL);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const json = await res.json();
+                if (json && Array.isArray(json.vocabulary) && json.vocabulary.length > 0) {
+                    rawLevels = json.vocabulary;
+                }
+            } catch (err) {
+                console.warn('遠端日語詞庫無法連線，改用內建離線精選詞庫:', err);
+            }
+
+            if (!rawLevels) {
+                rawLevels = BUILTIN_VOCAB_FALLBACK;
+                document.getElementById('source-status-pill').classList.add('show');
+            }
+
+            state.allWords = [];
+            rawLevels.forEach(group => {
+                const lv = group.level || 'N5';
+                (group.data || []).forEach(item => {
+                    if (!item || !item.word) return;
+                    state.allWords.push({
+                        level: lv,
+                        word: String(item.word),
+                        kana: String(item.kana || item.word),
+                        romaji: String(item.romaji || ''),
+                        pos: String(item.pos || '名詞'),
+                        chinese: String(item.chinese || ''),
+                        desc: String(item.desc || ''),
+                        syn: Array.isArray(item.syn) ? item.syn.filter(Boolean) : [],
+                        ant: Array.isArray(item.ant) ? item.ant.filter(Boolean) : [],
+                        sentences: Array.isArray(item.sentences) ? item.sentences : []
+                    });
+                });
+            });
+
+            populatePosFilter();
+            bindListeners();
+
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('browse-view').style.display = 'block';
+            applyFilter();
+        }
+
+        function populatePosFilter() {
+            const sel = document.getElementById('pos-filter');
+            const posSet = Array.from(new Set(state.allWords.map(w => w.pos).filter(Boolean))).sort();
+            sel.innerHTML = '<option value="all">全部詞性</option>';
+            posSet.forEach(p => sel.add(new Option(p, p)));
+        }
+
+        function bindListeners() {
+            document.getElementById('vocab-search').addEventListener('input', (e) => {
+                clearTimeout(state.searchTimer);
+                state.searchTimer = setTimeout(() => {
+                    state.searchQuery = e.target.value.trim().toLowerCase();
+                    applyFilter();
+                }, 140);
+            });
+
+            document.getElementById('pos-filter').addEventListener('change', (e) => {
+                state.pos = e.target.value;
+                applyFilter();
+            });
+
+            // 虛擬分批滾動載入
+            const sentinel = document.getElementById('scroll-sentinel');
+            if ('IntersectionObserver' in window && sentinel) {
+                const observer = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting && state.renderedCount < state.filteredWords.length) {
+                        renderNextChunk();
+                    }
+                }, { rootMargin: '260px' });
+                observer.observe(sentinel);
+            }
+
+            // 全域事件委派（避免任何引號或 XSS 問題）
+            const listEl = document.getElementById('vocab-list');
+            listEl.addEventListener('click', (e) => {
+                const speakBtn = e.target.closest('.btn-speak');
+                if (speakBtn) {
+                    e.stopPropagation();
+                    const text = speakBtn.dataset.speak || '';
+                    if (text) speakJa(text);
+                    return;
+                }
+
+                const relChip = e.target.closest('.rel-chip');
+                if (relChip) {
+                    e.stopPropagation();
+                    const term = relChip.dataset.term || '';
+                    if (term) jumpToWord(term);
+                    return;
+                }
+
+                const card = e.target.closest('.vocab-card');
+                if (card && !window.getSelection().toString().trim()) {
+                    card.classList.toggle('expanded');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (state.pageMode !== 'quiz' || state.quizAnswered) return;
+                if (document.getElementById('quiz-view').style.display !== 'block') return;
+                const map = { KeyA: 0, Digit1: 0, KeyB: 1, Digit2: 1, KeyC: 2, Digit3: 2, KeyD: 3, Digit4: 3 };
+                const idx = map[e.code];
+                if (idx !== undefined) {
+                    const tiles = document.querySelectorAll('#quiz-option-grid .option-tile');
+                    if (tiles[idx]) tiles[idx].click();
+                }
+            });
+        }
+
+        function switchLevel(lv) {
+            state.level = lv;
+            document.querySelectorAll('.btn-lv').forEach(b => {
+                b.classList.toggle('active', b.dataset.lv === lv);
+            });
+            applyFilter();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function syncRubyButton() {
+            const btn = document.getElementById('btn-toggle-ruby');
+            if (!btn) return;
+            const hidden = document.body.classList.contains('hide-furigana');
+            btn.classList.toggle('active', hidden);
+            btn.textContent = hidden ? '顯示假名' : '隱藏假名';
+        }
+
+        function toggleRuby() {
+            if (typeof toggleGlobalFurigana === 'function') {
+                toggleGlobalFurigana();
+            } else {
+                const isHidden = document.body.classList.toggle('hide-furigana');
+                localStorage.setItem('setting_hide_furigana', isHidden);
+            }
+            syncRubyButton();
+        }
+
+        function toggleChinese() {
+            state.hideChinese = !state.hideChinese;
+            document.body.classList.toggle('hide-chinese', state.hideChinese);
+            const btn = document.getElementById('btn-toggle-zh');
+            btn.classList.toggle('active', state.hideChinese);
+            btn.textContent = state.hideChinese ? '顯示中文' : '隱藏中文';
+        }
+
+        function toggleExpandAll() {
+            state.expandAll = !state.expandAll;
+            const btn = document.getElementById('btn-toggle-expand');
+            btn.classList.toggle('active', state.expandAll);
+            btn.textContent = state.expandAll ? '收合全部' : '展開全部';
+            document.querySelectorAll('.vocab-card').forEach(c => c.classList.toggle('expanded', state.expandAll));
+        }
+
+        function applyFilter() {
+            const q = state.searchQuery;
+            state.filteredWords = state.allWords.filter(w => {
+                if (state.level !== 'all' && w.level !== state.level) return false;
+                if (state.pos !== 'all' && w.pos !== state.pos) return false;
+                if (q) {
+                    const hay = [
+                        w.word, w.kana, w.romaji, w.chinese, w.desc,
+                        ...w.syn, ...w.ant
+                    ].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('count-badge').textContent = `${state.filteredWords.length} / ${state.allWords.length}`;
+            state.renderedCount = 0;
+
+            const listEl = document.getElementById('vocab-list');
+            const emptyEl = document.getElementById('empty-state');
+            const sentinel = document.getElementById('scroll-sentinel');
+
+            listEl.innerHTML = '';
+            if (state.filteredWords.length === 0) {
+                emptyEl.style.display = 'flex';
+                sentinel.style.display = 'none';
+            } else {
+                emptyEl.style.display = 'none';
+                sentinel.style.display = 'flex';
+                renderNextChunk();
+            }
+        }
+
+        function renderRichText(raw) {
+            if (!raw) return '';
+            return typeof parseMarkdown === 'function' ? parseMarkdown(raw) : escapeHtml(raw);
+        }
+
+        function cleanSpeakText(raw) {
+            if (!raw) return '';
+            return typeof stripMarkdown === 'function' ? stripMarkdown(raw) : String(raw);
+        }
+
+        function renderNextChunk() {
+            const listEl = document.getElementById('vocab-list');
+            const batch = state.filteredWords.slice(state.renderedCount, state.renderedCount + state.chunkSize);
+            if (batch.length === 0) return;
+
+            const frag = document.createDocumentFragment();
+            batch.forEach(w => {
+                const card = document.createElement('article');
+                card.className = `vocab-card ${state.expandAll ? 'expanded' : ''}`;
+
+                const rubyHtml = w.word !== w.kana
+                    ? `<ruby>${escapeHtml(w.word)}<rt>${escapeHtml(w.kana)}</rt></ruby>`
+                    : escapeHtml(w.word);
+
+                let relHtml = '';
+                if (w.syn.length || w.ant.length) {
+                    relHtml = `<div class="relation-row">`;
+                    if (w.syn.length) {
+                        relHtml += `<span class="rel-label">同義詞</span>`;
+                        w.syn.forEach(s => {
+                            relHtml += `<button type="button" class="rel-chip" data-term="${escapeHtml(s)}">${escapeHtml(s)}</button>`;
+                        });
+                    }
+                    if (w.ant.length) {
+                        relHtml += `<span class="rel-label" style="margin-left:6px;">反義詞</span>`;
+                        w.ant.forEach(a => {
+                            relHtml += `<button type="button" class="rel-chip" data-term="${escapeHtml(a)}">${escapeHtml(a)}</button>`;
+                        });
+                    }
+                    relHtml += `</div>`;
+                }
+
+                let sentHtml = '';
+                if (w.sentences.length) {
+                    sentHtml = `<div class="sentences-stack">` + w.sentences.map(s => `
+                        <div class="sentence-card">
+                            <div style="min-width:0; flex:1;">
+                                <div class="ex-jp jp-font">${renderRichText(s.jp || '')}</div>
+                                <div class="ex-tw">${escapeHtml(s.tw || '')}</div>
+                            </div>
+                            <button type="button" class="btn-speak" data-speak="${escapeHtml(cleanSpeakText(s.jp || ''))}" title="朗讀例句">
+                                ${SVG_SPEAKER}
+                            </button>
+                        </div>
+                    `).join('') + `</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="card-top-row">
+                        <div class="w-left">
+                            <span class="lv-badge">${escapeHtml(w.level)}</span>
+                            <div class="w-word-wrap">
+                                <span class="w-kanji jp-font">${rubyHtml}</span>
+                                <span class="w-pos">${escapeHtml(w.pos)}</span>
+                                ${w.romaji ? `<span class="w-romaji">${escapeHtml(w.romaji)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="card-right-actions">
+                            <button type="button" class="btn-speak" data-speak="${escapeHtml(w.kana)}" title="朗讀單字">
+                                ${SVG_SPEAKER}
+                            </button>
+                            ${SVG_ARROW}
+                        </div>
+                    </div>
+
+                    <div class="w-chinese-row">
+                        <span class="w-chinese">${escapeHtml(w.chinese)}</span>
+                    </div>
+
+                    <div class="vocab-detail">
+                        ${w.desc ? `<div class="detail-desc">${renderRichText(w.desc)}</div>` : ''}
+                        ${relHtml}
+                        ${sentHtml}
+                    </div>
+                `;
+
+                frag.appendChild(card);
+            });
+
+            listEl.appendChild(frag);
+            state.renderedCount += batch.length;
+
+            if (state.renderedCount >= state.filteredWords.length) {
+                document.getElementById('scroll-sentinel').style.display = 'none';
+            }
+        }
+
+        function jumpToWord(term) {
+            state.level = 'all';
+            state.pos = 'all';
+            document.getElementById('pos-filter').value = 'all';
+            document.querySelectorAll('.btn-lv').forEach(b => b.classList.toggle('active', b.dataset.lv === 'all'));
+            document.getElementById('vocab-search').value = term;
+            state.searchQuery = term.toLowerCase();
+            applyFilter();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function speakJa(text) {
+            if (!text) return;
+            const rate = parseFloat(document.getElementById('jp-speed').value) || 0.9;
+            if (typeof speak === 'function') {
+                speak(text, 'ja-JP', rate);
+            } else if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'ja-JP';
+                u.rate = rate;
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        // =========================================================
+        // 隨堂抽考模式（取自目前篩選結果或全部詞庫）
+        // =========================================================
+        function switchPageMode(mode) {
+            state.pageMode = mode;
+            document.getElementById('mode-btn-browse').classList.toggle('active', mode === 'browse');
+            document.getElementById('mode-btn-quiz').classList.toggle('active', mode === 'quiz');
+
+            if (mode === 'browse') {
+                document.getElementById('browse-view').style.display = 'block';
+                document.getElementById('quiz-view').style.display = 'none';
+                document.getElementById('quiz-result-card').style.display = 'none';
+            } else {
+                document.getElementById('browse-view').style.display = 'none';
+                startVocabQuiz();
+            }
+        }
+
+        function startVocabQuiz() {
+            const sourcePool = state.filteredWords.length >= 4 ? state.filteredWords : state.allWords;
+            const scopeLabel = state.filteredWords.length >= 4
+                ? `範圍：${state.level === 'all' ? '全部等級' : state.level}（${sourcePool.length} 字）`
+                : '範圍：全部詞庫';
+            document.getElementById('quiz-scope-label').textContent = scopeLabel;
+
+            state.quizQueue = shuffle([...sourcePool]).slice(0, Math.min(10, sourcePool.length));
+            state.quizIndex = 0;
+            state.quizScore = 0;
+
+            document.getElementById('quiz-result-card').style.display = 'none';
+            document.getElementById('quiz-view').style.display = 'block';
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            state.quizAnswered = false;
+            if (state.quizIndex >= state.quizQueue.length) {
+                showQuizResult();
+                return;
+            }
+
+            const item = state.quizQueue[state.quizIndex];
+            const progress = (state.quizIndex / state.quizQueue.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+            document.getElementById('quiz-progress-text').textContent = `${state.quizIndex + 1} / ${state.quizQueue.length}`;
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('show');
+            document.getElementById('btn-quiz-next').style.display = 'none';
+
+            const canReading = item.word !== item.kana;
+            const qModes = canReading ? ['read', 'en2zh', 'zh2jp'] : ['en2zh', 'zh2jp'];
+            const mode = qModes[Math.floor(Math.random() * qModes.length)];
+
+            const typeEl = document.getElementById('quiz-q-type');
+            const qTextEl = document.getElementById('quiz-q-text');
+            const grid = document.getElementById('quiz-option-grid');
+            grid.innerHTML = '';
+
+            state.quizCurrentSpeak = item.kana;
+            let choices = [];
+
+            if (mode === 'read') {
+                typeEl.textContent = '漢字選讀音（假名）';
+                qTextEl.textContent = item.word;
+                const d = shuffle(Array.from(new Set(state.allWords.filter(w => w.kana !== item.kana).map(w => w.kana)))).slice(0, 3);
+                choices = shuffle([{ label: item.kana, ok: true }, ...d.map(x => ({ label: x, ok: false }))]);
+            } else if (mode === 'en2zh') {
+                typeEl.textContent = '單字選中文釋義';
+                qTextEl.textContent = item.word;
+                const d = shuffle(Array.from(new Set(state.allWords.filter(w => w.chinese !== item.chinese).map(w => w.chinese)))).slice(0, 3);
+                choices = shuffle([{ label: item.chinese, ok: true }, ...d.map(x => ({ label: x, ok: false }))]);
+            } else {
+                typeEl.textContent = '看中文選日語單字';
+                qTextEl.textContent = item.chinese;
+                const d = shuffle(Array.from(new Set(state.allWords.filter(w => w.word !== item.word).map(w => w.word)))).slice(0, 3);
+                choices = shuffle([{ label: item.word, ok: true }, ...d.map(x => ({ label: x, ok: false }))]);
+            }
+
+            const keys = ['A', 'B', 'C', 'D'];
+            choices.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-tile';
+                btn.dataset.ok = opt.ok ? '1' : '0';
+                btn.onclick = () => handleQuizAnswer(opt.ok, btn, item);
+                btn.innerHTML = `
+                    <span class="option-text jp-font">${escapeHtml(opt.label)}</span>
+                    <span class="option-key">${keys[i]}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(isCorrect, clickedBtn, item) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            if (isCorrect) {
+                state.quizScore++;
+                clickedBtn.classList.add('correct');
+            } else {
+                clickedBtn.classList.add('wrong');
+                document.querySelectorAll('#quiz-option-grid .option-tile').forEach(b => {
+                    if (b.dataset.ok === '1') b.classList.add('correct');
+                });
+            }
+
+            document.querySelectorAll('#quiz-option-grid .option-tile').forEach(b => { b.disabled = true; });
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.innerHTML = `
+                <strong style="color:${isCorrect ? '#166534' : '#991b1b'};">${isCorrect ? '答對了！' : '答錯了！'}</strong>
+                <strong>${escapeHtml(item.word)}</strong>（${escapeHtml(item.kana)}）· ${escapeHtml(item.chinese)}
+                ${item.desc ? `<br>${renderRichText(item.desc)}` : ''}
+            `;
+            fb.classList.add('show');
+
+            const nextBtn = document.getElementById('btn-quiz-next');
+            nextBtn.textContent = (state.quizIndex >= state.quizQueue.length - 1) ? '查看測驗結果' : '下一題';
+            nextBtn.style.display = 'inline-flex';
+        }
+
+        function speakQuizWord() {
+            if (state.quizCurrentSpeak) speakJa(state.quizCurrentSpeak);
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            renderQuizQuestion();
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-view').style.display = 'none';
+            document.getElementById('quiz-result-card').style.display = 'block';
+
+            const pct = state.quizQueue.length > 0 ? Math.round((state.quizScore / state.quizQueue.length) * 100) : 0;
+            document.getElementById('quiz-result-ring').textContent = `${pct}%`;
+            document.getElementById('quiz-result-title').textContent = pct === 100 ? '滿分通關！' : '隨堂抽考完成';
+            document.getElementById('quiz-result-desc').textContent = `本次共答對 ${state.quizScore} / ${state.quizQueue.length} 題。`;
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

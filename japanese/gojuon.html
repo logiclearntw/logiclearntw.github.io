@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學五十音互動圖表，收錄完整清音、濁音、半濁音與拗音，支援平片假名對照、標準與手寫體切換、語音朗讀與臨摹手寫畫布。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>五十音互動圖表｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           樂知學 - 五十音互動圖表與臨摹練習 (japanese/gojuon.html)
+           ========================================================= */
+
+        :root {
+            --jp-color: #c75d6d;
+            --jp-dark: #a64454;
+            --jp-light: #fff2f4;
+            --jp-border: #f0ccd2;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .font-standard {
+            font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Noto Sans TC", sans-serif;
+            font-weight: 700;
+        }
+
+        .font-hand {
+            font-family: "Klee One", "Hiragino Maru Gothic ProN", "Noto Sans JP", serif;
+            font-weight: 600;
+        }
+
+        /* --- 1. 頂部控制列 --- */
+        .control-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .seg-bar {
+            display: inline-flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 3px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .seg-bar::-webkit-scrollbar { display: none; }
+
+        .btn-seg {
+            border: none;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-seg:hover { color: var(--color-text); }
+
+        .btn-seg.active {
+            background: #fff;
+            color: var(--jp-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+        }
+
+        .ctrl-right-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tool {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 9px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-tool svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-tool:hover {
+            border-color: var(--jp-color);
+            color: var(--jp-dark);
+            background: var(--jp-light);
+        }
+
+        .btn-tool.active {
+            background: var(--jp-color);
+            border-color: var(--jp-color);
+            color: #fff;
+        }
+
+        .btn-tool-primary {
+            background: var(--jp-color);
+            border-color: var(--jp-color);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(199, 93, 109, 0.22);
+        }
+        .btn-tool-primary:hover {
+            background: var(--jp-dark);
+            border-color: var(--jp-dark);
+            color: #fff;
+        }
+
+        .speed-select {
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text);
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* --- 2. 主工作區：左側音表 + 右側詳細檢視與描紅畫布 --- */
+        .gojuon-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.38fr) 360px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .chart-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 20px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .chart-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            flex-wrap: wrap;
+        }
+
+        .chart-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+        }
+
+        /* 五十音標準表格網格 */
+        .kana-grid {
+            display: grid;
+            gap: 8px;
+            min-width: 460px;
+        }
+
+        .kana-grid.cols-5 {
+            grid-template-columns: 42px repeat(5, minmax(0, 1fr));
+        }
+
+        .kana-grid.cols-3 {
+            grid-template-columns: 46px repeat(3, minmax(0, 1fr));
+            min-width: 340px;
+        }
+
+        .axis-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            padding: 4px 0;
+            user-select: none;
+        }
+
+        .row-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--jp-dark);
+            background: var(--jp-light);
+            border: 1px solid var(--jp-border);
+            border-radius: 10px;
+            user-select: none;
+        }
+
+        .kana-empty {
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            min-height: 76px;
+        }
+
+        .kana-cell {
+            position: relative;
+            background: #ffffff;
+            border: 1.5px solid var(--color-border);
+            border-radius: 13px;
+            padding: 12px 6px 10px;
+            min-height: 76px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+            user-select: none;
+        }
+
+        .kana-cell:hover {
+            border-color: var(--jp-color);
+            background: #fff9fa;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-small);
+        }
+
+        .kana-cell.active {
+            border-color: var(--jp-color);
+            background: var(--jp-light);
+            box-shadow: 0 0 0 3px rgba(199, 93, 109, 0.14);
+        }
+
+        .kana-cell.playing {
+            border-color: var(--jp-dark);
+            background: var(--jp-color);
+            color: #fff;
+            transform: scale(1.04);
+        }
+
+        .kana-cell.playing .kana-main,
+        .kana-cell.playing .kana-sub,
+        .kana-cell.playing .kana-romaji {
+            color: #fff;
+        }
+
+        .kana-main {
+            font-size: 28px;
+            line-height: 1.15;
+            color: var(--color-text);
+        }
+
+        .kana-pair {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            line-height: 1.15;
+        }
+
+        .kana-pair .kana-main { font-size: 24px; }
+        .kana-pair .kana-sub {
+            font-size: 16px;
+            color: var(--color-text-secondary);
+        }
+
+        .kana-romaji {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            letter-spacing: 0.03em;
+        }
+
+        body.hide-romaji .kana-romaji {
+            visibility: hidden;
+        }
+
+        .kana-grid.cols-3 .kana-main { font-size: 23px; }
+        .kana-grid.cols-3 .kana-pair .kana-main { font-size: 19px; }
+        .kana-grid.cols-3 .kana-pair .kana-sub { font-size: 14px; }
+
+        /* --- 3. 右側檢視與描紅練習面板 (簽到卡 DNA) --- */
+        .inspector-card {
+            position: sticky;
+            top: 90px;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 22px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .inspector-card::before {
+            content: "";
+            position: absolute;
+            top: -55px;
+            right: -45px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.06);
+            pointer-events: none;
+        }
+
+        .inspector-card::after {
+            content: "";
+            position: absolute;
+            bottom: -70px;
+            left: -50px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.035);
+            pointer-events: none;
+        }
+
+        .inspector-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ins-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .ins-pos-badge {
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--jp-light);
+            color: var(--jp-dark);
+            border: 1px solid var(--jp-border);
+        }
+
+        .ins-step-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-icon-sq {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-icon-sq:hover:not(:disabled) {
+            border-color: var(--jp-color);
+            color: var(--jp-dark);
+            background: var(--jp-light);
+        }
+
+        .btn-icon-sq:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .btn-icon-sq svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .ins-glyph-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .glyph-tile {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--jp-border);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .glyph-tile small {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            margin-bottom: 2px;
+        }
+
+        .glyph-tile strong {
+            display: block;
+            font-size: 46px;
+            line-height: 1.15;
+            color: var(--color-text);
+        }
+
+        .glyph-tile strong.yoon-big { font-size: 32px; }
+
+        .ins-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .meta-box {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 9px 12px;
+        }
+
+        .meta-box small {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+        }
+
+        .meta-box strong {
+            font-size: 15.5px;
+            font-weight: 850;
+            color: var(--jp-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans TC", sans-serif;
+        }
+
+        .ins-tip-box {
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--color-text-secondary);
+            background: rgba(255, 255, 255, 0.86);
+            border-left: 3.5px solid var(--jp-color);
+            padding: 9px 12px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .ins-ex-box {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--jp-border);
+            border-radius: 12px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .ins-ex-word {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--color-text);
+            font-family: "Noto Sans JP", "Noto Sans TC", sans-serif;
+        }
+
+        .ins-ex-zh {
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+            font-weight: 650;
+        }
+
+        /* 臨摹描紅手寫畫布 */
+        .practice-pad-box {
+            background: #ffffff;
+            border: 1px solid var(--jp-border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pad-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+        }
+
+        .pad-stage {
+            position: relative;
+            width: 100%;
+            height: 196px;
+            border: 1.5px solid var(--color-border);
+            border-radius: 10px;
+            background: #fffdfb;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .pad-grid-lines {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .pad-grid-lines::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #f1e3e5;
+        }
+
+        .pad-grid-lines::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #f1e3e5;
+        }
+
+        .pad-guide-char {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 132px;
+            line-height: 1;
+            color: rgba(199, 93, 109, 0.16);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .pad-guide-char.yoon-guide { font-size: 86px; }
+        .pad-guide-char.hidden { display: none; }
+
+        #practice-canvas {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .pad-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* --- 4. 發音規則與易混淆假名分頁 --- */
+        .rules-pane {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .rules-pane.active { display: flex; }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .rule-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .rule-card h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 850;
+            color: var(--jp-dark);
+        }
+
+        .rule-card p {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.68;
+            color: var(--color-text-secondary);
+        }
+
+        .rule-ex-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .rule-ex-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #fafcff;
+            border: 1px solid var(--color-border);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .rule-ex-item:hover {
+            border-color: var(--jp-border);
+            background: var(--jp-light);
+        }
+
+        .rule-ex-jp {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--color-text);
+            font-family: "Noto Sans JP", "Noto Sans TC", sans-serif;
+        }
+
+        .rule-ex-desc {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-weight: 650;
+        }
+
+        .confusable-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .conf-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .conf-chars-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .conf-char-btn {
+            flex: 1;
+            border: 1px solid var(--jp-border);
+            background: var(--jp-light);
+            border-radius: 10px;
+            padding: 10px 6px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .conf-char-btn:hover {
+            background: var(--jp-color);
+            color: #fff;
+        }
+
+        .conf-char-btn:hover small { color: #fff; }
+
+        .conf-char-btn strong {
+            display: block;
+            font-size: 28px;
+            line-height: 1.15;
+            font-family: "Noto Sans JP", sans-serif;
+        }
+
+        .conf-char-btn small {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--jp-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .conf-tip {
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.55;
+        }
+
+        @media (max-width: 980px) {
+            .gojuon-workspace { grid-template-columns: 1fr; }
+            .inspector-card { position: static; }
+            .rules-grid { grid-template-columns: 1fr; }
+            .confusable-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .chart-card, .inspector-card, .control-card { padding: 14px; }
+            .confusable-grid { grid-template-columns: 1fr; }
+            .kana-cell { min-height: 68px; padding: 9px 4px 8px; }
+            .kana-main { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="五十音互動圖表" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部綜合控制面板 -->
+        <section class="control-card">
+            <div class="ctrl-row">
+                <div class="seg-bar" role="tablist" aria-label="五十音分類">
+                    <button type="button" class="btn-seg active" data-type="seion" onclick="switchChartType('seion')">清音 (46)</button>
+                    <button type="button" class="btn-seg" data-type="dakuon" onclick="switchChartType('dakuon')">濁音／半濁音 (25)</button>
+                    <button type="button" class="btn-seg" data-type="yoon" onclick="switchChartType('yoon')">拗音 (33)</button>
+                    <button type="button" class="btn-seg" data-type="rules" onclick="switchChartType('rules')">發音規則與辨析</button>
+                </div>
+
+                <div class="ctrl-right-group">
+                    <select id="jp-speed" class="speed-select" aria-label="朗讀語速">
+                        <option value="0.65">0.65x 慢速</option>
+                        <option value="0.9" selected>0.9x 標準</option>
+                        <option value="1.05">1.05x 稍快</option>
+                    </select>
+                    <button type="button" class="btn-tool btn-tool-primary" id="btn-play-all" onclick="toggleAutoPlay()">
+                        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span id="play-all-label">依序朗讀</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="ctrl-row" id="display-controls-row">
+                <div class="seg-bar" aria-label="假名顯示模式">
+                    <button type="button" class="btn-seg active" data-script="h" onclick="setScriptMode('h')">平假名 あ</button>
+                    <button type="button" class="btn-seg" data-script="k" onclick="setScriptMode('k')">片假名 ア</button>
+                    <button type="button" class="btn-seg" data-script="both" onclick="setScriptMode('both')">平片對照</button>
+                </div>
+
+                <div class="ctrl-right-group">
+                    <div class="seg-bar" aria-label="字體風格">
+                        <button type="button" class="btn-seg active" data-font="standard" onclick="setFontMode('standard')">標準體</button>
+                        <button type="button" class="btn-seg" data-font="hand" onclick="setFontMode('hand')">手寫體</button>
+                    </div>
+                    <button type="button" class="btn-tool" id="btn-toggle-romaji" onclick="toggleRomaji()">隱藏拼音</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主視圖一：互動音表 + 檢視／描紅手寫面板 -->
+        <section class="gojuon-workspace" id="chart-workspace">
+            <div class="chart-card">
+                <div class="chart-head">
+                    <span id="chart-title">清音表（點擊任一假名聽取發音並在右側練習書寫）</span>
+                    <span id="chart-hint">支援鍵盤左右方向鍵切換</span>
+                </div>
+                <div class="chart-scroll">
+                    <div class="kana-grid cols-5" id="kana-grid"></div>
+                </div>
+            </div>
+
+            <aside class="inspector-card" aria-label="假名詳解與描紅練習">
+                <div class="inspector-inner">
+                    <div class="ins-top-row">
+                        <span class="ins-pos-badge" id="ins-pos-badge">あ行 · あ段</span>
+                        <div class="ins-step-group">
+                            <button type="button" class="btn-icon-sq" id="btn-prev-kana" onclick="stepKana(-1)" title="上一個假名">
+                                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            </button>
+                            <button type="button" class="btn-icon-sq" id="btn-next-kana" onclick="stepKana(1)" title="下一個假名">
+                                <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ins-glyph-pair">
+                        <div class="glyph-tile">
+                            <small>平假名</small>
+                            <strong id="ins-hira" class="font-standard">あ</strong>
+                        </div>
+                        <div class="glyph-tile">
+                            <small>片假名</small>
+                            <strong id="ins-kata" class="font-standard">ア</strong>
+                        </div>
+                    </div>
+
+                    <div class="ins-meta-grid">
+                        <div class="meta-box">
+                            <small>羅馬拼音</small>
+                            <strong id="ins-romaji">a</strong>
+                        </div>
+                        <div class="meta-box">
+                            <small>近似發音參考</small>
+                            <strong id="ins-zhuyin">ㄚ</strong>
+                        </div>
+                    </div>
+
+                    <div class="ins-tip-box" id="ins-tip">開口自然放鬆發音，舌位低平。</div>
+
+                    <div class="ins-ex-box">
+                        <div style="min-width:0;">
+                            <div class="ins-ex-word" id="ins-ex-word">あさ（朝）</div>
+                            <div class="ins-ex-zh" id="ins-ex-zh">早上</div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-shrink:0;">
+                            <button type="button" class="btn-icon-sq" onclick="speakSelectedKana()" title="朗讀此假名">
+                                <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            </button>
+                            <button type="button" class="btn-tool" style="padding:5px 10px;" onclick="speakSelectedExample()">讀單字</button>
+                        </div>
+                    </div>
+
+                    <!-- 臨摹描紅手寫板 -->
+                    <div class="practice-pad-box">
+                        <div class="pad-head">
+                            <span>臨摹手寫練習板</span>
+                            <div class="seg-bar" style="padding:2px;">
+                                <button type="button" class="btn-seg active" style="padding:3px 9px; font-size:11.5px;" id="pad-btn-h" onclick="setPadScript('h')">平</button>
+                                <button type="button" class="btn-seg" style="padding:3px 9px; font-size:11.5px;" id="pad-btn-k" onclick="setPadScript('k')">片</button>
+                            </div>
+                        </div>
+                        <div class="pad-stage">
+                            <div class="pad-grid-lines"></div>
+                            <div class="pad-guide-char font-hand" id="pad-guide-char">あ</div>
+                            <canvas id="practice-canvas"></canvas>
+                        </div>
+                        <div class="pad-actions">
+                            <button type="button" class="btn-tool" id="btn-toggle-guide" onclick="togglePadGuide()">隱藏底字</button>
+                            <button type="button" class="btn-tool" onclick="clearPracticePad()">清除筆跡</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- 主視圖二：發音規則與易混淆假名辨析 -->
+        <section class="rules-pane" id="rules-pane">
+            <div class="rules-grid">
+                <article class="rule-card">
+                    <h3>長音規則（拍數拉長一倍）</h3>
+                    <p>日語長音會直接改變詞義（如「おばさん 阿姨」與「おばあさん 奶奶」）。平假名依前字母音補上對應假名，片假名則統一使用長音符號「ー」。</p>
+                    <div class="rule-ex-list" id="rules-long-list"></div>
+                </article>
+
+                <article class="rule-card">
+                    <h3>促音「っ / ッ」（停頓一拍）</h3>
+                    <p>小寫的「っ / ッ」本身不發聲，而是在發下一音節前閉氣停頓完整一拍，使後方子音聽起來短促有力。</p>
+                    <div class="rule-ex-list" id="rules-sokuon-list"></div>
+                </article>
+
+                <article class="rule-card">
+                    <h3>撥音「ん / ン」（佔一拍）</h3>
+                    <p>無法單獨出現在詞首，且本身固定佔滿一拍。依後方子音發音部位不同，會自然讀作類似 m、n 或 ng 的鼻音。</p>
+                    <div class="rule-ex-list" id="rules-hatsuon-list"></div>
+                </article>
+
+                <article class="rule-card">
+                    <h3>清音、濁音、半濁音與拗音節拍</h3>
+                    <p>加兩點（゛）為濁音，加小圓圈（゜）為半濁音（僅は行）。「き/し/ち」等い段假名接小寫「ゃ/ゅ/ょ」合成「拗音」，整體仍只算<strong>一拍</strong>。</p>
+                    <div class="rule-ex-list" id="rules-yoon-list"></div>
+                </article>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-head" style="margin-bottom: 14px;">
+                    <span style="font-size:16px; color:var(--color-text); font-weight:850;">初學最易混淆假名辨析（點擊即可聽音比較）</span>
+                    <span>注意收筆方向與橫豎線起點差異</span>
+                </div>
+                <div class="confusable-grid" id="confusable-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script src="../js/utils.js" defer></script>
+    <script>
+        // =========================================================
+        // 完整五十音資料庫（清音 46 / 濁音與半濁音 25 / 拗音 33）
+        // =========================================================
+        const VOWEL_COLS = ['あ段 (a)', 'い段 (i)', 'う段 (u)', 'え段 (e)', 'お段 (o)'];
+        const YOON_COLS = ['ゃ段 (ya)', 'ゅ段 (yu)', 'ょ段 (yo)'];
+
+        const SEION_ROWS = [
+            { label: 'あ行', cells: [
+                { h:'あ', k:'ア', r:'a', z:'ㄚ', ex:'あさ（朝）', zh:'早上', tip:'開口自然放鬆，嘴型比中文「啊」略小。' },
+                { h:'い', k:'イ', r:'i', z:'ㄧ', ex:'いぬ（犬）', zh:'狗', tip:'嘴角向兩側自然微拉，舌面略高。' },
+                { h:'う', k:'ウ', r:'u', z:'ㄨ', ex:'うみ（海）', zh:'大海', tip:'日語「う」不嘟嘴，雙唇放鬆微扁發音。' },
+                { h:'え', k:'エ', r:'e', z:'ㄝ', ex:'えき（駅）', zh:'車站', tip:'雙唇自然微開，介於「欸」與「ㄝ」之間。' },
+                { h:'お', k:'オ', r:'o', z:'ㄛ', ex:'おちゃ（お茶）', zh:'茶', tip:'雙唇微圓固定不動，避免滑成雙母音「ou」。' }
+            ]},
+            { label: 'か行', cells: [
+                { h:'か', k:'カ', r:'ka', z:'ㄎㄚ', ex:'かばん（鞄）', zh:'包包', tip:'在詞首微送氣，在詞中音較輕柔。' },
+                { h:'き', k:'キ', r:'ki', z:'ㄎㄧ', ex:'きって（切手）', zh:'郵票', tip:'注意標準體與手寫體「き」的第三筆斷開與相連。' },
+                { h:'く', k:'ク', r:'ku', z:'ㄎㄨ', ex:'くも（雲）', zh:'雲', tip:'嘴唇不要過度向前突出。' },
+                { h:'け', k:'ケ', r:'ke', z:'ㄎㄝ', ex:'けいたい（携帯）', zh:'手機', tip:'發音短促清晰。' },
+                { h:'こ', k:'コ', r:'ko', z:'ㄎㄛ', ex:'こころ（心）', zh:'心', tip:'字形上下兩畫微帶弧度。' }
+            ]},
+            { label: 'さ行', cells: [
+                { h:'さ', k:'サ', r:'sa', z:'ㄙㄚ', ex:'さくら（桜）', zh:'櫻花', tip:'手寫體底部弧線常與斜筆斷開。' },
+                { h:'し', k:'シ', r:'shi', z:'ㄒㄧ', ex:'しお（塩）', zh:'鹽', tip:'並非「si」，而是舌面接近硬顎的輕柔「shi」。' },
+                { h:'す', k:'ス', r:'su', z:'ㄙㄨ', ex:'すし（寿司）', zh:'壽司', tip:'在字尾常母音無聲化，輕帶過去即可。' },
+                { h:'せ', k:'セ', r:'se', z:'ㄙㄝ', ex:'せかい（世界）', zh:'世界', tip:'書寫先橫後右豎再左豎折。' },
+                { h:'そ', k:'ソ', r:'so', z:'ㄙㄛ', ex:'そら（空）', zh:'天空', tip:'平假名「そ」為一筆完成。' }
+            ]},
+            { label: 'た行', cells: [
+                { h:'た', k:'タ', r:'ta', z:'ㄊㄚ', ex:'たまご（卵）', zh:'雞蛋', tip:'詞首輕送氣，詞中接近不送氣音。' },
+                { h:'ち', k:'チ', r:'chi', z:'ㄑㄧ', ex:'ちず（地図）', zh:'地圖', tip:'並非「ti」，舌面接近上顎輕發「chi」。' },
+                { h:'つ', k:'ツ', r:'tsu', z:'ㄘㄨ', ex:'つき（月）', zh:'月亮', tip:'舌尖抵住上齒齦後迅速放開擦出「ts」。' },
+                { h:'て', k:'テ', r:'te', z:'ㄊㄝ', ex:'てがみ（手紙）', zh:'信件', tip:'日語「手紙」意思是信件，而非衛生紙。' },
+                { h:'と', k:'ト', r:'to', z:'ㄊㄛ', ex:'とけい（時計）', zh:'時鐘／手錶', tip:'雙唇保持小圓形穩定收音。' }
+            ]},
+            { label: 'な行', cells: [
+                { h:'な', k:'ナ', r:'na', z:'ㄋㄚ', ex:'なつ（夏）', zh:'夏天', tip:'鼻音清晰，共鳴位置在鼻腔。' },
+                { h:'に', k:'ニ', r:'ni', z:'ㄋㄧ', ex:'にじ（虹）', zh:'彩虹', tip:'片假名「ニ」像數字二，注意別與漢字搞混。' },
+                { h:'ぬ', k:'ヌ', r:'nu', z:'ㄋㄨ', ex:'ぬの（布）', zh:'布料', tip:'平假名末尾有明顯打圈，與「め」區分。' },
+                { h:'ね', k:'ネ', r:'ne', z:'ㄋㄝ', ex:'ねこ（猫）', zh:'貓', tip:'平假名末尾向右繞出小圈。' },
+                { h:'の', k:'ノ', r:'no', z:'ㄋㄛ', ex:'ノート', zh:'筆記本', tip:'最常見的連接助詞「的」。' }
+            ]},
+            { label: 'は行', cells: [
+                { h:'は', k:'ハ', r:'ha', z:'ㄏㄚ', ex:'はな（花）', zh:'花', tip:'當句中主題助詞時讀作「wa（わ）」。' },
+                { h:'ひ', k:'ヒ', r:'hi', z:'ㄏㄧ', ex:'ひこうき（飛行機）', zh:'飛機', tip:'氣流通過舌面與硬顎間，帶輕微摩擦感。' },
+                { h:'ふ', k:'フ', r:'fu', z:'ㄈㄨ/ㄏㄨ', ex:'ふゆ（冬）', zh:'冬天', tip:'雙唇微開輕吹氣，不需像英文 f 咬住下唇。' },
+                { h:'へ', k:'ヘ', r:'he', z:'ㄏㄝ', ex:'へや（部屋）', zh:'房間', tip:'當方向助詞時讀作「e（え）」。' },
+                { h:'ほ', k:'ホ', r:'ho', z:'ㄏㄛ', ex:'ほし（星）', zh:'星星', tip:'注意豎筆不可穿出上方第一橫畫。' }
+            ]},
+            { label: 'ま行', cells: [
+                { h:'ま', k:'マ', r:'ma', z:'ㄇㄚ', ex:'まど（窓）', zh:'窗戶', tip:'雙唇輕閉後張開帶出鼻音。' },
+                { h:'み', k:'ミ', r:'mi', z:'ㄇㄧ', ex:'みず（水）', zh:'水', tip:'片假名「ミ」三筆皆向左下方斜寫。' },
+                { h:'む', k:'ム', r:'mu', z:'ㄇㄨ', ex:'むし（虫）', zh:'昆蟲', tip:'平假名右上角不要漏掉最後一點。' },
+                { h:'め', k:'メ', r:'me', z:'ㄇㄝ', ex:'めがね（眼鏡）', zh:'眼鏡', tip:'平假名收筆直接向下撇，沒有小圈。' },
+                { h:'も', k:'モ', r:'mo', z:'ㄇㄛ', ex:'もり（森）', zh:'森林', tip:'平假名先寫弧勾豎筆，再寫兩條短橫。' }
+            ]},
+            { label: 'や行', cells: [
+                { h:'や', k:'ヤ', r:'ya', z:'ㄧㄚ', ex:'やま（山）', zh:'山', tip:'や行僅有 や、ゆ、よ 三個現代常用音。' },
+                null,
+                { h:'ゆ', k:'ユ', r:'yu', z:'ㄧㄨ', ex:'ゆき（雪）', zh:'雪', tip:'片假名「ユ」注意底部橫畫向右突出。' },
+                null,
+                { h:'よ', k:'ヨ', r:'yo', z:'ㄧㄛ', ex:'よる（夜）', zh:'夜晚', tip:'常見句尾終助詞，表示提醒或告知。' }
+            ]},
+            { label: 'ら行', cells: [
+                { h:'ら', k:'ラ', r:'ra', z:'ㄌㄚ', ex:'らいねん（来年）', zh:'明年', tip:'舌尖輕彈上齒齦一次，介於英文 l 與輕 r 間。' },
+                { h:'り', k:'リ', r:'ri', z:'ㄌㄧ', ex:'りんご', zh:'蘋果', tip:'平假名手寫常分兩筆，標準印刷體多連成一筆。' },
+                { h:'る', k:'ル', r:'ru', z:'ㄌㄨ', ex:'るす（留守）', zh:'不在家', tip:'平假名底部有一個小圈，與「ろ」區分。' },
+                { h:'れ', k:'レ', r:'re', z:'ㄌㄝ', ex:'れんしゅう（練習）', zh:'練習', tip:'平假名結尾向外上方勾出，與「わ」「ね」區分。' },
+                { h:'ろ', k:'ロ', r:'ro', z:'ㄌㄛ', ex:'ろうそく', zh:'蠟燭', tip:'平假名收筆自然向左撇，沒有小圈。' }
+            ]},
+            { label: 'わ行', cells: [
+                { h:'わ', k:'ワ', r:'wa', z:'ㄨㄚ', ex:'わたし（私）', zh:'我', tip:'雙唇放鬆微收後滑向「a」。' },
+                null, null, null,
+                { h:'を', k:'ヲ', r:'o (wo)', z:'ㄛ', ex:'ほんをよむ', zh:'讀書', tip:'現代日語幾乎僅作受詞助詞，發音同「お」。' }
+            ]},
+            { label: '撥音', cells: [
+                { h:'ん', k:'ン', r:'n', z:'ㄣ/ㄥ', ex:'にほん（日本）', zh:'日本', tip:'撥音本身固定佔一拍，依後方子音改變鼻音口型。' },
+                null, null, null, null
+            ]}
+        ];
+
+        const DAKUON_ROWS = [
+            { label: 'が行', cells: [
+                { h:'が', k:'ガ', r:'ga', z:'ㄍㄚ', ex:'がっこう（学校）', zh:'學校', tip:'聲帶振動之濁音。' },
+                { h:'ぎ', k:'ギ', r:'gi', z:'ㄍㄧ', ex:'ぎんこう（銀行）', zh:'銀行', tip:'清音「き」加兩點濁音符。' },
+                { h:'ぐ', k:'グ', r:'gu', z:'ㄍㄨ', ex:'ぐあい（具合）', zh:'身體狀況', tip:'雙唇保持放鬆。' },
+                { h:'げ', k:'ゲ', r:'ge', z:'ㄍㄝ', ex:'げんき（元気）', zh:'精神／健康', tip:'常用問候語「お元気ですか」。' },
+                { h:'ご', k:'ゴ', r:'go', z:'ㄍㄛ', ex:'ごはん（ご飯）', zh:'米飯／餐點', tip:'注意鼻濁音為自然口語習慣，初學可正常發 g。' }
+            ]},
+            { label: 'ざ行', cells: [
+                { h:'ざ', k:'ザ', r:'za', z:'ㄗㄚ', ex:'ざっし（雑誌）', zh:'雜誌', tip:'含輕微振動摩擦感。' },
+                { h:'じ', k:'ジ', r:'ji', z:'ㄐㄧ', ex:'じかん（時間）', zh:'時間', tip:'與「ぢ」在現代日語中讀音幾乎相同。' },
+                { h:'ず', k:'ズ', r:'zu', z:'ㄗㄨ', ex:'ずっと', zh:'一直', tip:'與「づ」在現代日語中讀音幾乎相同。' },
+                { h:'ぜ', k:'ゼ', r:'ze', z:'ㄗㄝ', ex:'ぜんぶ（全部）', zh:'全部', tip:'聲帶振動。' },
+                { h:'ぞ', k:'ゾ', r:'zo', z:'ㄗㄛ', ex:'ぞう（象）', zh:'大象', tip:'濁音「ぞ」發音短促圓潤。' }
+            ]},
+            { label: 'だ行', cells: [
+                { h:'だ', k:'ダ', r:'da', z:'ㄉㄚ', ex:'だいがく（大学）', zh:'大學', tip:'舌尖抵上齒齦發濁音。' },
+                { h:'ぢ', k:'ヂ', r:'ji (di)', z:'ㄐㄧ', ex:'はなぢ（鼻血）', zh:'流鼻血', tip:'多用於連濁詞中，現代發音同「じ」。' },
+                { h:'づ', k:'ヅ', r:'zu (du)', z:'ㄗㄨ', ex:'つづく（続く）', zh:'繼續', tip:'多用於同音重疊或連濁，現代發音同「ず」。' },
+                { h:'で', k:'デ', r:'de', z:'ㄉㄝ', ex:'でんしゃ（電車）', zh:'電車', tip:'亦為表示交通工具或場所之助詞。' },
+                { h:'ど', k:'ド', r:'do', z:'ㄉㄛ', ex:'ドア', zh:'門', tip:'外來語「door」常見寫法。' }
+            ]},
+            { label: 'ば行', cells: [
+                { h:'ば', k:'バ', r:'ba', z:'ㄅㄚ', ex:'バス', zh:'公車', tip:'雙唇閉合振動發出濁音 b。' },
+                { h:'び', k:'ビ', r:'bi', z:'ㄅㄧ', ex:'びょういん（病院）', zh:'醫院', tip:'注意長音與短音（美容院 びよういん）之差。' },
+                { h:'ぶ', k:'ブ', r:'bu', z:'ㄅㄨ', ex:'ぶた（豚）', zh:'豬', tip:'嘴唇放鬆微閉。' },
+                { h:'べ', k:'ベ', r:'be', z:'ㄅㄝ', ex:'べんきょう（勉強）', zh:'學習／用功', tip:'日語「勉強」意為學習、讀書。' },
+                { h:'ぼ', k:'ボ', r:'bo', z:'ㄅㄛ', ex:'ぼうし（帽子）', zh:'帽子', tip:'後面補「う」構成長音。' }
+            ]},
+            { label: 'ぱ行', cells: [
+                { h:'ぱ', k:'パ', r:'pa', z:'ㄆㄚ', ex:'パン', zh:'麵包', tip:'半濁音符號「゜」為右上角小圓圈。' },
+                { h:'ぴ', k:'ピ', r:'pi', z:'ㄆㄧ', ex:'ピアノ', zh:'鋼琴', tip:'雙唇爆破後帶輕氣音。' },
+                { h:'ぷ', k:'プ', r:'pu', z:'ㄆㄨ', ex:'プール', zh:'游泳池', tip:'多用於外來語、擬聲詞與詞中連音。' },
+                { h:'ぺ', k:'ペ', r:'pe', z:'ㄆㄝ', ex:'ペン', zh:'筆', tip:'注意撥音「ン」佔一拍。' },
+                { h:'ぽ', k:'ポ', r:'po', z:'ㄆㄛ', ex:'ポケット', zh:'口袋', tip:'外來語常用促音與半濁音組合。' }
+            ]}
+        ];
+
+        const YOON_ROWS = [
+            { label: 'き拗', cells: [
+                { h:'きゃ', k:'キャ', r:'kya', z:'ㄎㄧㄚ', ex:'きゃく（客）', zh:'客人', tip:'い段與小寫「ゃ」合唸為一拍。' },
+                { h:'きゅ', k:'キュ', r:'kyu', z:'ㄎㄧㄨ', ex:'きゅう（九）', zh:'九', tip:'注意小寫「ゅ」勿念成兩拍。' },
+                { h:'きょ', k:'キョ', r:'kyo', z:'ㄎㄧㄛ', ex:'きょう（今日）', zh:'今天', tip:'「きょう」為一拍拗音加一拍長音，共兩拍。' }
+            ]},
+            { label: 'し拗', cells: [
+                { h:'しゃ', k:'シャ', r:'sha', z:'ㄒㄧㄚ', ex:'しゃしん（写真）', zh:'照片', tip:'直接唸出「しゃ」一拍。' },
+                { h:'しゅ', k:'シュ', r:'shu', z:'ㄒㄧㄨ', ex:'しゅみ（趣味）', zh:'興趣', tip:'嘴唇自然微圓。' },
+                { h:'しょ', k:'ショ', r:'sho', z:'ㄒㄧㄛ', ex:'しょうがっこう', zh:'小學', tip:'常見於漢字音讀詞彙。' }
+            ]},
+            { label: 'ち拗', cells: [
+                { h:'ちゃ', k:'チャ', r:'cha', z:'ㄑㄧㄚ', ex:'おちゃ（お茶）', zh:'茶', tip:'音同英文 cha 的輕音。' },
+                { h:'ちゅ', k:'チュ', r:'chu', z:'ㄑㄧㄨ', ex:'ちゅうしゃ（駐車）', zh:'停車', tip:'注意「ちゅ」加上長音「う」。' },
+                { h:'ちょ', k:'チョ', r:'cho', z:'ㄑㄧㄛ', ex:'ちょっと', zh:'稍微／等一下', tip:'日常超高頻詞，後接促音。' }
+            ]},
+            { label: 'に拗', cells: [
+                { h:'にゃ', k:'ニャ', r:'nya', z:'ㄋㄧㄚ', ex:'にゃー', zh:'喵（貓叫）', tip:'常出現於擬聲詞與可愛語氣。' },
+                { h:'にゅ', k:'ニュ', r:'nyu', z:'ㄋㄧㄨ', ex:'ニュース', zh:'新聞', tip:'外來語「news」。' },
+                { h:'にょ', k:'ニョ', r:'nyo', z:'ㄋㄧㄛ', ex:'にょうぼう（女房）', zh:'妻子（俗稱）', tip:'舌面輕貼硬顎帶出鼻音。' }
+            ]},
+            { label: 'ひ拗', cells: [
+                { h:'ひゃ', k:'ヒャ', r:'hya', z:'ㄏㄧㄚ', ex:'ひゃく（百）', zh:'一百', tip:'數字常用基礎拗音。' },
+                { h:'ひゅ', k:'ヒュ', r:'hyu', z:'ㄏㄧㄨ', ex:'ひゅうが（日向）', zh:'日向（地名）', tip:'氣流順暢滑過硬顎。' },
+                { h:'ひょ', k:'ヒョ', r:'hyo', z:'ㄏㄧㄛ', ex:'ひょう（表）', zh:'表格／豹', tip:'「ひょう」共兩拍。' }
+            ]},
+            { label: 'み拗', cells: [
+                { h:'みゃ', k:'ミャ', r:'mya', z:'ㄇㄧㄚ', ex:'みゃく（脈）', zh:'脈搏', tip:'鼻音 m 快速滑向 ya。' },
+                { h:'みゅ', k:'ミュ', r:'myu', z:'ㄇㄧㄨ', ex:'ミュージック', zh:'音樂', tip:'外來語「music」。' },
+                { h:'みょ', k:'ミョ', r:'myo', z:'ㄇㄧㄛ', ex:'みょうじ（名字）', zh:'姓氏', tip:'注意日語「名字」是姓氏。' }
+            ]},
+            { label: 'り拗', cells: [
+                { h:'りゃ', k:'リャ', r:'rya', z:'ㄌㄧㄚ', ex:'りゃくじ（略字）', zh:'簡略字', tip:'彈舌輕快滑出。' },
+                { h:'りゅ', k:'リュ', r:'ryu', z:'ㄌㄧㄨ', ex:'りゅうがく（留学）', zh:'留學', tip:'「りゅう」為兩拍。' },
+                { h:'りょ', k:'リョ', r:'ryo', z:'ㄌㄧㄛ', ex:'りょこう（旅行）', zh:'旅行', tip:'基礎旅遊高頻字。' }
+            ]},
+            { label: 'ぎ拗', cells: [
+                { h:'ぎゃ', k:'ギャ', r:'gya', z:'ㄍㄧㄚ', ex:'ぎゃく（逆）', zh:'相反', tip:'濁音 g 快速結合 ya。' },
+                { h:'ぎゅ', k:'ギュ', r:'gyu', z:'ㄍㄧㄨ', ex:'ぎゅうにゅう', zh:'牛奶', tip:'前後皆包含拗音與長音。' },
+                { h:'ぎょ', k:'ギョ', r:'gyo', z:'ㄍㄧㄛ', ex:'ぎょうざ（餃子）', zh:'餃子', tip:'「ぎょう」共兩拍。' }
+            ]},
+            { label: 'じ拗', cells: [
+                { h:'じゃ', k:'ジャ', r:'ja', z:'ㄐㄧㄚ', ex:'じゃま（邪魔）', zh:'打擾', tip:'「お邪魔します」即打擾了。' },
+                { h:'じゅ', k:'ジュ', r:'ju', z:'ㄐㄧㄨ', ex:'じゅう（十）', zh:'十', tip:'與「じゆ」（兩拍）截然不同。' },
+                { h:'じょ', k:'ジョ', r:'jo', z:'ㄐㄧㄛ', ex:'じょうず（上手）', zh:'擅長／拿手', tip:'常用於稱讚對方很厲害。' }
+            ]},
+            { label: 'び拗', cells: [
+                { h:'びゃ', k:'ビャ', r:'bya', z:'ㄅㄧㄚ', ex:'さんびゃく', zh:'三百', tip:'「百」接三會產生半濁音／濁音變化。' },
+                { h:'びゅ', k:'ビュ', r:'byu', z:'ㄅㄧㄨ', ex:'ビュー', zh:'景色／檢視', tip:'常見於外來語。' },
+                { h:'びょ', k:'ビョ', r:'byo', z:'ㄅㄧㄛ', ex:'びょうき（病気）', zh:'生病', tip:'「びょう」兩拍。' }
+            ]},
+            { label: 'ぴ拗', cells: [
+                { h:'ぴゃ', k:'ピャ', r:'pya', z:'ㄆㄧㄚ', ex:'ろっぴゃく', zh:'六百', tip:'數字「六百」連讀含促音與半濁音。' },
+                { h:'ぴゅ', k:'ピュ', r:'pyu', z:'ㄆㄧㄨ', ex:'コンピュータ', zh:'電腦', tip:'外來語「computer」。' },
+                { h:'ぴょ', k:'ピョ', r:'pyo', z:'ㄆㄧㄛ', ex:'はっぴょう（発表）', zh:'發表', tip:'促音後接半濁音拗音。' }
+            ]}
+        ];
+
+        const RULE_EXAMPLES = {
+            long: [
+                { jp: 'おばさん / おばあさん', speak: 'おばさん、おばあさん', desc: '阿姨（4拍） vs 奶奶（5拍）' },
+                { jp: 'おじさん / おじいさん', speak: 'おじさん、おじいさん', desc: '叔叔（4拍） vs 爺爺（5拍）' },
+                { jp: 'せんせい / コーヒー', speak: 'せんせい、コーヒー', desc: '老師（ei 讀長音 e） / 咖啡' }
+            ],
+            sokuon: [
+                { jp: 'きて / きって', speak: 'きて、きって', desc: '過來（2拍） vs 郵票（3拍）' },
+                { jp: 'おと / おっと', speak: 'おと、おっと', desc: '聲音（2拍） vs 丈夫（3拍）' },
+                { jp: 'ベッド / カップ', speak: 'ベッド、カップ', desc: '床 / 杯子（片假名促音ッ）' }
+            ],
+            hatsuon: [
+                { jp: 'しんぶん（新聞）', speak: 'しんぶん', desc: 'b 前自然接近 m 音' },
+                { jp: 'あんない（案内）', speak: 'あんない', desc: 'n 前自然發 n 音' },
+                { jp: 'ぎんこう（銀行）', speak: 'ぎんこう', desc: 'k 前自然接近 ng 音' }
+            ],
+            yoon: [
+                { jp: 'びよういん / びょういん', speak: 'びよういん、びょういん', desc: '美容院（5拍） vs 醫院（4拍）' },
+                { jp: 'じゆう / じゅう', speak: 'じゆう、じゅう', desc: '自由（3拍） vs 十（2拍）' },
+                { jp: 'しゃ・しゅ・しょ', speak: 'しゃ、しゅ、しょ', desc: '每一組皆合唸為 1 拍' }
+            ]
+        };
+
+        const CONFUSABLE_GROUPS = [
+            { chars: [{ t:'あ', s:'a' }, { t:'お', s:'o' }], tip: '「あ」左上有十字橫豎且中段打大圈；「お」右上多一點，豎畫接圈後直接上繞。' },
+            { chars: [{ t:'ぬ', s:'nu' }, { t:'め', s:'me' }], tip: '「ぬ」收筆處有小圓圈（像麵條捲起）；「め」收筆直接向下撇開。' },
+            { chars: [{ t:'わ', s:'wa' }, { t:'れ', s:'re' }, { t:'ね', s:'ne' }], tip: '三者左半相同；右尾「わ」內收圓弧，「れ」向外上勾，「ね」繞出小圈。' },
+            { chars: [{ t:'る', s:'ru' }, { t:'ろ', s:'ro' }], tip: '「る」結尾有打圈；「ろ」結尾直接彎向左方，無圈。' },
+            { chars: [{ t:'シ', s:'shi' }, { t:'ツ', s:'tsu' }], tip: '「シ」左側兩點偏橫且長筆由下往上提；「ツ」上方兩點偏豎且長筆由上往下撇。' },
+            { chars: [{ t:'ソ', s:'so' }, { t:'ン', s:'n' }], tip: '「ソ」第一筆偏豎、第二筆由上往下撇；「ン」第一筆偏橫、長筆由下往上提。' }
+        ];
+
+        // =========================================================
+        // 應用狀態
+        // =========================================================
+        const state = {
+            chartType: 'seion',
+            scriptMode: 'h',     // 'h' | 'k' | 'both'
+            fontMode: 'standard',// 'standard' | 'hand'
+            hideRomaji: false,
+            flatList: [],
+            selectedIdx: 0,
+            isPlayingAll: false,
+            playTimer: null,
+            padScript: 'h',
+            padGuideVisible: true
+        };
+
+        function getRowsByType(type) {
+            if (type === 'dakuon') return DAKUON_ROWS;
+            if (type === 'yoon') return YOON_ROWS;
+            return SEION_ROWS;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRulesContent();
+            switchChartType('seion');
+            initPracticePad();
+
+            document.addEventListener('keydown', (e) => {
+                if (state.chartType === 'rules') return;
+                if (e.key === 'ArrowLeft') stepKana(-1);
+                else if (e.key === 'ArrowRight') stepKana(1);
+            });
+        });
+
+        function switchChartType(type) {
+            stopAutoPlay();
+            state.chartType = type;
+
+            document.querySelectorAll('[data-type]').forEach(b => {
+                b.classList.toggle('active', b.dataset.type === type);
+            });
+
+            const isRules = type === 'rules';
+            document.getElementById('chart-workspace').style.display = isRules ? 'none' : 'grid';
+            document.getElementById('display-controls-row').style.display = isRules ? 'none' : 'flex';
+            document.getElementById('btn-play-all').style.display = isRules ? 'none' : 'inline-flex';
+            document.getElementById('rules-pane').classList.toggle('active', isRules);
+
+            if (!isRules) {
+                const titles = {
+                    seion: '清音表（點擊任一假名聽取發音並在右側練習書寫）',
+                    dakuon: '濁音與半濁音表（が / ざ / だ / ば / ぱ 行）',
+                    yoon: '拗音表（每格兩字合唸為 1 拍）'
+                };
+                document.getElementById('chart-title').textContent = titles[type];
+                renderChart();
+                selectKanaByIndex(0, false);
+            }
+        }
+
+        function setScriptMode(mode) {
+            state.scriptMode = mode;
+            document.querySelectorAll('[data-script]').forEach(b => b.classList.toggle('active', b.dataset.script === mode));
+            renderChart();
+        }
+
+        function setFontMode(font) {
+            state.fontMode = font;
+            document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === font));
+            renderChart();
+            updateInspector();
+        }
+
+        function toggleRomaji() {
+            state.hideRomaji = !state.hideRomaji;
+            document.body.classList.toggle('hide-romaji', state.hideRomaji);
+            const btn = document.getElementById('btn-toggle-romaji');
+            btn.classList.toggle('active', state.hideRomaji);
+            btn.textContent = state.hideRomaji ? '顯示拼音' : '隱藏拼音';
+        }
+
+        function renderChart() {
+            const grid = document.getElementById('kana-grid');
+            const rows = getRowsByType(state.chartType);
+            const isYoon = state.chartType === 'yoon';
+            const colHeaders = isYoon ? YOON_COLS : VOWEL_COLS;
+            const fontCls = state.fontMode === 'hand' ? 'font-hand' : 'font-standard';
+
+            grid.className = `kana-grid ${isYoon ? 'cols-3' : 'cols-5'}`;
+            state.flatList = [];
+
+            let html = `<div class="axis-head"></div>`;
+            colHeaders.forEach(col => {
+                html += `<div class="axis-head">${col}</div>`;
+            });
+
+            rows.forEach((row) => {
+                html += `<div class="row-head">${row.label}</div>`;
+                row.cells.forEach((cell, cIdx) => {
+                    if (!cell) {
+                        html += `<div class="kana-empty"></div>`;
+                        return;
+                    }
+                    const flatIdx = state.flatList.length;
+                    const colName = colHeaders[cIdx].split(' ')[0];
+                    state.flatList.push({ ...cell, posLabel: `${row.label} · ${colName}` });
+
+                    let glyphHtml = '';
+                    if (state.scriptMode === 'both') {
+                        glyphHtml = `<div class="kana-pair ${fontCls}"><span class="kana-main">${cell.h}</span><span class="kana-sub">${cell.k}</span></div>`;
+                    } else {
+                        glyphHtml = `<div class="kana-main ${fontCls}">${state.scriptMode === 'k' ? cell.k : cell.h}</div>`;
+                    }
+
+                    html += `
+                        <button type="button" class="kana-cell ${flatIdx === state.selectedIdx ? 'active' : ''}" id="kana-cell-${flatIdx}" onclick="selectKanaByIndex(${flatIdx}, true)">
+                            ${glyphHtml}
+                            <span class="kana-romaji">${cell.r}</span>
+                        </button>
+                    `;
+                });
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function selectKanaByIndex(idx, shouldSpeak = true) {
+            if (!state.flatList[idx]) return;
+            state.selectedIdx = idx;
+
+            document.querySelectorAll('.kana-cell.active').forEach(c => c.classList.remove('active'));
+            const activeEl = document.getElementById(`kana-cell-${idx}`);
+            if (activeEl) activeEl.classList.add('active');
+
+            updateInspector();
+            clearPracticePad();
+            if (shouldSpeak) speakSelectedKana();
+        }
+
+        function stepKana(dir) {
+            const next = state.selectedIdx + dir;
+            if (next >= 0 && next < state.flatList.length) {
+                selectKanaByIndex(next, true);
+            }
+        }
+
+        function updateInspector() {
+            const item = state.flatList[state.selectedIdx];
+            if (!item) return;
+
+            const fontCls = state.fontMode === 'hand' ? 'font-hand' : 'font-standard';
+            const isYoon = item.h.length > 1;
+
+            document.getElementById('ins-pos-badge').textContent = item.posLabel;
+            const hEl = document.getElementById('ins-hira');
+            const kEl = document.getElementById('ins-kata');
+            hEl.textContent = item.h;
+            kEl.textContent = item.k;
+            hEl.className = `${fontCls}${isYoon ? ' yoon-big' : ''}`;
+            kEl.className = `${fontCls}${isYoon ? ' yoon-big' : ''}`;
+
+            document.getElementById('ins-romaji').textContent = item.r;
+            document.getElementById('ins-zhuyin').textContent = item.z;
+            document.getElementById('ins-tip').textContent = item.tip;
+            document.getElementById('ins-ex-word').textContent = item.ex;
+            document.getElementById('ins-ex-zh').textContent = item.zh;
+
+            document.getElementById('btn-prev-kana').disabled = state.selectedIdx <= 0;
+            document.getElementById('btn-next-kana').disabled = state.selectedIdx >= state.flatList.length - 1;
+
+            updatePadGuide();
+        }
+
+        function speakJa(text, onEnd = null) {
+            if (!text) { if (onEnd) onEnd(); return; }
+            const rate = parseFloat(document.getElementById('jp-speed').value) || 0.9;
+            if (typeof speak === 'function') {
+                speak(text, 'ja-JP', rate, onEnd);
+            } else if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'ja-JP';
+                u.rate = rate;
+                if (onEnd) u.onend = onEnd;
+                window.speechSynthesis.speak(u);
+            } else if (onEnd) {
+                onEnd();
+            }
+        }
+
+        function speakSelectedKana() {
+            const item = state.flatList[state.selectedIdx];
+            if (item) speakJa(item.h);
+        }
+
+        function speakSelectedExample() {
+            const item = state.flatList[state.selectedIdx];
+            if (!item) return;
+            speakJa(item.ex.split('（')[0]);
+        }
+
+        // --- 依序朗讀本表 ---
+        function toggleAutoPlay() {
+            if (state.isPlayingAll) {
+                stopAutoPlay();
+            } else {
+                state.isPlayingAll = true;
+                document.getElementById('play-all-label').textContent = '停止朗讀';
+                document.querySelector('#btn-play-all svg').innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+                playSequenceAt(0);
+            }
+        }
+
+        function stopAutoPlay() {
+            state.isPlayingAll = false;
+            clearTimeout(state.playTimer);
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.querySelectorAll('.kana-cell.playing').forEach(el => el.classList.remove('playing'));
+            document.getElementById('play-all-label').textContent = '依序朗讀';
+            const svg = document.querySelector('#btn-play-all svg');
+            if (svg) svg.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+
+        function playSequenceAt(idx) {
+            if (!state.isPlayingAll || idx >= state.flatList.length) {
+                stopAutoPlay();
+                return;
+            }
+            document.querySelectorAll('.kana-cell.playing').forEach(el => el.classList.remove('playing'));
+            const cellEl = document.getElementById(`kana-cell-${idx}`);
+            if (cellEl) {
+                cellEl.classList.add('playing');
+                cellEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            state.selectedIdx = idx;
+            updateInspector();
+
+            speakJa(state.flatList[idx].h, () => {
+                if (!state.isPlayingAll) return;
+                state.playTimer = setTimeout(() => playSequenceAt(idx + 1), 360);
+            });
+        }
+
+        // =========================================================
+        // 臨摹描紅手寫畫布（支援滑鼠與觸控）
+        // =========================================================
+        let padCtx = null, padCanvas = null, isDrawing = false;
+
+        function initPracticePad() {
+            padCanvas = document.getElementById('practice-canvas');
+            if (!padCanvas) return;
+            padCtx = padCanvas.getContext('2d');
+            resizePracticePad();
+
+            const getPos = (e) => {
+                const rect = padCanvas.getBoundingClientRect();
+                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            };
+
+            padCanvas.addEventListener('pointerdown', (e) => {
+                isDrawing = true;
+                padCanvas.setPointerCapture?.(e.pointerId);
+                const pt = getPos(e);
+                padCtx.beginPath();
+                padCtx.moveTo(pt.x, pt.y);
+            });
+
+            padCanvas.addEventListener('pointermove', (e) => {
+                if (!isDrawing) return;
+                const pt = getPos(e);
+                padCtx.lineTo(pt.x, pt.y);
+                padCtx.stroke();
+            });
+
+            const endDraw = () => { isDrawing = false; };
+            padCanvas.addEventListener('pointerup', endDraw);
+            padCanvas.addEventListener('pointercancel', endDraw);
+            window.addEventListener('resize', resizePracticePad);
+        }
+
+        function resizePracticePad() {
+            if (!padCanvas || !padCtx) return;
+            const dpr = window.devicePixelRatio || 1;
+            const w = padCanvas.clientWidth || 300;
+            const h = padCanvas.clientHeight || 196;
+            if (w === 0 || h === 0) return;
+
+            padCanvas.width = Math.round(w * dpr);
+            padCanvas.height = Math.round(h * dpr);
+            padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            padCtx.strokeStyle = '#263238';
+            padCtx.lineWidth = 6.5;
+            padCtx.lineCap = 'round';
+            padCtx.lineJoin = 'round';
+        }
+
+        function clearPracticePad() {
+            if (!padCanvas || !padCtx) return;
+            padCtx.clearRect(0, 0, padCanvas.clientWidth || 300, padCanvas.clientHeight || 196);
+        }
+
+        function setPadScript(s) {
+            state.padScript = s;
+            document.getElementById('pad-btn-h').classList.toggle('active', s === 'h');
+            document.getElementById('pad-btn-k').classList.toggle('active', s === 'k');
+            updatePadGuide();
+            clearPracticePad();
+        }
+
+        function togglePadGuide() {
+            state.padGuideVisible = !state.padGuideVisible;
+            document.getElementById('pad-guide-char').classList.toggle('hidden', !state.padGuideVisible);
+            document.getElementById('btn-toggle-guide').textContent = state.padGuideVisible ? '隱藏底字' : '顯示底字';
+        }
+
+        function updatePadGuide() {
+            const item = state.flatList[state.selectedIdx];
+            const el = document.getElementById('pad-guide-char');
+            if (!item || !el) return;
+            const ch = state.padScript === 'k' ? item.k : item.h;
+            el.textContent = ch;
+            el.classList.toggle('yoon-guide', ch.length > 1);
+            el.classList.toggle('hidden', !state.padGuideVisible);
+        }
+
+        // =========================================================
+        // 發音規則與易混淆假名渲染
+        // =========================================================
+        function renderRulesContent() {
+            const makeList = (items) => items.map(it => `
+                <div class="rule-ex-item" data-speak="${it.speak}" onclick="speakJa(this.dataset.speak)">
+                    <div>
+                        <div class="rule-ex-jp">${it.jp}</div>
+                        <div class="rule-ex-desc">${it.desc}</div>
+                    </div>
+                    <span class="btn-icon-sq" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                    </span>
+                </div>
+            `).join('');
+
+            document.getElementById('rules-long-list').innerHTML = makeList(RULE_EXAMPLES.long);
+            document.getElementById('rules-sokuon-list').innerHTML = makeList(RULE_EXAMPLES.sokuon);
+            document.getElementById('rules-hatsuon-list').innerHTML = makeList(RULE_EXAMPLES.hatsuon);
+            document.getElementById('rules-yoon-list').innerHTML = makeList(RULE_EXAMPLES.yoon);
+
+            document.getElementById('confusable-grid').innerHTML = CONFUSABLE_GROUPS.map(g => `
+                <div class="conf-card">
+                    <div class="conf-chars-row">
+                        ${g.chars.map(c => `
+                            <button type="button" class="conf-char-btn" data-ch="${c.t}" onclick="speakJa(this.dataset.ch)">
+                                <strong>${c.t}</strong>
+                                <small>${c.s}</small>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="conf-tip">${g.tip}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

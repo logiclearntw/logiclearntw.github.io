@@ -1,0 +1,2658 @@
+html
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學生物互動實驗室，涵蓋動植物細胞胞器圖解、孟德爾遺傳棋盤格模擬、ABO 血型遺傳判讀與 DNA 轉錄轉譯點突變實驗。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>細胞構造與遺傳探索｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 細胞構造與遺傳探索實驗室 (science/biology-lab.html)
+           ========================================================= */
+
+        :root {
+            --subject-color: #4f9b72;
+            --subject-dark: #357a55;
+            --subject-light: #eef8f2;
+            --subject-border: #c5e6d2;
+
+            --accent-blue: #0b76d1;
+            --accent-blue-light: #eaf5ff;
+            --accent-blue-border: #bfdbfe;
+
+            --accent-red: #d16a5d;
+            --accent-red-light: #fef2f2;
+            --accent-red-border: #fecaca;
+
+            --accent-amber: #c08b46;
+            --accent-amber-light: #fdf6ec;
+            --accent-amber-border: #edd7b7;
+
+            --accent-purple: #7962a8;
+            --accent-purple-light: #f3effa;
+            --accent-purple-border: #d8cceb;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- 1. 頂部模組切換列 --- */
+        .mode-bar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .bio-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .bio-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-bio-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-bio-tab svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-bio-tab.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .bio-mode-hint {
+            font-size: 12px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+        }
+
+        .bio-pane { display: none; }
+        .bio-pane.active {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: paneFadeIn 0.22s ease;
+        }
+
+        @keyframes paneFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. 通用工作區與簽到卡 DNA 卡片 --- */
+        .bio-workspace {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .ctrl-card, .panel-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .ctrl-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ctrl-heading {
+            margin: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-heading svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: var(--subject-color);
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .stage-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .dna-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f2fbf6 100%);
+            border: 1px solid var(--subject-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .dna-card::before {
+            content: "";
+            position: absolute;
+            top: -55px;
+            right: -45px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.06);
+            pointer-events: none;
+        }
+
+        .dna-card::after {
+            content: "";
+            position: absolute;
+            bottom: -70px;
+            left: -50px;
+            width: 185px;
+            height: 185px;
+            border-radius: 50%;
+            background: rgba(79, 155, 114, 0.035);
+            pointer-events: none;
+        }
+
+        .dna-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .seg-bar {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 3px;
+        }
+
+        .btn-seg {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 7px 8px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-seg.active {
+            background: #fff;
+            color: var(--subject-dark);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .field-select, .field-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .field-select:focus, .field-input:focus {
+            border-color: var(--subject-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 155, 114, 0.14);
+        }
+
+        .btn-bio {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-bio svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .btn-bio-primary {
+            background: var(--subject-color);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(79, 155, 114, 0.24);
+        }
+        .btn-bio-primary:hover {
+            background: var(--subject-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-bio-outline {
+            background: #fff;
+            color: var(--color-text-secondary);
+            border-color: var(--color-border);
+        }
+        .btn-bio-outline:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-dark);
+            background: var(--subject-light);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-row .btn-bio { flex: 1; }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+        }
+
+        .check-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--subject-color);
+            cursor: pointer;
+        }
+
+        .bio-note {
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.65;
+            background: rgba(255, 255, 255, 0.86);
+            border-left: 3.5px solid var(--subject-color);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .pill-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-pill {
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-pill:hover {
+            border-color: var(--subject-color);
+            color: var(--subject-dark);
+        }
+        .btn-pill.active {
+            background: var(--subject-color);
+            border-color: var(--subject-color);
+            color: #fff;
+        }
+
+        /* 數據格 */
+        .tele-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .tele-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .tele-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--subject-border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            min-width: 0;
+        }
+
+        .tele-label {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .tele-val {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--subject-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans TC", sans-serif;
+            line-height: 1.25;
+        }
+
+        /* 表格橫向卷軸 */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #fff;
+        }
+        .table-wrap::-webkit-scrollbar { height: 7px; }
+        .table-wrap::-webkit-scrollbar-track { background: #f8fafc; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        .bio-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .bio-table th {
+            text-align: left;
+            padding: 11px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+
+        .bio-table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--color-text);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .bio-table tr:last-child td { border-bottom: none; }
+        .bio-table tr.row-highlight td { background: var(--subject-light); }
+
+        .badge-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .badge-green  { background: var(--subject-light); color: var(--subject-dark); border: 1px solid var(--subject-border); }
+        .badge-blue   { background: var(--accent-blue-light); color: var(--accent-blue); border: 1px solid var(--accent-blue-border); }
+        .badge-amber  { background: var(--accent-amber-light); color: #9c6c2d; border: 1px solid var(--accent-amber-border); }
+        .badge-red    { background: var(--accent-red-light); color: #b54f43; border: 1px solid var(--accent-red-border); }
+        .badge-purple { background: var(--accent-purple-light); color: var(--accent-purple); border: 1px solid var(--accent-purple-border); }
+        .badge-gray   { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+        /* =========================================================
+           分頁一：動植物細胞胞器互動圖解
+           ========================================================= */
+        .organelle-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 410px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .org-item-btn {
+            width: 100%;
+            text-align: left;
+            border: 1px solid var(--color-border);
+            background: #fafcff;
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .org-item-btn:hover {
+            border-color: var(--subject-color);
+            background: var(--subject-light);
+        }
+
+        .org-item-btn.active {
+            border-color: var(--subject-dark);
+            background: var(--subject-light);
+            box-shadow: 0 2px 8px rgba(79, 155, 114, 0.14);
+        }
+
+        .org-item-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .org-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .org-item-name {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--color-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .org-item-en {
+            font-size: 11px;
+            font-weight: 650;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+
+        .cell-viewport-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            flex-wrap: wrap;
+        }
+
+        .cell-svg-wrap {
+            background: linear-gradient(180deg, #f8fcf9 0%, #f1f7f4 100%);
+            border: 1px solid #dbe9e0;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cell-svg-wrap svg {
+            width: 100%;
+            max-width: 660px;
+            height: auto;
+            display: block;
+        }
+
+        .svg-organelle {
+            cursor: pointer;
+            transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+        }
+
+        .svg-organelle:hover {
+            filter: brightness(0.96) drop-shadow(0 2px 6px rgba(53, 122, 85, 0.25));
+        }
+
+        .svg-organelle.selected {
+            filter: drop-shadow(0 0 8px rgba(53, 122, 85, 0.55));
+        }
+
+        .svg-organelle.dimmed {
+            opacity: 0.24;
+        }
+
+        .svg-label-text {
+            font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            fill: #1e293b;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .org-detail-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .org-detail-title h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--color-text);
+            line-height: 1.25;
+        }
+
+        .org-detail-title small {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        .org-badges-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .org-spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .org-spec-box {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--subject-border);
+            border-radius: 11px;
+            padding: 11px 14px;
+        }
+
+        .org-spec-box strong {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            margin-bottom: 4px;
+        }
+
+        .org-spec-box span {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--color-text);
+            line-height: 1.55;
+        }
+
+        /* =========================================================
+           分頁二：孟德爾遺傳棋盤格
+           ========================================================= */
+        .parent-allele-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .punnett-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 20px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .punnett-wrap {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .punnett-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 6px;
+            min-width: 280px;
+        }
+
+        .punnett-table.size-4 {
+            min-width: 480px;
+        }
+
+        .punnett-corner {
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            text-align: center;
+        }
+
+        .punnett-gamete {
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 10px 8px;
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--color-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            text-align: center;
+        }
+
+        .punnett-cell {
+            border-radius: 12px;
+            border: 1.5px solid var(--color-border);
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .punnett-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-small);
+        }
+
+        .punnett-cell.p-dom  { background: #eef8f2; border-color: #b8dfc6; }
+        .punnett-cell.p-het  { background: #fdf6ec; border-color: #edd7b7; }
+        .punnett-cell.p-rec  { background: #f1f5f9; border-color: #cbd5e1; }
+        .punnett-cell.p-yr   { background: #fef9c3; border-color: #fde047; }
+        .punnett-cell.p-ywr  { background: #ffedd5; border-color: #fdba74; }
+        .punnett-cell.p-gr   { background: #dcfce7; border-color: #86efac; }
+        .punnett-cell.p-gwr  { background: #e0f2fe; border-color: #7dd3fc; }
+
+        .punnett-cell.blood-a  { background: #fef2f2; border-color: #fecaca; }
+        .punnett-cell.blood-b  { background: #eaf5ff; border-color: #bfdbfe; }
+        .punnett-cell.blood-ab { background: #f3effa; border-color: #d8cceb; }
+        .punnett-cell.blood-o  { background: #eef8f2; border-color: #c5e6d2; }
+
+        .punnett-geno {
+            display: block;
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--color-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            line-height: 1.25;
+        }
+
+        .size-4 .punnett-geno {
+            font-size: 14px;
+        }
+
+        .punnett-pheno {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            margin-top: 3px;
+        }
+
+        .ratio-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ratio-bar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ratio-bar-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        .ratio-bar-meta strong { color: var(--color-text); }
+
+        .ratio-track {
+            width: 100%;
+            height: 10px;
+            background: #e9eef4;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .ratio-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .sim-result-box {
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--subject-border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+        .sim-result-box.show { display: block; }
+
+        /* =========================================================
+           分頁三：ABO 血型與輸血相容
+           ========================================================= */
+        .blood-compat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .blood-type-btn {
+            border: 1.5px solid var(--color-border);
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .blood-type-btn strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--color-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .blood-type-btn small {
+            display: block;
+            font-size: 11px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            margin-top: 3px;
+        }
+
+        .blood-type-btn.active {
+            border-color: var(--accent-red);
+            background: var(--accent-red-light);
+        }
+        .blood-type-btn.active strong { color: #b54f43; }
+
+        .blood-type-btn.compatible {
+            border-color: var(--subject-color);
+            background: var(--subject-light);
+        }
+        .blood-type-btn.compatible strong { color: var(--subject-dark); }
+
+        .blood-type-btn.incompatible {
+            opacity: 0.42;
+            background: #f8fafc;
+        }
+
+        .reverse-union-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* =========================================================
+           分頁四：DNA 轉錄轉譯與點突變模擬
+           ========================================================= */
+        .dna-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .dna-input-row .field-input {
+            flex: 1;
+            min-width: 220px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 16px;
+            font-weight: 850;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .dna-error {
+            display: none;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: #b54f43;
+            background: var(--accent-red-light);
+            border: 1px solid var(--accent-red-border);
+            padding: 8px 12px;
+            border-radius: 9px;
+        }
+        .dna-error.show { display: block; }
+
+        .strand-scroll {
+            width: 100%;
+            overflow-x: auto;
+            padding: 8px 2px 10px;
+        }
+
+        .codon-row {
+            display: inline-flex;
+            gap: 12px;
+            min-width: 100%;
+        }
+
+        .codon-card {
+            background: #f8fafc;
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 112px;
+            transition: border-color var(--transition-fast);
+        }
+
+        .codon-card.mutated {
+            border-color: var(--accent-red);
+            background: #fff9f8;
+        }
+
+        .codon-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+        }
+
+        .base-triple-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .strand-mini-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .base-btn {
+            border: 1px solid transparent;
+            border-radius: 7px;
+            padding: 5px 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform var(--transition-fast);
+        }
+        .base-btn:hover { transform: scale(1.08); }
+
+        .base-chip {
+            border-radius: 7px;
+            padding: 4px 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13px;
+            font-weight: 850;
+            text-align: center;
+        }
+
+        .base-A { background: #dcfce7; color: #166534; }
+        .base-T { background: #fee2e2; color: #991b1b; }
+        .base-U { background: #ffedd5; color: #9a3412; }
+        .base-C { background: #dbeafe; color: #1e40af; }
+        .base-G { background: #f3e8ff; color: #6b21a8; }
+
+        .bond-dots {
+            font-size: 10px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-align: center;
+            line-height: 1;
+            letter-spacing: 1px;
+        }
+
+        .aa-box {
+            margin-top: 2px;
+            padding: 5px 6px;
+            border-radius: 7px;
+            background: var(--subject-light);
+            border: 1px solid var(--subject-border);
+            color: var(--subject-dark);
+            font-size: 12px;
+            font-weight: 850;
+            text-align: center;
+        }
+
+        .aa-box.start {
+            background: var(--accent-blue-light);
+            border-color: var(--accent-blue-border);
+            color: var(--accent-blue);
+        }
+
+        .aa-box.stop {
+            background: var(--accent-red-light);
+            border-color: var(--accent-red-border);
+            color: #b54f43;
+        }
+
+        .mutation-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--subject-border);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+        }
+
+        .mutation-banner.has-mut {
+            border-color: var(--accent-red-border);
+            background: var(--accent-red-light);
+            color: #991b1b;
+        }
+
+        .base-ratio-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        /* --- 響應式適配 --- */
+        @media (max-width: 960px) {
+            .bio-workspace { grid-template-columns: 1fr; }
+            .organelle-list {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                max-height: none;
+            }
+            .tele-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .base-ratio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .ctrl-card, .panel-card, .dna-card { padding: 18px 16px; }
+            .organelle-list { grid-template-columns: 1fr; }
+            .org-spec-grid, .tele-grid-3 { grid-template-columns: 1fr; }
+            .blood-compat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .base-ratio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .parent-allele-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="細胞構造與遺傳探索" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部模組切換列 -->
+        <div class="mode-bar-card">
+            <div class="bio-tabs" role="tablist" aria-label="生物實驗室功能分頁">
+                <button type="button" class="btn-bio-tab active" onclick="switchBioTab('cell', this)">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle><path d="M7.5 16.5c1.5-1.2 3.2-1.5 4.5-1.5s3 .3 4.5 1.5"></path></svg>
+                    <span>細胞胞器圖解</span>
+                </button>
+                <button type="button" class="btn-bio-tab" onclick="switchBioTab('mendel', this)">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="12" y1="3" x2="12" y2="21"></line><line x1="3" y1="12" x2="21" y2="12"></line></svg>
+                    <span>孟德爾遺傳棋盤</span>
+                </button>
+                <button type="button" class="btn-bio-tab" onclick="switchBioTab('blood', this)">
+                    <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                    <span>血型遺傳與輸血</span>
+                </button>
+                <button type="button" class="btn-bio-tab" onclick="switchBioTab('dna', this)">
+                    <svg viewBox="0 0 24 24"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"></path><path d="M17 3c0 5-10 5-10 9s10 4 10 9"></path><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>
+                    <span>DNA 轉錄與突變</span>
+                </button>
+            </div>
+            <span class="bio-mode-hint">點擊構造或調整親代基因型，即時演算結果</span>
+        </div>
+
+        <!-- =========================================================
+             分頁一：動植物細胞胞器互動圖解
+             ========================================================= -->
+        <section class="bio-pane active" id="pane-cell">
+            <div class="bio-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle></svg>
+                        細胞類型與胞器篩選
+                    </h2>
+
+                    <div class="seg-bar" role="tablist">
+                        <button type="button" class="btn-seg active" id="btn-cell-animal" onclick="setCellType('animal')">動物細胞</button>
+                        <button type="button" class="btn-seg" id="btn-cell-plant" onclick="setCellType('plant')">植物細胞</button>
+                    </div>
+
+                    <div class="field-group">
+                        <span class="field-label">依膜層構造篩選</span>
+                        <div class="pill-row">
+                            <button type="button" class="btn-pill active" onclick="setMembraneFilter('all', this)">全部</button>
+                            <button type="button" class="btn-pill" onclick="setMembraneFilter('double', this)">雙層膜</button>
+                            <button type="button" class="btn-pill" onclick="setMembraneFilter('single', this)">單層膜</button>
+                            <button type="button" class="btn-pill" onclick="setMembraneFilter('none', this)">無膜</button>
+                        </div>
+                    </div>
+
+                    <label class="check-row">
+                        <span>顯示構造名稱標籤</span>
+                        <input type="checkbox" id="chk-cell-labels" checked onchange="renderCellDiagram()">
+                    </label>
+
+                    <div class="organelle-list" id="organelle-list"></div>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="panel-card" style="padding: 18px;">
+                        <div class="cell-viewport-head">
+                            <span id="cell-viewport-title">真核動物細胞切面構造圖（點選胞器檢視功能）</span>
+                            <span id="cell-viewport-badge" class="badge-tag badge-blue">動物細胞</span>
+                        </div>
+                        <div class="cell-svg-wrap" id="cell-svg-wrap"></div>
+                    </div>
+
+                    <div class="dna-card">
+                        <div class="dna-inner" id="organelle-detail-card"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 動植物與原核細胞比較總表 -->
+            <div class="panel-card">
+                <div class="ctrl-heading" style="margin-bottom: 14px;">
+                    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    動物細胞、植物細胞與原核細胞（細菌）比較
+                </div>
+                <div class="table-wrap">
+                    <table class="bio-table">
+                        <thead>
+                            <tr>
+                                <th>比較項目</th>
+                                <th>膜層屬性</th>
+                                <th>動物細胞（真核）</th>
+                                <th>高等植物細胞（真核）</th>
+                                <th>細菌（原核）</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>細胞壁</strong></td><td>非生命構造</td><td>無</td><td>有（主要為纖維素）</td><td>有（主要為肽聚糖）</td></tr>
+                            <tr><td><strong>細胞膜</strong></td><td>單層磷脂質雙層</td><td>有</td><td>有</td><td>有</td></tr>
+                            <tr><td><strong>細胞核與核膜</strong></td><td>雙層膜</td><td>有（完整細胞核）</td><td>有（完整細胞核）</td><td>無（DNA 位於擬核區）</td></tr>
+                            <tr><td><strong>粒線體</strong></td><td>雙層膜</td><td>有</td><td>有</td><td>無</td></tr>
+                            <tr><td><strong>葉綠體</strong></td><td>雙層膜</td><td>無</td><td>有（行光合作用部位）</td><td>無（部分可藉膜系統光合）</td></tr>
+                            <tr><td><strong>內質網 / 高基氏體</strong></td><td>單層膜</td><td>有</td><td>有</td><td>無</td></tr>
+                            <tr><td><strong>液胞</strong></td><td>單層膜</td><td>小而多（或不明顯）</td><td>成熟細胞具大型中央液胞</td><td>無</td></tr>
+                            <tr><td><strong>溶體</strong></td><td>單層膜</td><td>有</td><td>一般無典型溶體（由液胞代行）</td><td>無</td></tr>
+                            <tr><td><strong>核糖體</strong></td><td>無膜</td><td>有（80S）</td><td>有（80S）</td><td>有（70S）</td></tr>
+                            <tr><td><strong>中心粒</strong></td><td>無膜</td><td>有</td><td>高等植物無</td><td>無</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁二：孟德爾遺傳棋盤格
+             ========================================================= -->
+        <section class="bio-pane" id="pane-mendel">
+            <div class="bio-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="12" y1="3" x2="12" y2="21"></line><line x1="3" y1="12" x2="21" y2="12"></line></svg>
+                        遺傳交配參數設定
+                    </h2>
+
+                    <div class="seg-bar">
+                        <button type="button" class="btn-seg active" id="btn-mendel-mono" onclick="setMendelMode('mono')">單性狀 (2×2)</button>
+                        <button type="button" class="btn-seg" id="btn-mendel-di" onclick="setMendelMode('di')">雙性狀 (4×4)</button>
+                    </div>
+
+                    <!-- 單性狀控制 -->
+                    <div id="mendel-mono-controls" style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="field-group">
+                            <label class="field-label" for="sel-mono-trait">選擇性狀範例</label>
+                            <select id="sel-mono-trait" class="field-select" onchange="updateMendel()"></select>
+                        </div>
+
+                        <label class="check-row">
+                            <span>不完全顯性（中間型表現）</span>
+                            <input type="checkbox" id="chk-incomplete" onchange="updateMendel()">
+                        </label>
+
+                        <div class="field-group">
+                            <span class="field-label">親代一（上方配子）</span>
+                            <div class="seg-bar" id="mono-p1-bar"></div>
+                        </div>
+
+                        <div class="field-group">
+                            <span class="field-label">親代二（左側配子）</span>
+                            <div class="seg-bar" id="mono-p2-bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- 雙性狀控制 -->
+                    <div id="mendel-di-controls" style="display:none; flex-direction:column; gap:14px;">
+                        <div class="bio-note" style="font-size:12.5px;">
+                            以孟德爾豌豆種子兩對獨立遺傳性狀為例：<strong>Y / y</strong>（黃色／綠色）與 <strong>R / r</strong>（圓形／皺皮）。
+                        </div>
+
+                        <div class="field-group">
+                            <span class="field-label">親代一基因型</span>
+                            <div class="parent-allele-row">
+                                <select id="di-p1-y" class="field-select" onchange="updateMendel()">
+                                    <option value="YY">YY (黃)</option>
+                                    <option value="Yy" selected>Yy (黃)</option>
+                                    <option value="yy">yy (綠)</option>
+                                </select>
+                                <select id="di-p1-r" class="field-select" onchange="updateMendel()">
+                                    <option value="RR">RR (圓)</option>
+                                    <option value="Rr" selected>Rr (圓)</option>
+                                    <option value="rr">rr (皺)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <span class="field-label">親代二基因型</span>
+                            <div class="parent-allele-row">
+                                <select id="di-p2-y" class="field-select" onchange="updateMendel()">
+                                    <option value="YY">YY (黃)</option>
+                                    <option value="Yy" selected>Yy (黃)</option>
+                                    <option value="yy">yy (綠)</option>
+                                </select>
+                                <select id="di-p2-r" class="field-select" onchange="updateMendel()">
+                                    <option value="RR">RR (圓)</option>
+                                    <option value="Rr" selected>Rr (圓)</option>
+                                    <option value="rr">rr (皺)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="button" class="btn-bio btn-bio-outline" onclick="setDihybridPreset('Yy','Rr','Yy','Rr')">雙雜合 9:3:3:1</button>
+                            <button type="button" class="btn-bio btn-bio-outline" onclick="setDihybridPreset('Yy','Rr','yy','rr')">試交 1:1:1:1</button>
+                        </div>
+                    </div>
+
+                    <div class="btn-row" style="padding-top: 6px; border-top: 1px solid #f1f5f9;">
+                        <button type="button" class="btn-bio btn-bio-primary" onclick="runMendelSimulation(1000)">
+                            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                            <span>隨機模擬 1000 次</span>
+                        </button>
+                        <button type="button" class="btn-bio btn-bio-outline" onclick="resetMendelSimulation()">清除統計</button>
+                    </div>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="punnett-card">
+                        <div class="cell-viewport-head">
+                            <span id="mendel-board-title">龐氏棋盤方格（Punnett Square）</span>
+                            <span id="mendel-cross-badge" class="badge-tag badge-green">Tt × Tt</span>
+                        </div>
+                        <div class="punnett-wrap" id="mendel-table-wrap"></div>
+                    </div>
+
+                    <div class="dna-card">
+                        <div class="dna-inner">
+                            <div class="tele-grid-3" id="mendel-tele-grid"></div>
+                            <div class="ratio-bars" id="mendel-ratio-bars"></div>
+                            <div class="sim-result-box" id="mendel-sim-box"></div>
+                            <div class="bio-note" id="mendel-note"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁三：ABO 血型遺傳與輸血相容判讀
+             ========================================================= -->
+        <section class="bio-pane" id="pane-blood">
+            <div class="bio-workspace">
+                <aside class="ctrl-card">
+                    <h2 class="ctrl-heading">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                        親代血型與基因型
+                    </h2>
+
+                    <div class="seg-bar">
+                        <button type="button" class="btn-seg active" id="btn-blood-geno" onclick="setBloodMode('geno')">已知基因型計算</button>
+                        <button type="button" class="btn-seg" id="btn-blood-pheno" onclick="setBloodMode('pheno')">僅知血型反推</button>
+                    </div>
+
+                    <div id="blood-geno-controls" style="display:flex; flex-direction:column; gap:14px;">
+                        <div class="field-group">
+                            <label class="field-label" for="sel-b-p1">親代一基因型</label>
+                            <select id="sel-b-p1" class="field-select" onchange="updateBlood()">
+                                <option value="IAIA">IᴬIᴬ（A 型・同型合子）</option>
+                                <option value="IAi" selected>Iᴬi（A 型・異型合子）</option>
+                                <option value="IBIB">IᴮIᴮ（B 型・同型合子）</option>
+                                <option value="IBi">Iᴮi（B 型・異型合子）</option>
+                                <option value="IAIB">IᴬIᴮ（AB 型）</option>
+                                <option value="ii">ii（O 型）</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="sel-b-p2">親代二基因型</label>
+                            <select id="sel-b-p2" class="field-select" onchange="updateBlood()">
+                                <option value="IAIA">IᴬIᴬ（A 型・同型合子）</option>
+                                <option value="IAi">Iᴬi（A 型・異型合子）</option>
+                                <option value="IBIB">IᴮIᴮ（B 型・同型合子）</option>
+                                <option value="IBi" selected>Iᴮi（B 型・異型合子）</option>
+                                <option value="IAIB">IᴬIᴮ（AB 型）</option>
+                                <option value="ii">ii（O 型）</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="blood-pheno-controls" style="display:none; flex-direction:column; gap:14px;">
+                        <div class="field-group">
+                            <span class="field-label">親代一表現血型</span>
+                            <div class="seg-bar" id="blood-ph1-bar"></div>
+                        </div>
+                        <div class="field-group">
+                            <span class="field-label">親代二表現血型</span>
+                            <div class="seg-bar" id="blood-ph2-bar"></div>
+                        </div>
+                    </div>
+
+                    <label class="check-row">
+                        <span>同時計算 Rh 血型（D / d）</span>
+                        <input type="checkbox" id="chk-rh" onchange="updateBlood()">
+                    </label>
+
+                    <div id="rh-controls" style="display:none; gap:10px;" class="parent-allele-row">
+                        <div class="field-group">
+                            <label class="field-label" for="sel-rh-p1">親代一 Rh</label>
+                            <select id="sel-rh-p1" class="field-select" onchange="updateBlood()">
+                                <option value="DD">DD (Rh+)</option>
+                                <option value="Dd" selected>Dd (Rh+)</option>
+                                <option value="dd">dd (Rh-)</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="sel-rh-p2">親代二 Rh</label>
+                            <select id="sel-rh-p2" class="field-select" onchange="updateBlood()">
+                                <option value="DD">DD (Rh+)</option>
+                                <option value="Dd" selected>Dd (Rh+)</option>
+                                <option value="dd">dd (Rh-)</option>
+                            </select>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="stage-stack">
+                    <div class="punnett-card" id="blood-punnett-card">
+                        <div class="cell-viewport-head">
+                            <span id="blood-board-title">ABO 血型複等位基因棋盤格</span>
+                            <span id="blood-cross-badge" class="badge-tag badge-red">Iᴬi × Iᴮi</span>
+                        </div>
+                        <div class="punnett-wrap" id="blood-table-wrap"></div>
+                        <div id="blood-pheno-reverse-box" style="display:none;"></div>
+                    </div>
+
+                    <div class="dna-card">
+                        <div class="dna-inner">
+                            <div class="ratio-bars" id="blood-ratio-bars"></div>
+                            <div class="bio-note" id="blood-note">
+                                人類 ABO 血型屬於「複等位基因遺傳」（Iᴬ、Iᴮ、i 三種等位基因），其中 Iᴬ 與 Iᴮ 為<strong>共顯性</strong>（等顯性），同時存在時表現為 AB 型；兩者對 i 皆為完全顯性。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 輸血相容性互動檢測 -->
+            <div class="panel-card">
+                <div class="cell-viewport-head" style="margin-bottom: 14px;">
+                    <h2 class="ctrl-heading" style="border:none; padding:0;">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                        ABO 紅血球抗原抗體與輸血相容查詢
+                    </h2>
+                    <div class="seg-bar">
+                        <button type="button" class="btn-seg active" id="btn-tx-donor" onclick="setTxRole('donor')">我是捐血者</button>
+                        <button type="button" class="btn-seg" id="btn-tx-recipient" onclick="setTxRole('recipient')">我是受血者</button>
+                    </div>
+                </div>
+
+                <div class="blood-compat-grid" id="blood-compat-grid" style="margin-bottom: 16px;"></div>
+                <div class="bio-note" id="blood-compat-summary" style="margin-bottom: 16px;"></div>
+
+                <div class="table-wrap">
+                    <table class="bio-table">
+                        <thead>
+                            <tr>
+                                <th>血型</th>
+                                <th>可能基因型</th>
+                                <th>紅血球表面抗原</th>
+                                <th>血漿內抗體</th>
+                                <th>可捐血對象（紅血球）</th>
+                                <th>可接受血型（紅血球）</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>A 型</strong></td><td>IᴬIᴬ、Iᴬi</td><td>A 抗原</td><td>抗 B 抗體</td><td>A、AB</td><td>A、O</td></tr>
+                            <tr><td><strong>B 型</strong></td><td>IᴮIᴮ、Iᴮi</td><td>B 抗原</td><td>抗 A 抗體</td><td>B、AB</td><td>B、O</td></tr>
+                            <tr><td><strong>AB 型</strong></td><td>IᴬIᴮ</td><td>A 與 B 抗原</td><td>無</td><td>僅 AB</td><td>A、B、AB、O</td></tr>
+                            <tr><td><strong>O 型</strong></td><td>ii</td><td>無</td><td>抗 A 與抗 B 抗體</td><td>A、B、AB、O</td><td>僅 O</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁四：DNA 轉錄轉譯與點突變模擬
+             ========================================================= -->
+        <section class="bio-pane" id="pane-dna">
+            <div class="panel-card" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="ctrl-heading" style="border:none; padding:0;">
+                    <svg viewBox="0 0 24 24"><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"></path><path d="M17 3c0 5-10 5-10 9s10 4 10 9"></path></svg>
+                    輸入 DNA 模板股序列（3' → 5'，每 3 個鹼基為一組密碼子）
+                </div>
+
+                <div class="dna-input-row">
+                    <input type="text" id="inp-dna-seq" class="field-input" value="TAC GCA TTT CCA ACT" placeholder="僅限輸入 A、T、C、G（自動忽略空白）" spellcheck="false" autocomplete="off">
+                    <button type="button" class="btn-bio btn-bio-primary" onclick="applyDnaInput()">載入序列</button>
+                    <button type="button" class="btn-bio btn-bio-outline" onclick="resetDnaMutations()">還原原始序列</button>
+                </div>
+
+                <div class="pill-row">
+                    <button type="button" class="btn-pill" onclick="setDnaPreset('TAC GCA TTT CCA ACT')">標準短肽（含起始與終止）</button>
+                    <button type="button" class="btn-pill" onclick="setDnaPreset('TAC GAA TTC CTC ATT')">鐮刀型貧血相關片段</button>
+                    <button type="button" class="btn-pill" onclick="setDnaPreset('TAC TGG GCG CAA ATG ATC')">多胺基酸示範鏈</button>
+                </div>
+
+                <div class="dna-error" id="dna-error"></div>
+            </div>
+
+            <div class="panel-card" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="cell-viewport-head" style="margin:0;">
+                    <span>互動鹼基配對圖（點擊上方模板股任一鹼基即可循環切換，即時觀察點突變影響）</span>
+                    <span class="badge-tag badge-purple">氫鍵：A=T (2) / C≡G (3)</span>
+                </div>
+                <div class="strand-scroll">
+                    <div class="codon-row" id="codon-row"></div>
+                </div>
+                <div class="mutation-banner" id="mutation-banner">
+                    目前尚未發生點突變，點擊任一模板股鹼基即可測試同義、錯義或無義突變。
+                </div>
+            </div>
+
+            <div class="dna-card">
+                <div class="dna-inner">
+                    <div class="ctrl-heading" style="border-bottom-color: rgba(79,155,114,0.2); padding-bottom: 10px;">
+                        查卡夫法則（Chargaff's Rule）雙股 DNA 鹼基組成統計
+                    </div>
+                    <div class="base-ratio-grid" id="dna-ratio-grid"></div>
+                    <div class="bio-note">
+                        雙股 DNA 中遵循互補配對原則：<strong>A = T</strong>（2 條氫鍵）、<strong>C = G</strong>（3 條氫鍵），因此嘌呤總量（A + G）恆等於嘧啶總量（T + C）。GC 含量越高，雙股熱穩定性越強。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 有絲分裂 vs 減數分裂比較表 -->
+            <div class="panel-card">
+                <div class="ctrl-heading" style="margin-bottom: 14px;">
+                    <svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"></circle><circle cx="16" cy="12" r="5"></circle></svg>
+                    有絲分裂（細胞分裂）與減數分裂重點比較
+                </div>
+                <div class="table-wrap">
+                    <table class="bio-table">
+                        <thead>
+                            <tr>
+                                <th>比較項目</th>
+                                <th>有絲分裂（體細胞分裂）</th>
+                                <th>減數分裂（配子形成）</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>DNA 複製次數</strong></td><td>1 次（間期）</td><td>1 次（第一分裂間期）</td></tr>
+                            <tr><td><strong>細胞分裂次數</strong></td><td>1 次</td><td>2 次（減數 I、減數 II）</td></tr>
+                            <tr><td><strong>同源染色體聯會與互換</strong></td><td>無</td><td>有（減數分裂第一前期）</td></tr>
+                            <tr><td><strong>產生子細胞數量</strong></td><td>2 個</td><td>4 個（卵形成過程多退化為極體）</td></tr>
+                            <tr><td><strong>染色體套數變化</strong></td><td>2n → 2n（維持不變）</td><td>2n → n（套數減半）</td></tr>
+                            <tr><td><strong>遺傳變異性</strong></td><td>子細胞基因與母細胞相同</td><td>因互換與獨立分配具高度變異</td></tr>
+                            <tr><td><strong>發生部位與意義</strong></td><td>生長、修補受損組織、無性生殖</td><td>生殖器官產生配子，維持世代套數恆定</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        // =========================================================
+        // 0. 通用分頁切換與安全工具
+        // =========================================================
+        function switchBioTab(tab, btn) {
+            document.querySelectorAll('.btn-bio-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.bio-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${tab}`).classList.add('active');
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a); b = Math.abs(b);
+            while (b !== 0) { const t = a % b; a = b; b = t; }
+            return a || 1;
+        }
+
+        function reduceRatio(values) {
+            const nonZero = values.filter(v => v > 0);
+            if (nonZero.length === 0) return values.map(() => 0).join(' : ');
+            const g = nonZero.reduce((acc, v) => gcd(acc, v));
+            return values.map(v => v / g).join(' : ');
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // =========================================================
+        // 1. 分頁一：動植物細胞胞器互動圖解
+        // =========================================================
+        const ORGANELLES = [
+            {
+                id: 'cell_wall', name: '細胞壁', en: 'Cell Wall',
+                presence: 'plant', membrane: 'none', membraneLabel: '非膜狀（細胞外構造）', dot: '#357a55',
+                func: '位於植物細胞最外層，主要成分為纖維素，提供機械支撐、維持固定形狀，並防止細胞吸水脹破。',
+                structure: '具全通透性的堅韌外殼，屬於非生命構造，細胞死亡後仍能保留（如木質部導管）。',
+                exam: '植物細胞壁為纖維素，真菌為幾丁質，細菌為肽聚糖。'
+            },
+            {
+                id: 'membrane', name: '細胞膜', en: 'Plasma Membrane',
+                presence: 'both', membrane: 'single', membraneLabel: '單層磷脂質雙層', dot: '#0b76d1',
+                func: '控制物質進出細胞（選擇性通透），區隔細胞內外環境，並參與細胞訊號傳遞與辨識。',
+                structure: '由磷脂質雙層、鑲嵌蛋白質、糖類與膽固醇（動物細胞）構成「流體鑲嵌模型」。',
+                exam: '氧氣、二氧化碳等小分子非極性物質可直接簡單擴散通過；離子與大分子需經通道蛋白或載體蛋白。'
+            },
+            {
+                id: 'cytoplasm', name: '細胞質', en: 'Cytoplasm / Cytosol',
+                presence: 'both', membrane: 'none', membraneLabel: '膠狀基質', dot: '#68b489',
+                func: '填充細胞膜與細胞核之間的膠狀區域，容納各類胞器並提供許多酵素催化代謝反應（如糖解作用）的場所。',
+                structure: '由水、離子、蛋白質、醣類及細胞骨架組成，具流動性（植物可見細胞質流動）。',
+                exam: '葡萄糖分解成丙酮酸的「糖解作用」即發生於細胞質液中，不需氧氣參與。'
+            },
+            {
+                id: 'nucleus', name: '細胞核', en: 'Nucleus',
+                presence: 'both', membrane: 'double', membraneLabel: '雙層膜', dot: '#7962a8',
+                func: '儲存染色質（DNA 與組蛋白），控制細胞的生長、代謝與遺傳表現，為真核細胞的指揮中心。',
+                structure: '外覆含核孔的雙層核膜；內部含有核仁，負責合成 rRNA 與組裝核糖體次單元。',
+                exam: '成熟的哺乳動物紅血球與植物篩管細胞皆「無細胞核」。'
+            },
+            {
+                id: 'mitochondrion', name: '粒線體', en: 'Mitochondrion',
+                presence: 'both', membrane: 'double', membraneLabel: '雙層膜', dot: '#d16a5d',
+                func: '進行有氧呼吸產生大量 ATP 能量，被稱為細胞的「發電廠」。',
+                structure: '雙層膜構造，內膜向內摺疊形成「脊（Cristae）」以增加表面積；基質內含自身環狀 DNA 與核糖體。',
+                exam: '肌肉細胞、神經細胞等耗能高的細胞含有較多粒線體；動植物細胞「兩者皆有」。'
+            },
+            {
+                id: 'chloroplast', name: '葉綠體', en: 'Chloroplast',
+                presence: 'plant', membrane: 'double', membraneLabel: '雙層膜', dot: '#2e9b62',
+                func: '吸收光能進行光合作用，將二氧化碳與水合成葡萄糖並釋放氧氣。',
+                structure: '雙層膜胞器，內含層層堆疊的「類囊體（葉綠餅）」進行光反應，基質中進行碳反應，並含自身 DNA。',
+                exam: '並非所有植物細胞都有葉綠體（例如根部表皮細胞與洋蔥表皮細胞即無葉綠體）。'
+            },
+            {
+                id: 'er', name: '內質網', en: 'Endoplasmic Reticulum',
+                presence: 'both', membrane: 'single', membraneLabel: '單層膜', dot: '#5b7fc1',
+                func: '粗面內質網協助分泌蛋白摺疊與修飾；平滑內質網負責脂質合成、解毒與儲存鈣離子。',
+                structure: '與外核膜相連的網狀膜管與囊泡系統。表面附著核糖體者為粗面內質網（RER），無附著者為平滑內質網（SER）。',
+                exam: '肝臟細胞富含平滑內質網以協助解毒；消化腺細胞富含粗面內質網以大量製造酵素。'
+            },
+            {
+                id: 'golgi', name: '高基氏體', en: 'Golgi Apparatus',
+                presence: 'both', membrane: 'single', membraneLabel: '單層膜', dot: '#c08b46',
+                func: '負責對來自內質網的蛋白質與脂質進行進一步加工、分類、包裝並以囊泡運送至細胞內外。',
+                structure: '由多層扁平膜囊堆疊而成，具順面（接收面）與反面（分泌面）。',
+                exam: '植物細胞分裂形成細胞板（新細胞壁材料）即仰賴高基氏體分泌的囊泡。'
+            },
+            {
+                id: 'ribosome', name: '核糖體', en: 'Ribosome',
+                presence: 'both', membrane: 'none', membraneLabel: '無膜', dot: '#334155',
+                func: '依據 mRNA 上的密碼子序列將胺基酸連結，進行蛋白質轉譯合成。',
+                structure: '由 rRNA 與蛋白質組成的顆粒狀大、小次單元；可游離於細胞質或附著於粗面內質網。',
+                exam: '真核生物與原核生物「唯一共有」的胞器（嚴格而言為無膜構造）。'
+            },
+            {
+                id: 'vacuole', name: '液胞', en: 'Vacuole',
+                presence: 'both', membrane: 'single', membraneLabel: '單層膜', dot: '#0284c7',
+                func: '儲存水分、離子、養分、色素與代謝廢物；植物的大型中央液胞可維持細胞膨壓與挺立。',
+                structure: '單層膜囊泡；成熟植物細胞通常只有 1 個佔據大半體積的中央液胞，動物細胞則體積小且數量較多。',
+                exam: '花青素存在於植物液胞內，因此花瓣或紫色洋蔥表皮呈現的紫紅色來自液胞。'
+            },
+            {
+                id: 'lysosome', name: '溶體', en: 'Lysosome',
+                presence: 'animal', membrane: 'single', membraneLabel: '單層膜', dot: '#b54f43',
+                func: '內含多種酸性水解酵素，負責分解老化胞器、吞噬的外來病菌與細胞內廢物（細胞自噬作用）。',
+                structure: '由高基氏體出芽形成的單層膜囊泡；膜蛋白可保護細胞免於被水解酵素消化。',
+                exam: '動物細胞內十分發達；高等植物通常不具典型溶體，多由中央液胞代行分解作用。'
+            },
+            {
+                id: 'centriole', name: '中心粒', en: 'Centriole',
+                presence: 'animal', membrane: 'none', membraneLabel: '無膜', dot: '#d97706',
+                func: '參與動物細胞分裂時紡錘絲的形成與微管組織中心調控，亦與纖毛、鞭毛基體構造相關。',
+                structure: '由 9 組三聯微管排列成圓筒狀，通常成對且互相垂直位於細胞核附近（合稱中心體）。',
+                exam: '動物與低等植物細胞具有中心粒，高等維管束植物細胞則無中心粒（但仍可形成紡錘絲）。'
+            }
+        ];
+
+        const cellState = {
+            type: 'animal',
+            membraneFilter: 'all',
+            selectedId: 'nucleus'
+        };
+
+        function setCellType(type) {
+            cellState.type = type;
+            document.getElementById('btn-cell-animal').classList.toggle('active', type === 'animal');
+            document.getElementById('btn-cell-plant').classList.toggle('active', type === 'plant');
+
+            const badge = document.getElementById('cell-viewport-badge');
+            if (type === 'animal') {
+                document.getElementById('cell-viewport-title').textContent = '真核動物細胞切面構造圖（點選胞器檢視功能）';
+                badge.textContent = '動物細胞';
+                badge.className = 'badge-tag badge-blue';
+                if (cellState.selectedId === 'cell_wall' || cellState.selectedId === 'chloroplast') {
+                    cellState.selectedId = 'nucleus';
+                }
+            } else {
+                document.getElementById('cell-viewport-title').textContent = '真核高等植物細胞切面構造圖（點選胞器檢視功能）';
+                badge.textContent = '植物細胞';
+                badge.className = 'badge-tag badge-green';
+                if (cellState.selectedId === 'centriole' || cellState.selectedId === 'lysosome') {
+                    cellState.selectedId = 'chloroplast';
+                }
+            }
+            renderOrganelleList();
+            renderCellDiagram();
+            renderOrganelleDetail();
+        }
+
+        function setMembraneFilter(filter, btn) {
+            cellState.membraneFilter = filter;
+            btn.parentElement.querySelectorAll('.btn-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderOrganelleList();
+            renderCellDiagram();
+        }
+
+        function getVisibleOrganelles() {
+            return ORGANELLES.filter(o => {
+                const matchType = o.presence === 'both' || o.presence === cellState.type;
+                const matchMem = cellState.membraneFilter === 'all' || o.membrane === cellState.membraneFilter;
+                return matchType && matchMem;
+            });
+        }
+
+        function selectOrganelle(id) {
+            cellState.selectedId = id;
+            renderOrganelleList();
+            renderCellDiagram();
+            renderOrganelleDetail();
+        }
+
+        function renderOrganelleList() {
+            const listEl = document.getElementById('organelle-list');
+            const items = getVisibleOrganelles();
+
+            listEl.innerHTML = items.map(o => {
+                const isActive = o.id === cellState.selectedId;
+                return `
+                    <button type="button" class="org-item-btn ${isActive ? 'active' : ''}" onclick="selectOrganelle('${o.id}')">
+                        <div class="org-item-left">
+                            <span class="org-dot" style="background:${o.dot}"></span>
+                            <span class="org-item-name">${o.name}</span>
+                        </div>
+                        <span class="org-item-en">${o.membrane === 'double' ? '雙層膜' : (o.membrane === 'single' ? '單層膜' : '無膜')}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderOrganelleDetail() {
+            const o = ORGANELLES.find(item => item.id === cellState.selectedId) || ORGANELLES[0];
+            const presMap = {
+                both: { text: '動植物共有', cls: 'badge-green' },
+                animal: { text: '動物細胞特有／顯著', cls: 'badge-blue' },
+                plant: { text: '植物細胞特有', cls: 'badge-amber' }
+            };
+            const pBadge = presMap[o.presence];
+            const mCls = o.membrane === 'double' ? 'badge-purple' : (o.membrane === 'single' ? 'badge-blue' : 'badge-gray');
+
+            document.getElementById('organelle-detail-card').innerHTML = `
+                <div class="org-detail-head">
+                    <div class="org-detail-title">
+                        <h3>${o.name}</h3>
+                        <small>${o.en}</small>
+                    </div>
+                    <div class="org-badges-row">
+                        <span class="badge-tag ${pBadge.cls}">${pBadge.text}</span>
+                        <span class="badge-tag ${mCls}">${o.membraneLabel}</span>
+                    </div>
+                </div>
+                <div class="org-spec-grid">
+                    <div class="org-spec-box">
+                        <strong>主要生理功能</strong>
+                        <span>${o.func}</span>
+                    </div>
+                    <div class="org-spec-box">
+                        <strong>微細構造特徵</strong>
+                        <span>${o.structure}</span>
+                    </div>
+                </div>
+                <div class="bio-note"><strong>考試重點提醒：</strong>${o.exam}</div>
+            `;
+        }
+
+        function orgCls(id) {
+            const o = ORGANELLES.find(item => item.id === id);
+            if (!o) return 'svg-organelle';
+            const matchMem = cellState.membraneFilter === 'all' || o.membrane === cellState.membraneFilter;
+            const cls = ['svg-organelle'];
+            if (cellState.selectedId === id) cls.push('selected');
+            if (!matchMem) cls.push('dimmed');
+            return cls.join(' ');
+        }
+
+        function renderCellDiagram() {
+            const wrap = document.getElementById('cell-svg-wrap');
+            const showLabels = document.getElementById('chk-cell-labels').checked;
+
+            if (cellState.type === 'animal') {
+                wrap.innerHTML = `
+                    <svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="動物細胞構造圖">
+                        <!-- 細胞膜 -->
+                        <ellipse cx="330" cy="200" rx="265" ry="168" fill="#dbeafe" stroke="#0b76d1" stroke-width="6" class="${orgCls('membrane')}" onclick="selectOrganelle('membrane')"/>
+                        <!-- 細胞質 -->
+                        <ellipse cx="330" cy="200" rx="253" ry="156" fill="#effaf4" class="${orgCls('cytoplasm')}" onclick="selectOrganelle('cytoplasm')"/>
+
+                        <!-- 細胞核 -->
+                        <g class="${orgCls('nucleus')}" onclick="selectOrganelle('nucleus')">
+                            <circle cx="290" cy="195" r="62" fill="#e9e2f6" stroke="#7962a8" stroke-width="4"/>
+                            <circle cx="290" cy="195" r="55" fill="#f3effa" stroke="#7962a8" stroke-width="1.5"/>
+                            <circle cx="278" cy="186" r="19" fill="#a78bfa"/>
+                            <path d="M 295 215 Q 315 205 322 224 M 265 225 Q 282 232 292 220" stroke="#7962a8" stroke-width="1.6" fill="none" opacity="0.6"/>
+                        </g>
+
+                        <!-- 內質網 -->
+                        <g class="${orgCls('er')}" onclick="selectOrganelle('er')">
+                            <path d="M 225 162 C 195 162 185 182 192 206 C 175 218 182 246 212 246 C 228 246 236 258 260 258" fill="none" stroke="#5b7fc1" stroke-width="11" stroke-linecap="round"/>
+                            <path d="M 225 162 C 195 162 185 182 192 206 C 175 218 182 246 212 246 C 228 246 236 258 260 258" fill="none" stroke="#dbeafe" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M 218 262 C 206 276 232 290 258 282" fill="none" stroke="#5b7fc1" stroke-width="8" stroke-linecap="round"/>
+                            <path d="M 218 262 C 206 276 232 290 258 282" fill="none" stroke="#dbeafe" stroke-width="3.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- 高基氏體 -->
+                        <g class="${orgCls('golgi')}" onclick="selectOrganelle('golgi')">
+                            <path d="M 380 232 C 415 224 432 246 410 264" fill="none" stroke="#c08b46" stroke-width="7" stroke-linecap="round"/>
+                            <path d="M 372 246 C 402 238 418 258 398 274" fill="none" stroke="#d9a867" stroke-width="7" stroke-linecap="round"/>
+                            <path d="M 365 260 C 392 254 405 270 388 284" fill="none" stroke="#c08b46" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="426" cy="240" r="5" fill="#c08b46"/>
+                            <circle cx="420" cy="276" r="4" fill="#d9a867"/>
+                        </g>
+
+                        <!-- 粒線體 -->
+                        <g class="${orgCls('mitochondrion')}" onclick="selectOrganelle('mitochondrion')">
+                            <g transform="translate(465,152) rotate(-25)">
+                                <ellipse cx="0" cy="0" rx="46" ry="24" fill="#fce8e6" stroke="#d16a5d" stroke-width="3.5"/>
+                                <path d="M -36 0 C -28 -14 -20 14 -12 0 C -4 -14 4 14 12 0 C 20 -14 28 14 36 0" fill="none" stroke="#b54f43" stroke-width="3" stroke-linecap="round"/>
+                            </g>
+                            <g transform="translate(178,302) rotate(18)">
+                                <ellipse cx="0" cy="0" rx="34" ry="18" fill="#fce8e6" stroke="#d16a5d" stroke-width="3"/>
+                                <path d="M -25 0 C -18 -10 -12 10 -6 0 C 0 -10 6 10 12 0 C 18 -10 22 8 25 0" fill="none" stroke="#b54f43" stroke-width="2.5" stroke-linecap="round"/>
+                            </g>
+                        </g>
+
+                        <!-- 中心粒 -->
+                        <g class="${orgCls('centriole')}" onclick="selectOrganelle('centriole')">
+                            <rect x="378" y="128" width="12" height="28" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+                            <rect x="394" y="140" width="28" height="12" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+                        </g>
+
+                        <!-- 溶體 -->
+                        <g class="${orgCls('lysosome')}" onclick="selectOrganelle('lysosome')">
+                            <circle cx="496" cy="242" r="18" fill="#fee2e2" stroke="#b54f43" stroke-width="2.5"/>
+                            <circle cx="490" cy="236" r="2.5" fill="#b54f43"/>
+                            <circle cx="502" cy="240" r="2" fill="#b54f43"/>
+                            <circle cx="495" cy="249" r="2.5" fill="#b54f43"/>
+                        </g>
+
+                        <!-- 液胞 (動物細胞小而多) -->
+                        <g class="${orgCls('vacuole')}" onclick="selectOrganelle('vacuole')">
+                            <circle cx="176" cy="136" r="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+                            <circle cx="315" cy="308" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                        </g>
+
+                        <!-- 核糖體 -->
+                        <g class="${orgCls('ribosome')}" onclick="selectOrganelle('ribosome')">
+                            <circle cx="195" cy="164" r="3.5" fill="#334155"/>
+                            <circle cx="187" cy="190" r="3.5" fill="#334155"/>
+                            <circle cx="182" cy="222" r="3.5" fill="#334155"/>
+                            <circle cx="212" cy="250" r="3.5" fill="#334155"/>
+                            <circle cx="290" cy="95" r="3.8" fill="#334155"/>
+                            <circle cx="312" cy="108" r="3.8" fill="#334155"/>
+                            <circle cx="255" cy="108" r="3.8" fill="#334155"/>
+                            <circle cx="445" cy="292" r="3.8" fill="#334155"/>
+                            <circle cx="426" cy="312" r="3.8" fill="#334155"/>
+                        </g>
+
+                        ${showLabels ? `
+                            <text x="530" y="92" class="svg-label-text">細胞膜</text>
+                            <text x="271" y="122" class="svg-label-text">細胞核</text>
+                            <text x="118" y="218" class="svg-label-text">內質網</text>
+                            <text x="458" y="114" class="svg-label-text">粒線體</text>
+                            <text x="380" y="116" class="svg-label-text">中心粒</text>
+                            <text x="488" y="276" class="svg-label-text">溶體</text>
+                            <text x="364" y="302" class="svg-label-text">高基氏體</text>
+                            <text x="148" y="110" class="svg-label-text">液胞</text>
+                            <text x="252" y="84" class="svg-label-text">核糖體</text>
+                            <text x="112" y="264" class="svg-label-text">細胞質</text>
+                        ` : ''}
+                    </svg>
+                `;
+            } else {
+                wrap.innerHTML = `
+                    <svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="植物細胞構造圖">
+                        <!-- 細胞壁 -->
+                        <rect x="46" y="28" width="568" height="344" rx="44" fill="#c5e6d2" stroke="#357a55" stroke-width="8" class="${orgCls('cell_wall')}" onclick="selectOrganelle('cell_wall')"/>
+                        <!-- 細胞膜 -->
+                        <rect x="64" y="46" width="532" height="308" rx="34" fill="#dbeafe" stroke="#0b76d1" stroke-width="4" class="${orgCls('membrane')}" onclick="selectOrganelle('membrane')"/>
+                        <!-- 細胞質 -->
+                        <rect x="72" y="54" width="516" height="292" rx="28" fill="#eef9f2" class="${orgCls('cytoplasm')}" onclick="selectOrganelle('cytoplasm')"/>
+
+                        <!-- 大型中央液胞 -->
+                        <g class="${orgCls('vacuole')}" onclick="selectOrganelle('vacuole')">
+                            <path d="M 272 98 C 365 86 490 92 508 175 C 522 248 475 298 378 292 C 296 286 250 242 256 172 C 260 128 250 104 272 98 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5"/>
+                        </g>
+
+                        <!-- 細胞核 -->
+                        <g class="${orgCls('nucleus')}" onclick="selectOrganelle('nucleus')">
+                            <circle cx="176" cy="184" r="54" fill="#e9e2f6" stroke="#7962a8" stroke-width="4"/>
+                            <circle cx="176" cy="184" r="47" fill="#f3effa" stroke="#7962a8" stroke-width="1.5"/>
+                            <circle cx="166" cy="176" r="16" fill="#a78bfa"/>
+                        </g>
+
+                        <!-- 內質網 -->
+                        <g class="${orgCls('er')}" onclick="selectOrganelle('er')">
+                            <path d="M 122 145 C 98 150 96 175 104 198 C 94 218 112 246 148 242" fill="none" stroke="#5b7fc1" stroke-width="10" stroke-linecap="round"/>
+                            <path d="M 122 145 C 98 150 96 175 104 198 C 94 218 112 246 148 242" fill="none" stroke="#dbeafe" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- 葉綠體 (兩個) -->
+                        <g class="${orgCls('chloroplast')}" onclick="selectOrganelle('chloroplast')">
+                            <g transform="translate(198,96) rotate(-10)">
+                                <ellipse cx="0" cy="0" rx="44" ry="22" fill="#bbf7d0" stroke="#2e9b62" stroke-width="3.2"/>
+                                <rect x="-26" y="-8" width="12" height="16" rx="2" fill="#16a34a"/>
+                                <rect x="-6" y="-10" width="12" height="20" rx="2" fill="#16a34a"/>
+                                <rect x="14" y="-7" width="12" height="14" rx="2" fill="#16a34a"/>
+                                <line x1="-14" y1="0" x2="14" y2="0" stroke="#15803d" stroke-width="2"/>
+                            </g>
+                            <g transform="translate(498,308) rotate(-8)">
+                                <ellipse cx="0" cy="0" rx="42" ry="20" fill="#bbf7d0" stroke="#2e9b62" stroke-width="3"/>
+                                <rect x="-24" y="-7" width="11" height="14" rx="2" fill="#16a34a"/>
+                                <rect x="-5" y="-9" width="11" height="18" rx="2" fill="#16a34a"/>
+                                <rect x="13" y="-6" width="11" height="12" rx="2" fill="#16a34a"/>
+                            </g>
+                        </g>
+
+                        <!-- 粒線體 -->
+                        <g class="${orgCls('mitochondrion')}" onclick="selectOrganelle('mitochondrion')">
+                            <g transform="translate(534,116) rotate(32)">
+                                <ellipse cx="0" cy="0" rx="34" ry="18" fill="#fce8e6" stroke="#d16a5d" stroke-width="3"/>
+                                <path d="M -25 0 C -18 -10 -12 10 -6 0 C 0 -10 6 10 12 0 C 18 -10 22 8 25 0" fill="none" stroke="#b54f43" stroke-width="2.5" stroke-linecap="round"/>
+                            </g>
+                            <g transform="translate(178,308) rotate(12)">
+                                <ellipse cx="0" cy="0" rx="34" ry="18" fill="#fce8e6" stroke="#d16a5d" stroke-width="3"/>
+                                <path d="M -25 0 C -18 -10 -12 10 -6 0 C 0 -10 6 10 12 0 C 18 -10 22 8 25 0" fill="none" stroke="#b54f43" stroke-width="2.5" stroke-linecap="round"/>
+                            </g>
+                        </g>
+
+                        <!-- 高基氏體 -->
+                        <g class="${orgCls('golgi')}" onclick="selectOrganelle('golgi')">
+                            <path d="M 310 304 C 340 296 368 308 386 300" fill="none" stroke="#c08b46" stroke-width="6.5" stroke-linecap="round"/>
+                            <path d="M 316 318 C 344 310 368 322 384 314" fill="none" stroke="#d9a867" stroke-width="6.5" stroke-linecap="round"/>
+                            <path d="M 326 331 C 348 325 364 333 376 327" fill="none" stroke="#c08b46" stroke-width="5.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- 核糖體 -->
+                        <g class="${orgCls('ribosome')}" onclick="selectOrganelle('ribosome')">
+                            <circle cx="98" cy="182" r="3.4" fill="#334155"/>
+                            <circle cx="106" cy="212" r="3.4" fill="#334155"/>
+                            <circle cx="136" cy="242" r="3.4" fill="#334155"/>
+                            <circle cx="242" cy="282" r="3.6" fill="#334155"/>
+                            <circle cx="545" cy="222" r="3.6" fill="#334155"/>
+                            <circle cx="536" cy="244" r="3.6" fill="#334155"/>
+                        </g>
+
+                        ${showLabels ? `
+                            <text x="64" y="22" class="svg-label-text">細胞壁（纖維素）</text>
+                            <text x="514" y="42" class="svg-label-text">細胞膜</text>
+                            <text x="346" y="196" class="svg-label-text">大型中央液胞</text>
+                            <text x="158" y="182" class="svg-label-text">細胞核</text>
+                            <text x="180" y="68" class="svg-label-text">葉綠體</text>
+                            <text x="82" y="266" class="svg-label-text">內質網</text>
+                            <text x="506" y="88" class="svg-label-text">粒線體</text>
+                            <text x="328" y="348" class="svg-label-text">高基氏體</text>
+                            <text x="518" y="264" class="svg-label-text">核糖體</text>
+                        ` : ''}
+                    </svg>
+                `;
+            }
+        }
+
+        // =========================================================
+        // 2. 分頁二：孟德爾遺傳棋盤格（單／雙性狀 + 1000 次模擬）
+        // =========================================================
+        const MONO_TRAITS = [
+            { id: 'height', label: '豌豆莖高（高莖 T / 矮莖 t）', dom: 'T', rec: 't', domName: '高莖', recName: '矮莖', hetName: '中等高度（示範中間型）' },
+            { id: 'seed_shape', label: '豌豆種子形狀（圓形 R / 皺皮 r）', dom: 'R', rec: 'r', domName: '圓形', recName: '皺皮', hetName: '微皺中間型' },
+            { id: 'flower', label: '紫茉莉花色（紅花 R / 白花 r）', dom: 'R', rec: 'r', domName: '紅花', recName: '白花', hetName: '粉紅花', defaultIncomplete: true },
+            { id: 'earlobe', label: '人類耳垂（分離 A / 緊貼 a）', dom: 'A', rec: 'a', domName: '耳垂分離', recName: '耳垂緊貼', hetName: '微分離中間型' }
+        ];
+
+        const mendelState = {
+            mode: 'mono',
+            monoP1: 'Het',
+            monoP2: 'Het',
+            simResults: null
+        };
+
+        function initMendel() {
+            const sel = document.getElementById('sel-mono-trait');
+            MONO_TRAITS.forEach(t => sel.add(new Option(t.label, t.id)));
+            sel.addEventListener('change', () => {
+                const trait = getCurrentTrait();
+                document.getElementById('chk-incomplete').checked = Boolean(trait.defaultIncomplete);
+                mendelState.simResults = null;
+                updateMendel();
+            });
+            renderMonoParentBars();
+            updateMendel();
+        }
+
+        function getCurrentTrait() {
+            const id = document.getElementById('sel-mono-trait').value;
+            return MONO_TRAITS.find(t => t.id === id) || MONO_TRAITS[0];
+        }
+
+        function setMendelMode(mode) {
+            mendelState.mode = mode;
+            mendelState.simResults = null;
+            document.getElementById('btn-mendel-mono').classList.toggle('active', mode === 'mono');
+            document.getElementById('btn-mendel-di').classList.toggle('active', mode === 'di');
+            document.getElementById('mendel-mono-controls').style.display = mode === 'mono' ? 'flex' : 'none';
+            document.getElementById('mendel-di-controls').style.display = mode === 'di' ? 'flex' : 'none';
+            updateMendel();
+        }
+
+        function renderMonoParentBars() {
+            const trait = getCurrentTrait();
+            const map = [
+                { key: 'HomDom', text: trait.dom + trait.dom },
+                { key: 'Het', text: trait.dom + trait.rec },
+                { key: 'HomRec', text: trait.rec + trait.rec }
+            ];
+
+            document.getElementById('mono-p1-bar').innerHTML = map.map(m =>
+                `<button type="button" class="btn-seg ${mendelState.monoP1 === m.key ? 'active' : ''}" onclick="setMonoParent(1, '${m.key}')">${m.text}</button>`
+            ).join('');
+            document.getElementById('mono-p2-bar').innerHTML = map.map(m =>
+                `<button type="button" class="btn-seg ${mendelState.monoP2 === m.key ? 'active' : ''}" onclick="setMonoParent(2, '${m.key}')">${m.text}</button>`
+            ).join('');
+        }
+
+        function setMonoParent(who, key) {
+            if (who === 1) mendelState.monoP1 = key;
+            else mendelState.monoP2 = key;
+            mendelState.simResults = null;
+            renderMonoParentBars();
+            updateMendel();
+        }
+
+        function setDihybridPreset(p1y, p1r, p2y, p2r) {
+            document.getElementById('di-p1-y').value = p1y;
+            document.getElementById('di-p1-r').value = p1r;
+            document.getElementById('di-p2-y').value = p2y;
+            document.getElementById('di-p2-r').value = p2r;
+            mendelState.simResults = null;
+            updateMendel();
+        }
+
+        function monoAlleles(key, trait) {
+            if (key === 'HomDom') return [trait.dom, trait.dom];
+            if (key === 'Het') return [trait.dom, trait.rec];
+            return [trait.rec, trait.rec];
+        }
+
+        function normalizePair(a, b, dom) {
+            if (a === dom && b === dom) return a + b;
+            if (a !== dom && b !== dom) return a + b;
+            return dom + (a === dom ? b : a);
+        }
+
+        function getDihybridGametes(yPair, rPair) {
+            return [
+                yPair[0] + rPair[0],
+                yPair[0] + rPair[1],
+                yPair[1] + rPair[0],
+                yPair[1] + rPair[1]
+            ];
+        }
+
+        function updateMendel() {
+            const simBox = document.getElementById('mendel-sim-box');
+            if (!mendelState.simResults) simBox.classList.remove('show');
+
+            if (mendelState.mode === 'mono') {
+                renderMonoParentBars();
+                const trait = getCurrentTrait();
+                const incomplete = document.getElementById('chk-incomplete').checked;
+                const g1 = monoAlleles(mendelState.monoP1, trait);
+                const g2 = monoAlleles(mendelState.monoP2, trait);
+
+                document.getElementById('mendel-board-title').textContent = '單性狀遺傳龐氏棋盤格（2×2）';
+                document.getElementById('mendel-cross-badge').textContent = `${g1.join('')} × ${g2.join('')}`;
+
+                const counts = { HomDom: 0, Het: 0, HomRec: 0 };
+                let tableHtml = `<table class="punnett-table"><thead><tr><th class="punnett-corner">親代2 \\ 親代1</th>`;
+                g1.forEach(a => tableHtml += `<th class="punnett-gamete">${a}</th>`);
+                tableHtml += `</tr></thead><tbody>`;
+
+                g2.forEach(b => {
+                    tableHtml += `<tr><th class="punnett-gamete">${b}</th>`;
+                    g1.forEach(a => {
+                        const geno = normalizePair(a, b, trait.dom);
+                        let cls = 'p-dom', pheno = trait.domName;
+                        if (geno === trait.dom + trait.dom) {
+                            counts.HomDom++;
+                            cls = 'p-dom';
+                            pheno = trait.domName;
+                        } else if (geno === trait.rec + trait.rec) {
+                            counts.HomRec++;
+                            cls = 'p-rec';
+                            pheno = trait.recName;
+                        } else {
+                            counts.Het++;
+                            cls = incomplete ? 'p-het' : 'p-dom';
+                            pheno = incomplete ? trait.hetName : trait.domName;
+                        }
+                        tableHtml += `<td class="punnett-cell ${cls}"><span class="punnett-geno">${geno}</span><span class="punnett-pheno">${pheno}</span></td>`;
+                    });
+                    tableHtml += `</tr>`;
+                });
+                tableHtml += `</tbody></table>`;
+                document.getElementById('mendel-table-wrap').innerHTML = tableHtml;
+
+                const genoRatio = reduceRatio([counts.HomDom, counts.Het, counts.HomRec]);
+                const phenoEntries = incomplete
+                    ? [
+                        { label: trait.domName, count: counts.HomDom, color: '#4f9b72' },
+                        { label: trait.hetName, count: counts.Het, color: '#c08b46' },
+                        { label: trait.recName, count: counts.HomRec, color: '#64748b' }
+                    ]
+                    : [
+                        { label: `${trait.domName}（顯性）`, count: counts.HomDom + counts.Het, color: '#4f9b72' },
+                        { label: `${trait.recName}（隱性）`, count: counts.HomRec, color: '#64748b' }
+                    ];
+
+                const phenoRatio = reduceRatio(phenoEntries.map(p => p.count));
+                const domPct = Math.round(((counts.HomDom + counts.Het) / 4) * 100);
+                const recPct = Math.round((counts.HomRec / 4) * 100);
+
+                document.getElementById('mendel-tele-grid').innerHTML = `
+                    <div class="tele-box"><span class="tele-label">基因型比例（${trait.dom}${trait.dom} : ${trait.dom}${trait.rec} : ${trait.rec}${trait.rec}）</span><span class="tele-val">${genoRatio}</span></div>
+                    <div class="tele-box"><span class="tele-label">表現型比例</span><span class="tele-val">${phenoRatio}</span></div>
+                    <div class="tele-box"><span class="tele-label">${incomplete ? '中間型機率' : '隱性機率'}</span><span class="tele-val">${incomplete ? Math.round((counts.Het / 4) * 100) : recPct}%</span></div>
+                `;
+
+                renderRatioBars('mendel-ratio-bars', phenoEntries, 4);
+                document.getElementById('mendel-note').textContent = incomplete
+                    ? `不完全顯性（中間型遺傳）下，異型合子（${trait.dom}${trait.rec}）同時呈現介於兩純種之間的性狀，因此子代基因型比例與表現型比例完全相同（${genoRatio}）。`
+                    : `依孟德爾分離律，親代產生配子時成對的等位基因彼此分離；此交配組合中，顯性性狀機率為 ${domPct}%，隱性性狀機率為 ${recPct}%。`;
+            } else {
+                const p1y = document.getElementById('di-p1-y').value;
+                const p1r = document.getElementById('di-p1-r').value;
+                const p2y = document.getElementById('di-p2-y').value;
+                const p2r = document.getElementById('di-p2-r').value;
+
+                const g1 = getDihybridGametes(p1y, p1r);
+                const g2 = getDihybridGametes(p2y, p2r);
+
+                document.getElementById('mendel-board-title').textContent = '雙性狀遺傳龐氏棋盤格（4×4）';
+                document.getElementById('mendel-cross-badge').textContent = `${p1y}${p1r} × ${p2y}${p2r}`;
+
+                const phenoCount = { yr: 0, ywr: 0, gr: 0, gwr: 0 };
+                const genoMap = new Map();
+
+                let tableHtml = `<table class="punnett-table size-4"><thead><tr><th class="punnett-corner">親代2 \\ 親代1</th>`;
+                g1.forEach(gm => tableHtml += `<th class="punnett-gamete">${gm}</th>`);
+                tableHtml += `</tr></thead><tbody>`;
+
+                g2.forEach(gm2 => {
+                    tableHtml += `<tr><th class="punnett-gamete">${gm2}</th>`;
+                    g1.forEach(gm1 => {
+                        const yG = normalizePair(gm1[0], gm2[0], 'Y');
+                        const rG = normalizePair(gm1[1], gm2[1], 'R');
+                        const fullG = yG + rG;
+                        genoMap.set(fullG, (genoMap.get(fullG) || 0) + 1);
+
+                        const isYellow = yG.includes('Y');
+                        const isRound = rG.includes('R');
+                        let cls = 'p-gwr', label = '綠皺';
+                        if (isYellow && isRound) { phenoCount.yr++; cls = 'p-yr'; label = '黃圓'; }
+                        else if (isYellow && !isRound) { phenoCount.ywr++; cls = 'p-ywr'; label = '黃皺'; }
+                        else if (!isYellow && isRound) { phenoCount.gr++; cls = 'p-gr'; label = '綠圓'; }
+                        else { phenoCount.gwr++; cls = 'p-gwr'; label = '綠皺'; }
+
+                        tableHtml += `<td class="punnett-cell ${cls}"><span class="punnett-geno">${fullG}</span><span class="punnett-pheno">${label}</span></td>`;
+                    });
+                    tableHtml += `</tr>`;
+                });
+                tableHtml += `</tbody></table>`;
+                document.getElementById('mendel-table-wrap').innerHTML = tableHtml;
+
+                const ratioStr = reduceRatio([phenoCount.yr, phenoCount.ywr, phenoCount.gr, phenoCount.gwr]);
+                document.getElementById('mendel-tele-grid').innerHTML = `
+                    <div class="tele-box"><span class="tele-label">表現型比（黃圓:黃皺:綠圓:綠皺）</span><span class="tele-val">${ratioStr}</span></div>
+                    <div class="tele-box"><span class="tele-label">基因型種類數</span><span class="tele-val">${genoMap.size} 種</span></div>
+                    <div class="tele-box"><span class="tele-label">雙顯性（黃圓）機率</span><span class="tele-val">${((phenoCount.yr / 16) * 100).toFixed(1)}%</span></div>
+                `;
+
+                renderRatioBars('mendel-ratio-bars', [
+                    { label: '黃色圓形（Y_R_）', count: phenoCount.yr, color: '#eab308' },
+                    { label: '黃色皺皮（Y_rr）', count: phenoCount.ywr, color: '#f97316' },
+                    { label: '綠色圓形（yyR_）', count: phenoCount.gr, color: '#4f9b72' },
+                    { label: '綠色皺皮（yyrr）', count: phenoCount.gwr, color: '#0b76d1' }
+                ], 16);
+
+                document.getElementById('mendel-note').textContent =
+                    '依孟德爾自由分配律，非同源染色體上的兩對獨立基因會自由組合至配子中。可點擊左側「雙雜合 9:3:3:1」或「試交 1:1:1:1」觀察經典實驗比例。';
+            }
+        }
+
+        function renderRatioBars(containerId, items, total) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = items.map(it => {
+                const pct = total > 0 ? (it.count / total) * 100 : 0;
+                return `
+                    <div class="ratio-bar-row">
+                        <div class="ratio-bar-meta">
+                            <span>${it.label}</span>
+                            <strong>${it.count} / ${total}（${pct.toFixed(1)}%）</strong>
+                        </div>
+                        <div class="ratio-track">
+                            <div class="ratio-fill" style="width:${pct.toFixed(1)}%; background:${it.color};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function runMendelSimulation(trials) {
+            const box = document.getElementById('mendel-sim-box');
+            const counts = new Map();
+
+            if (mendelState.mode === 'mono') {
+                const trait = getCurrentTrait();
+                const incomplete = document.getElementById('chk-incomplete').checked;
+                const g1 = monoAlleles(mendelState.monoP1, trait);
+                const g2 = monoAlleles(mendelState.monoP2, trait);
+
+                for (let i = 0; i < trials; i++) {
+                    const a = g1[Math.floor(Math.random() * 2)];
+                    const b = g2[Math.floor(Math.random() * 2)];
+                    const geno = normalizePair(a, b, trait.dom);
+                    let ph = trait.domName;
+                    if (geno === trait.rec + trait.rec) ph = trait.recName;
+                    else if (incomplete && geno !== trait.dom + trait.dom) ph = trait.hetName;
+                    counts.set(ph, (counts.get(ph) || 0) + 1);
+                }
+            } else {
+                const g1 = getDihybridGametes(document.getElementById('di-p1-y').value, document.getElementById('di-p1-r').value);
+                const g2 = getDihybridGametes(document.getElementById('di-p2-y').value, document.getElementById('di-p2-r').value);
+
+                for (let i = 0; i < trials; i++) {
+                    const gm1 = g1[Math.floor(Math.random() * 4)];
+                    const gm2 = g2[Math.floor(Math.random() * 4)];
+                    const yG = normalizePair(gm1[0], gm2[0], 'Y');
+                    const rG = normalizePair(gm1[1], gm2[1], 'R');
+                    const ph = `${yG.includes('Y') ? '黃' : '綠'}${rG.includes('R') ? '圓' : '皺'}`;
+                    counts.set(ph, (counts.get(ph) || 0) + 1);
+                }
+            }
+
+            mendelState.simResults = counts;
+            const summary = Array.from(counts.entries())
+                .map(([k, v]) => `<strong>${k}</strong>：${v} 隻（${((v / trials) * 100).toFixed(1)}%）`)
+                .join(' ｜ ');
+
+            box.innerHTML = `<strong style="color:var(--subject-dark);">隨機受精 ${trials} 次實際統計：</strong>${summary}`;
+            box.classList.add('show');
+        }
+
+        function resetMendelSimulation() {
+            mendelState.simResults = null;
+            document.getElementById('mendel-sim-box').classList.remove('show');
+        }
+
+        // =========================================================
+        // 3. 分頁三：ABO / Rh 血型遺傳與輸血相容
+        // =========================================================
+        const BLOOD_ALLELE_LABEL = { IA: 'Iᴬ', IB: 'Iᴮ', i: 'i' };
+        const BLOOD_GENO_TO_PHENO = {
+            IAIA: 'A', IAi: 'A', IBIB: 'B', IBi: 'B', IAIB: 'AB', ii: 'O'
+        };
+        const PHENO_TO_GENOS = {
+            A: ['IAIA', 'IAi'],
+            B: ['IBIB', 'IBi'],
+            AB: ['IAIB'],
+            O: ['ii']
+        };
+
+        const bloodState = {
+            mode: 'geno',
+            ph1: 'A',
+            ph2: 'B',
+            txRole: 'donor',
+            txType: 'O'
+        };
+
+        function initBlood() {
+            renderBloodPhenoBars();
+            updateBlood();
+            renderBloodCompatibility();
+        }
+
+        function splitBloodGeno(g) {
+            if (g === 'IAIA') return ['IA', 'IA'];
+            if (g === 'IAi') return ['IA', 'i'];
+            if (g === 'IBIB') return ['IB', 'IB'];
+            if (g === 'IBi') return ['IB', 'i'];
+            if (g === 'IAIB') return ['IA', 'IB'];
+            return ['i', 'i'];
+        }
+
+        function combineBloodAlleles(a, b) {
+            const rank = { IA: 1, IB: 2, i: 3 };
+            const pair = [a, b].sort((x, y) => rank[x] - rank[y]);
+            return pair.join('');
+        }
+
+        function formatBloodGeno(g) {
+            return g.replace(/IA/g, 'Iᴬ').replace(/IB/g, 'Iᴮ');
+        }
+
+        function setBloodMode(mode) {
+            bloodState.mode = mode;
+            document.getElementById('btn-blood-geno').classList.toggle('active', mode === 'geno');
+            document.getElementById('btn-blood-pheno').classList.toggle('active', mode === 'pheno');
+            document.getElementById('blood-geno-controls').style.display = mode === 'geno' ? 'flex' : 'none';
+            document.getElementById('blood-pheno-controls').style.display = mode === 'pheno' ? 'flex' : 'none';
+            updateBlood();
+        }
+
+        function renderBloodPhenoBars() {
+            const types = ['A', 'B', 'AB', 'O'];
+            document.getElementById('blood-ph1-bar').innerHTML = types.map(t =>
+                `<button type="button" class="btn-seg ${bloodState.ph1 === t ? 'active' : ''}" onclick="setBloodPhenoParent(1, '${t}')">${t}</button>`
+            ).join('');
+            document.getElementById('blood-ph2-bar').innerHTML = types.map(t =>
+                `<button type="button" class="btn-seg ${bloodState.ph2 === t ? 'active' : ''}" onclick="setBloodPhenoParent(2, '${t}')">${t}</button>`
+            ).join('');
+        }
+
+        function setBloodPhenoParent(who, type) {
+            if (who === 1) bloodState.ph1 = type;
+            else bloodState.ph2 = type;
+            renderBloodPhenoBars();
+            updateBlood();
+        }
+
+        function updateBlood() {
+            const includeRh = document.getElementById('chk-rh').checked;
+            document.getElementById('rh-controls').style.display = includeRh ? 'grid' : 'none';
+
+            let rhPosProb = 1;
+            if (includeRh) {
+                const rp1 = document.getElementById('sel-rh-p1').value;
+                const rp2 = document.getElementById('sel-rh-p2').value;
+                let pos = 0;
+                for (const a of rp1) for (const b of rp2) if (a === 'D' || b === 'D') pos++;
+                rhPosProb = pos / 4;
+            }
+
+            if (bloodState.mode === 'geno') {
+                document.getElementById('blood-table-wrap').style.display = 'block';
+                document.getElementById('blood-pheno-reverse-box').style.display = 'none';
+
+                const p1 = document.getElementById('sel-b-p1').value;
+                const p2 = document.getElementById('sel-b-p2').value;
+                const g1 = splitBloodGeno(p1);
+                const g2 = splitBloodGeno(p2);
+
+                document.getElementById('blood-board-title').textContent = 'ABO 血型複等位基因棋盤格';
+                document.getElementById('blood-cross-badge').textContent = `${formatBloodGeno(p1)} × ${formatBloodGeno(p2)}`;
+
+                const counts = { A: 0, B: 0, AB: 0, O: 0 };
+                let html = `<table class="punnett-table"><thead><tr><th class="punnett-corner">親代2 \\ 親代1</th>`;
+                g1.forEach(a => html += `<th class="punnett-gamete">${BLOOD_ALLELE_LABEL[a]}</th>`);
+                html += `</tr></thead><tbody>`;
+
+                g2.forEach(b => {
+                    html += `<tr><th class="punnett-gamete">${BLOOD_ALLELE_LABEL[b]}</th>`;
+                    g1.forEach(a => {
+                        const geno = combineBloodAlleles(a, b);
+                        const ph = BLOOD_GENO_TO_PHENO[geno];
+                        counts[ph]++;
+                        html += `<td class="punnett-cell blood-${ph.toLowerCase()}"><span class="punnett-geno">${formatBloodGeno(geno)}</span><span class="punnett-pheno">${ph} 型</span></td>`;
+                    });
+                    html += `</tr>`;
+                });
+                html += `</tbody></table>`;
+                document.getElementById('blood-table-wrap').innerHTML = html;
+
+                const bars = includeRh
+                    ? [
+                        { label: 'A+ 型', count: +(counts.A * rhPosProb).toFixed(2), color: '#d16a5d' },
+                        { label: 'A- 型', count: +(counts.A * (1 - rhPosProb)).toFixed(2), color: '#f2a79e' },
+                        { label: 'B+ 型', count: +(counts.B * rhPosProb).toFixed(2), color: '#0b76d1' },
+                        { label: 'B- 型', count: +(counts.B * (1 - rhPosProb)).toFixed(2), color: '#7cb8eb' },
+                        { label: 'AB+ 型', count: +(counts.AB * rhPosProb).toFixed(2), color: '#7962a8' },
+                        { label: 'AB- 型', count: +(counts.AB * (1 - rhPosProb)).toFixed(2), color: '#b5a2d6' },
+                        { label: 'O+ 型', count: +(counts.O * rhPosProb).toFixed(2), color: '#4f9b72' },
+                        { label: 'O- 型', count: +(counts.O * (1 - rhPosProb)).toFixed(2), color: '#9cd1b3' }
+                    ].filter(x => x.count > 0)
+                    : [
+                        { label: 'A 型', count: counts.A, color: '#d16a5d' },
+                        { label: 'B 型', count: counts.B, color: '#0b76d1' },
+                        { label: 'AB 型', count: counts.AB, color: '#7962a8' },
+                        { label: 'O 型', count: counts.O, color: '#4f9b72' }
+                    ];
+                renderRatioBars('blood-ratio-bars', bars, 4);
+            } else {
+                document.getElementById('blood-table-wrap').style.display = 'none';
+                const revBox = document.getElementById('blood-pheno-reverse-box');
+                revBox.style.display = 'block';
+
+                const gList1 = PHENO_TO_GENOS[bloodState.ph1];
+                const gList2 = PHENO_TO_GENOS[bloodState.ph2];
+                const possible = new Set();
+                const comboRows = [];
+
+                gList1.forEach(p1 => {
+                    gList2.forEach(p2 => {
+                        const a1 = splitBloodGeno(p1);
+                        const a2 = splitBloodGeno(p2);
+                        const subPh = new Set();
+                        for (const x of a1) for (const y of a2) {
+                            const ph = BLOOD_GENO_TO_PHENO[combineBloodAlleles(x, y)];
+                            subPh.add(ph);
+                            possible.add(ph);
+                        }
+                        comboRows.push(`<tr><td>${formatBloodGeno(p1)} × ${formatBloodGeno(p2)}</td><td>${Array.from(subPh).sort().join('、')} 型</td></tr>`);
+                    });
+                });
+
+                document.getElementById('blood-board-title').textContent = '僅知表現血型之子代可能性反推';
+                document.getElementById('blood-cross-badge').textContent = `${bloodState.ph1} 型 × ${bloodState.ph2} 型`;
+
+                const allTypes = ['A', 'B', 'AB', 'O'];
+                const impossible = allTypes.filter(t => !possible.has(t));
+
+                revBox.innerHTML = `
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="reverse-union-pills">
+                            <span style="font-size:13px; font-weight:800; color:var(--color-text-secondary); align-self:center;">可能生出：</span>
+                            ${allTypes.filter(t => possible.has(t)).map(t => `<span class="badge-tag badge-green">${t} 型</span>`).join('')}
+                            <span style="font-size:13px; font-weight:800; color:var(--color-text-secondary); align-self:center; margin-left:8px;">不可能出現：</span>
+                            ${impossible.length ? impossible.map(t => `<span class="badge-tag badge-red">${t} 型</span>`).join('') : '<span class="badge-tag badge-gray">無（四種皆可能）</span>'}
+                        </div>
+                        <div class="table-wrap">
+                            <table class="bio-table">
+                                <thead><tr><th>可能的親代基因型組合</th><th>對應可生出之子代血型</th></tr></thead>
+                                <tbody>${comboRows.join('')}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('blood-ratio-bars').innerHTML = `
+                    <div class="bio-note" style="border-left-color:var(--accent-blue);">
+                        當只知道父母表現血型而不確定是否帶有隱性 <strong>i</strong> 基因時，必須將所有可能的基因型組合一併展開，才能判斷子代「可能」與「不可能」出現的血型。
+                    </div>
+                `;
+            }
+        }
+
+        const TX_COMPAT = {
+            O:  { canDonate: ['O', 'A', 'B', 'AB'], canReceive: ['O'], desc: '紅血球表面無 A、B 抗原，但血漿同時含有抗 A 與抗 B 抗體。' },
+            A:  { canDonate: ['A', 'AB'], canReceive: ['O', 'A'], desc: '紅血球表面具 A 抗原，血漿含抗 B 抗體，不可接受含 B 抗原的血球。' },
+            B:  { canDonate: ['B', 'AB'], canReceive: ['O', 'B'], desc: '紅血球表面具 B 抗原，血漿含抗 A 抗體，不可接受含 A 抗原的血球。' },
+            AB: { canDonate: ['AB'], canReceive: ['O', 'A', 'B', 'AB'], desc: '紅血球同時具 A、B 抗原，血漿中無抗 A 與抗 B 抗體。' }
+        };
+
+        function setTxRole(role) {
+            bloodState.txRole = role;
+            document.getElementById('btn-tx-donor').classList.toggle('active', role === 'donor');
+            document.getElementById('btn-tx-recipient').classList.toggle('active', role === 'recipient');
+            renderBloodCompatibility();
+        }
+
+        function selectTxBloodType(type) {
+            bloodState.txType = type;
+            renderBloodCompatibility();
+        }
+
+        function renderBloodCompatibility() {
+            const types = ['A', 'B', 'AB', 'O'];
+            const info = TX_COMPAT[bloodState.txType];
+            const okList = bloodState.txRole === 'donor' ? info.canDonate : info.canReceive;
+
+            document.getElementById('blood-compat-grid').innerHTML = types.map(t => {
+                const isSelected = t === bloodState.txType;
+                const isOk = okList.includes(t);
+                const cls = isSelected ? 'active' : (isOk ? 'compatible' : 'incompatible');
+                const subText = isSelected
+                    ? (bloodState.txRole === 'donor' ? '目前捐血者' : '目前受血者')
+                    : (isOk ? (bloodState.txRole === 'donor' ? '可捐血給此型' : '可接受此型血') : '產生凝集反應');
+                return `
+                    <button type="button" class="blood-type-btn ${cls}" onclick="selectTxBloodType('${t}')">
+                        <strong>${t}</strong>
+                        <small>${subText}</small>
+                    </button>
+                `;
+            }).join('');
+
+            const roleAction = bloodState.txRole === 'donor'
+                ? `可捐出紅血球給 <strong>${info.canDonate.join('、')}</strong> 型`
+                : `可接受來自 <strong>${info.canReceive.join('、')}</strong> 型的紅血球`;
+            document.getElementById('blood-compat-summary').innerHTML =
+                `<strong>${bloodState.txType} 型</strong>：${info.desc}理論上${roleAction}。<span style="color:var(--color-text-muted);">（臨床醫療實務皆優先採同型輸血並完成交叉比對試驗。）</span>`;
+        }
+
+        // =========================================================
+        // 4. 分頁四：DNA 轉錄轉譯與點突變模擬
+        // =========================================================
+        const CODON_TABLE = {
+            UUU:'Phe', UUC:'Phe', UUA:'Leu', UUG:'Leu',
+            CUU:'Leu', CUC:'Leu', CUA:'Leu', CUG:'Leu',
+            AUU:'Ile', AUC:'Ile', AUA:'Ile', AUG:'Met',
+            GUU:'Val', GUC:'Val', GUA:'Val', GUG:'Val',
+            UCU:'Ser', UCC:'Ser', UCA:'Ser', UCG:'Ser',
+            CCU:'Pro', CCC:'Pro', CCA:'Pro', CCG:'Pro',
+            ACU:'Thr', ACC:'Thr', ACA:'Thr', ACG:'Thr',
+            GCU:'Ala', GCC:'Ala', GCA:'Ala', GCG:'Ala',
+            UAU:'Tyr', UAC:'Tyr', UAA:'Stop', UAG:'Stop',
+            CAU:'His', CAC:'His', CAA:'Gln', CAG:'Gln',
+            AAU:'Asn', AAC:'Asn', AAA:'Lys', AAG:'Lys',
+            GAU:'Asp', GAC:'Asp', GAA:'Glu', GAG:'Glu',
+            UGU:'Cys', UGC:'Cys', UGA:'Stop', UGG:'Trp',
+            CGU:'Arg', CGC:'Arg', CGA:'Arg', CGG:'Arg',
+            AGU:'Ser', AGC:'Ser', AGA:'Arg', AGG:'Arg',
+            GGU:'Gly', GGC:'Gly', GGA:'Gly', GGG:'Gly'
+        };
+
+        const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
+        const COMP_RNA = { A: 'U', T: 'A', C: 'G', G: 'C' };
+        const BASE_CYCLE = ['A', 'T', 'C', 'G'];
+
+        const dnaState = {
+            originalSeq: 'TACGCATTTCCAACT',
+            currentSeq: 'TACGCATTTCCAACT'
+        };
+
+        function initDna() {
+            renderDnaLab();
+            document.getElementById('inp-dna-seq').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') applyDnaInput();
+            });
+        }
+
+        function setDnaPreset(seq) {
+            document.getElementById('inp-dna-seq').value = seq;
+            applyDnaInput();
+        }
+
+        function applyDnaInput() {
+            const raw = document.getElementById('inp-dna-seq').value.toUpperCase().replace(/\s+/g, '');
+            const errEl = document.getElementById('dna-error');
+
+            if (!raw || raw.length < 3) {
+                errEl.textContent = '請至少輸入 3 個鹼基以組成一組密碼子。';
+                errEl.classList.add('show');
+                return;
+            }
+            if (/[^ATCG]/.test(raw)) {
+                errEl.textContent = 'DNA 序列僅能包含 A、T、C、G 四種含氮鹼基。';
+                errEl.classList.add('show');
+                return;
+            }
+            errEl.classList.remove('show');
+            dnaState.originalSeq = raw;
+            dnaState.currentSeq = raw;
+            renderDnaLab();
+        }
+
+        function resetDnaMutations() {
+            dnaState.currentSeq = dnaState.originalSeq;
+            renderDnaLab();
+        }
+
+        function cycleBaseAt(index) {
+            const cur = dnaState.currentSeq[index];
+            const next = BASE_CYCLE[(BASE_CYCLE.indexOf(cur) + 1) % 4];
+            dnaState.currentSeq =
+                dnaState.currentSeq.slice(0, index) + next + dnaState.currentSeq.slice(index + 1);
+            renderDnaLab();
+        }
+
+        function transcribeCodon(dnaTriplet) {
+            return dnaTriplet.split('').map(b => COMP_RNA[b] || '').join('');
+        }
+
+        function renderDnaLab() {
+            const seq = dnaState.currentSeq;
+            const orig = dnaState.originalSeq;
+            const codonCount = Math.floor(seq.length / 3);
+            const rowEl = document.getElementById('codon-row');
+            const mutSummary = [];
+
+            let cardsHtml = '';
+            for (let c = 0; c < codonCount; c++) {
+                const start = c * 3;
+                const dnaTri = seq.slice(start, start + 3);
+                const origTri = orig.slice(start, start + 3);
+                const rnaTri = transcribeCodon(dnaTri);
+                const origRna = transcribeCodon(origTri);
+                const aa = CODON_TABLE[rnaTri] || '---';
+                const origAa = CODON_TABLE[origRna] || '---';
+
+                const isCodonMut = dnaTri !== origTri;
+                if (isCodonMut) {
+                    let kind = '錯義突變 (Missense)';
+                    if (aa === origAa) kind = '同義突變 / 沉默突變 (Silent)';
+                    else if (aa === 'Stop') kind = '無義突變 (Nonsense)';
+                    mutSummary.push(`第 ${c + 1} 組密碼子：${origRna}(${origAa}) → ${rnaTri}(${aa})，屬於 ${kind}`);
+                }
+
+                const aaCls = aa === 'Stop' ? 'aa-box stop' : (rnaTri === 'AUG' ? 'aa-box start' : 'aa-box');
+                const aaText = aa === 'Stop' ? 'Stop (終止)' : (rnaTri === 'AUG' ? 'Met (起始)' : aa);
+
+                cardsHtml += `
+                    <div class="codon-card ${isCodonMut ? 'mutated' : ''}">
+                        <div class="codon-head"><span>密碼子 #${c + 1}</span><span>${isCodonMut ? '已突變' : '原始'}</span></div>
+                        <div class="strand-mini-label">DNA 模板股 (3'→5')</div>
+                        <div class="base-triple-row">
+                            ${[0, 1, 2].map(k => {
+                                const b = dnaTri[k];
+                                return `<button type="button" class="base-btn base-${b}" onclick="cycleBaseAt(${start + k})" title="點擊替換鹼基模擬點突變">${b}</button>`;
+                            }).join('')}
+                        </div>
+                        <div class="base-triple-row">
+                            ${[0, 1, 2].map(k => `<span class="bond-dots">${(dnaTri[k] === 'A' || dnaTri[k] === 'T') ? '||' : '|||'}</span>`).join('')}
+                        </div>
+                        <div class="base-triple-row">
+                            ${[0, 1, 2].map(k => {
+                                const cb = COMP_DNA[dnaTri[k]];
+                                return `<span class="base-chip base-${cb}">${cb}</span>`;
+                            }).join('')}
+                        </div>
+                        <div class="strand-mini-label">互補 DNA (5'→3')</div>
+                        <div class="base-triple-row" style="margin-top:2px;">
+                            ${[0, 1, 2].map(k => {
+                                const rb = rnaTri[k];
+                                return `<span class="base-chip base-${rb}">${rb}</span>`;
+                            }).join('')}
+                        </div>
+                        <div class="strand-mini-label">mRNA (5'→3')</div>
+                        <div class="${aaCls}">${aaText}</div>
+                    </div>
+                `;
+            }
+
+            rowEl.innerHTML = cardsHtml;
+
+            // 點突變分析橫幅
+            const banner = document.getElementById('mutation-banner');
+            if (mutSummary.length > 0) {
+                banner.classList.add('has-mut');
+                banner.innerHTML = `<div><strong>偵測到點突變：</strong>${escapeHtml(mutSummary.join('；'))}</div>`;
+            } else {
+                banner.classList.remove('has-mut');
+                banner.textContent = '目前與原始序列完全一致。點擊任一模板股鹼基即可觀察同義、錯義或無義突變。';
+            }
+
+            // 雙股 DNA 查卡夫比例統計
+            const counts = { A: 0, T: 0, C: 0, G: 0 };
+            for (const b of seq) {
+                counts[b]++;
+                counts[COMP_DNA[b]]++;
+            }
+            const total = seq.length * 2;
+            const pct = x => total > 0 ? ((x / total) * 100).toFixed(1) : '0.0';
+            const gcPct = total > 0 ? (((counts.G + counts.C) / total) * 100).toFixed(1) : '0.0';
+
+            document.getElementById('dna-ratio-grid').innerHTML = `
+                <div class="tele-box"><span class="tele-label">腺嘌呤 A</span><span class="tele-val">${pct(counts.A)}%</span></div>
+                <div class="tele-box"><span class="tele-label">胸腺嘧啶 T</span><span class="tele-val">${pct(counts.T)}%</span></div>
+                <div class="tele-box"><span class="tele-label">胞嘧啶 C</span><span class="tele-val">${pct(counts.C)}%</span></div>
+                <div class="tele-box"><span class="tele-label">鳥糞嘌呤 G</span><span class="tele-val">${pct(counts.G)}%</span></div>
+                <div class="tele-box"><span class="tele-label">GC 含量</span><span class="tele-val">${gcPct}%</span></div>
+            `;
+        }
+
+        // =========================================================
+        // 初始化全部模組
+        // =========================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderOrganelleList();
+            renderCellDiagram();
+            renderOrganelleDetail();
+            initMendel();
+            initBlood();
+            initDna();
+        });
+    </script>
+</body>
+</html>

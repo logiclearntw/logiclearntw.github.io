@@ -318,8 +318,8 @@
             position: absolute;
             right: 16px;
             bottom: 16px;
-            width: 152px;
-            height: 152px;
+            width: 158px;
+            height: 158px;
             border-radius: 50%;
             background: #02040a;
             border: 2px solid rgba(237, 215, 183, 0.75);
@@ -347,6 +347,7 @@
             font-weight: 750;
             padding: 2px 8px;
             border-radius: 999px;
+            white-space: nowrap;
         }
 
         .ray-hint-tag {
@@ -454,8 +455,8 @@
         @media (max-width: 650px) {
             .page-container { padding: 14px 14px 80px; }
             .space-canvas-wrap { height: 340px; }
-            .earth-pip-box { width: 112px; height: 112px; right: 10px; bottom: 10px; }
-            .pip-caption { font-size: 9.5px; }
+            .earth-pip-box { width: 118px; height: 118px; right: 10px; bottom: 10px; }
+            .pip-caption { font-size: 9.5px; bottom: 6px; }
             .ctrl-card, .telemetry-card { padding: 18px 16px; }
         }
     </style>
@@ -611,7 +612,6 @@
                         <div class="ray-hint-tag" id="ray-hint-tag">太陽光從右側 (+X) 照入</div>
                         <div id="astro-3d-root"></div>
 
-                        <!-- 月相模式子母畫面 -->
                         <div class="earth-pip-box" id="earth-pip-box">
                             <canvas id="mini-moon-canvas"></canvas>
                             <span class="pip-caption">地球觀測者視角</span>
@@ -633,131 +633,245 @@
     <script src="../js/components.js" defer></script>
     <script>
         // =========================================================
-        // 程序化高畫質 Canvas 星體貼圖生成器（零外部圖片依賴）
+        // 3D 球面無縫程序化貼圖引擎（徹底消除 u=0/1 接縫與極區拉伸）
         // =========================================================
-        function makeCanvasTex(w, h, drawFn) {
+        function hash3(x, y, z) {
+            const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453123;
+            return h - Math.floor(h);
+        }
+
+        function valueNoise3(x, y, z) {
+            const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+            const fx = x - ix, fy = y - iy, fz = z - iz;
+            const ux = fx * fx * (3 - 2 * fx);
+            const uy = fy * fy * (3 - 2 * fy);
+            const uz = fz * fz * (3 - 2 * fz);
+
+            const n000 = hash3(ix, iy, iz);
+            const n100 = hash3(ix + 1, iy, iz);
+            const n010 = hash3(ix, iy + 1, iz);
+            const n110 = hash3(ix + 1, iy + 1, iz);
+            const n001 = hash3(ix, iy, iz + 1);
+            const n101 = hash3(ix + 1, iy, iz + 1);
+            const n011 = hash3(ix, iy + 1, iz + 1);
+            const n111 = hash3(ix + 1, iy + 1, iz + 1);
+
+            const nx00 = n000 + (n100 - n000) * ux;
+            const nx10 = n010 + (n110 - n010) * ux;
+            const nx01 = n001 + (n101 - n001) * ux;
+            const nx11 = n011 + (n111 - n011) * ux;
+
+            const nxy0 = nx00 + (nx10 - nx00) * uy;
+            const nxy1 = nx01 + (nx11 - nx01) * uy;
+            return nxy0 + (nxy1 - nxy0) * uz;
+        }
+
+        function fbm3(x, y, z, octaves = 4) {
+            let sum = 0, amp = 0.5, freq = 1, norm = 0;
+            for (let i = 0; i < octaves; i++) {
+                sum += valueNoise3(x * freq, y * freq, z * freq) * amp;
+                norm += amp;
+                amp *= 0.5;
+                freq *= 2.05;
+            }
+            return sum / norm;
+        }
+
+        function buildSeamlessSphereTexture(w, h, pixelFn) {
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
             const ctx = c.getContext('2d');
-            drawFn(ctx, w, h);
+            const img = ctx.createImageData(w, h);
+            const data = img.data;
+
+            for (let py = 0; py < h; py++) {
+                const v = (py + 0.5) / h;
+                const phi = (0.5 - v) * Math.PI; // +PI/2 (北極) -> -PI/2 (南極)
+                const cosPhi = Math.cos(phi);
+                const sinPhi = Math.sin(phi);
+
+                for (let px = 0; px < w; px++) {
+                    const u = (px + 0.5) / w;
+                    const theta = u * Math.PI * 2;
+                    const nx = cosPhi * Math.cos(theta);
+                    const ny = sinPhi;
+                    const nz = cosPhi * Math.sin(theta);
+
+                    const [r, g, b] = pixelFn(nx, ny, nz);
+                    const idx = (py * w + px) * 4;
+                    data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+                    data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+                    data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+                    data[idx + 3] = 255;
+                }
+            }
+            ctx.putImageData(img, 0, 0);
+
             const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
             tex.needsUpdate = true;
             return tex;
         }
 
         function createSunTexture() {
-            return makeCanvasTex(512, 256, (ctx, w, h) => {
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#fb923c');
-                grad.addColorStop(0.5, '#facc15');
-                grad.addColorStop(1, '#ea580c');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-                for (let i = 0; i < 600; i++) {
-                    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,220,0.22)' : 'rgba(194,65,12,0.2)';
-                    ctx.beginPath();
-                    ctx.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 9, 0, Math.PI * 2);
-                    ctx.fill();
-                }
+            return buildSeamlessSphereTexture(256, 128, (nx, ny, nz) => {
+                const n = fbm3(nx * 5.5 + 3, ny * 5.5, nz * 5.5 + 7, 4);
+                const spot = fbm3(nx * 2.8 + 11, ny * 2.8 - 2, nz * 2.8, 3);
+                const t = Math.max(0, Math.min(1, n * 0.9 + (spot > 0.68 ? -0.35 : 0.08)));
+                return [
+                    235 + t * 20,
+                    115 + t * 125,
+                    18 + Math.pow(t, 2) * 145
+                ];
             });
         }
 
         function createEarthTexture() {
-            return makeCanvasTex(512, 256, (ctx, w, h) => {
-                ctx.fillStyle = '#1d4ed8';
-                ctx.fillRect(0, 0, w, h);
+            return buildSeamlessSphereTexture(384, 192, (nx, ny, nz) => {
+                const absLat = Math.abs(ny);
+                const elev = fbm3(nx * 2.3 + 4.1, ny * 2.3 + 1.3, nz * 2.3 + 2.7, 5);
+                const clouds = fbm3(nx * 3.8 - 5.2, ny * 5.0 + 3.1, nz * 3.8 + 8.4, 4);
 
-                // 大陸板塊色塊
-                const continents = [
-                    [95, 78, 52, 34], [125, 145, 36, 52], [250, 72, 68, 38],
-                    [275, 128, 42, 48], [360, 82, 74, 44], [405, 165, 36, 26]
-                ];
-                continents.forEach(([cx, cy, rx, ry]) => {
-                    ctx.fillStyle = '#3b8760';
-                    ctx.beginPath();
-                    ctx.ellipse(cx, cy, rx, ry, 0.25, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#65a30d';
-                    ctx.beginPath();
-                    ctx.ellipse(cx - 6, cy - 4, rx * 0.55, ry * 0.55, -0.2, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-
-                // 極地冰冠
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(0, 0, w, 16);
-                ctx.fillRect(0, h - 16, w, 16);
-
-                // 稀薄雲層紋理
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-                for (let i = 0; i < 45; i++) {
-                    ctx.beginPath();
-                    ctx.ellipse(Math.random() * w, 24 + Math.random() * (h - 48), 16 + Math.random() * 28, 3 + Math.random() * 5, 0, 0, Math.PI * 2);
-                    ctx.fill();
+                let r, g, b;
+                if (absLat > 0.84 + (elev - 0.5) * 0.14) {
+                    // 極地冰冠
+                    r = 238; g = 244; b = 250;
+                } else if (elev > 0.515) {
+                    // 陸地：綠地、內陸高原與沙漠
+                    const hNorm = Math.min(1, (elev - 0.515) / 0.25);
+                    if (hNorm < 0.45) {
+                        r = 56 + hNorm * 90;
+                        g = 132 + hNorm * 45;
+                        b = 76 - hNorm * 10;
+                    } else if (hNorm < 0.78) {
+                        const dt = (hNorm - 0.45) / 0.33;
+                        r = 100 + dt * 95;
+                        g = 152 + dt * 16;
+                        b = 72 + dt * 32;
+                    } else {
+                        r = 160; g = 148; b = 132;
+                    }
+                } else {
+                    // 海洋深淺層次
+                    const dNorm = Math.max(0, elev / 0.515);
+                    r = 18 + dNorm * 28;
+                    g = 58 + dNorm * 78;
+                    b = 136 + dNorm * 82;
                 }
+
+                // 疊加柔順無縫雲層
+                if (clouds > 0.59) {
+                    const cAlpha = Math.min(0.68, (clouds - 0.59) * 3.2);
+                    r = r + (248 - r) * cAlpha;
+                    g = g + (250 - g) * cAlpha;
+                    b = b + (255 - b) * cAlpha;
+                }
+                return [r, g, b];
             });
         }
 
         function createMoonTexture() {
-            return makeCanvasTex(512, 256, (ctx, w, h) => {
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(0, 0, w, h);
+            // 預先在單位球面上產生 58 個大圓距離無縫隕石坑（無任何邊界切痕）
+            const craters = [];
+            for (let i = 0; i < 58; i++) {
+                const u = hash3(i * 1.13, 2.71, 5.19);
+                const v = hash3(i * 3.41, 8.13, 1.37);
+                const theta = u * Math.PI * 2;
+                const phi = Math.acos(2 * v - 1) - Math.PI / 2;
+                craters.push({
+                    x: Math.cos(phi) * Math.cos(theta),
+                    y: Math.sin(phi),
+                    z: Math.cos(phi) * Math.sin(theta),
+                    radius: 0.055 + hash3(i, 9.2, 4.4) * 0.14
+                });
+            }
 
-                // 月海暗區
-                ctx.fillStyle = '#94a3b8';
-                for (let i = 0; i < 18; i++) {
-                    ctx.beginPath();
-                    ctx.ellipse(Math.random() * w, Math.random() * h, 18 + Math.random() * 40, 12 + Math.random() * 25, Math.random(), 0, Math.PI * 2);
-                    ctx.fill();
+            return buildSeamlessSphereTexture(384, 192, (nx, ny, nz) => {
+                // 大尺度月海（暗玄武岩區）＋高地細紋
+                const maria = fbm3(nx * 1.9 + 1.5, ny * 1.9 - 0.8, nz * 1.9 + 3.2, 4);
+                const detail = fbm3(nx * 9.0 - 2.1, ny * 9.0 + 4.3, nz * 9.0 - 1.7, 3);
+
+                let shade = maria < 0.49
+                    ? 104 + (maria / 0.49) * 46
+                    : 162 + ((maria - 0.49) / 0.51) * 56;
+                shade += (detail - 0.5) * 32;
+
+                // 球面大圓距離疊加隕石坑（凹底微暗、邊緣環亮）
+                for (let i = 0; i < craters.length; i++) {
+                    const c = craters[i];
+                    const dot = nx * c.x + ny * c.y + nz * c.z;
+                    if (dot > 0.9) {
+                        const dist = Math.acos(Math.min(1, dot));
+                        if (dist < c.radius) {
+                            const rNorm = dist / c.radius;
+                            if (rNorm < 0.78) {
+                                shade -= (1 - rNorm * rNorm) * 26;
+                            } else {
+                                const rim = 1 - Math.abs((rNorm - 0.89) / 0.11);
+                                shade += Math.max(0, rim) * 18;
+                            }
+                        }
+                    }
                 }
 
-                // 隕石坑
-                for (let i = 0; i < 95; i++) {
-                    const x = Math.random() * w;
-                    const y = Math.random() * h;
-                    const r = 2 + Math.random() * 9;
-                    ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
-                    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-                    ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
-                    ctx.lineWidth = 1;
-                    ctx.stroke();
-                }
+                // 中性冷灰月岩色調
+                return [shade, shade * 0.99, shade * 0.97];
             });
         }
 
-        function createBandedTexture(palette, withSpot = false) {
-            return makeCanvasTex(512, 256, (ctx, w, h) => {
-                const bandH = h / palette.length;
-                palette.forEach((col, i) => {
-                    ctx.fillStyle = col;
-                    ctx.fillRect(0, i * bandH, w, bandH + 2);
-                });
-                for (let i = 0; i < 60; i++) {
-                    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-                    ctx.fillRect(0, Math.random() * h, w, 1 + Math.random() * 3);
+        function createPlanetNoiseTexture(palette, isBanded = true, withSpot = false) {
+            return buildSeamlessSphereTexture(256, 128, (nx, ny, nz) => {
+                const n = fbm3(nx * 3.5 + 2.0, ny * (isBanded ? 1.5 : 3.5), nz * 3.5 - 1.2, 4);
+                let t;
+                if (isBanded) {
+                    const latShift = (ny + 1) * 0.5;
+                    const wave = latShift * (palette.length - 1) + (n - 0.5) * 0.85;
+                    t = Math.max(0, Math.min(palette.length - 1.001, wave));
+                } else {
+                    t = Math.max(0, Math.min(palette.length - 1.001, n * (palette.length - 1)));
                 }
+                const i0 = Math.floor(t);
+                const frac = t - i0;
+                const c0 = palette[i0];
+                const c1 = palette[i0 + 1];
+                let r = c0[0] + (c1[0] - c0[0]) * frac;
+                let g = c0[1] + (c1[1] - c0[1]) * frac;
+                let b = c0[2] + (c1[2] - c0[2]) * frac;
+
                 if (withSpot) {
-                    ctx.fillStyle = '#c2410c';
-                    ctx.beginPath();
-                    ctx.ellipse(w * 0.65, h * 0.62, 24, 14, 0, 0, Math.PI * 2);
-                    ctx.fill();
+                    // 木星大紅斑（3D 球面位置無縫繪製）
+                    const dx = (nx - 0.65);
+                    const dy = (ny + 0.25) * 1.9;
+                    const dz = (nz - 0.72);
+                    const d = dx * dx + dy * dy + dz * dz;
+                    if (d < 0.032) {
+                        const sa = Math.pow(1 - d / 0.032, 0.8) * 0.85;
+                        r = r + (196 - r) * sa;
+                        g = g + (76 - g) * sa;
+                        b = b + (48 - b) * sa;
+                    }
                 }
+                return [r, g, b];
             });
         }
 
         function createSaturnRingTexture() {
-            return makeCanvasTex(256, 32, (ctx, w, h) => {
-                const g = ctx.createLinearGradient(0, 0, w, 0);
-                g.addColorStop(0.0, 'rgba(253, 224, 71, 0)');
-                g.addColorStop(0.15, 'rgba(217, 179, 130, 0.55)');
-                g.addColorStop(0.45, 'rgba(253, 230, 138, 0.85)');
-                g.addColorStop(0.55, 'rgba(120, 100, 80, 0.15)'); // 卡西尼縫
-                g.addColorStop(0.85, 'rgba(234, 199, 148, 0.72)');
-                g.addColorStop(1.0, 'rgba(253, 224, 71, 0)');
-                ctx.fillStyle = g;
-                ctx.fillRect(0, 0, w, h);
-            });
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 16;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 256, 0);
+            g.addColorStop(0.0, 'rgba(253, 224, 71, 0)');
+            g.addColorStop(0.15, 'rgba(217, 179, 130, 0.55)');
+            g.addColorStop(0.45, 'rgba(253, 230, 138, 0.88)');
+            g.addColorStop(0.55, 'rgba(120, 100, 80, 0.14)');
+            g.addColorStop(0.85, 'rgba(234, 199, 148, 0.74)');
+            g.addColorStop(1.0, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 256, 16);
+            return new THREE.CanvasTexture(c);
         }
 
         // =========================================================
@@ -781,14 +895,11 @@
         let scene, camera, renderer, controls, miniCamera, miniRenderer;
         let moonGroup, seasonsGroup, solarGroup;
 
-        // Moon mode objects
         let moonEarthMesh, moonPivot, moonMesh, tidalBulge, moonOrbitLine;
         const MOON_DIST = 16;
 
-        // Seasons mode objects
         let seasonSun, seasonPivot, seasonTiltGroup, seasonEarthMesh, seasonAxisLine, seasonTropicsGroup, seasonRayLine;
 
-        // Solar mode objects
         let solarPivots = {}, solarMeshes = {}, solarOrbitLines = [];
         let lastTrackedPos = new THREE.Vector3();
 
@@ -829,15 +940,15 @@
             renderer.setSize(w, h);
             root.appendChild(renderer.domElement);
 
-            // Moon PiP 子攝影機 (只看 Layer 1 月球與太陽方向光)
-            miniCamera = new THREE.PerspectiveCamera(11, 1, 0.1, 500);
+            // Moon PiP 子攝影機 (視野微放寬至 13°，避免月盤壓到底部文字)
+            miniCamera = new THREE.PerspectiveCamera(13, 1, 0.1, 500);
             miniCamera.position.set(0, 0, 0);
             miniCamera.layers.set(1);
 
             const miniCanvas = document.getElementById('mini-moon-canvas');
             miniRenderer = new THREE.WebGLRenderer({ canvas: miniCanvas, antialias: true, alpha: true });
             miniRenderer.setPixelRatio(window.devicePixelRatio || 1);
-            miniRenderer.setSize(152, 152, false);
+            miniRenderer.setSize(158, 158, false);
 
             // 背景星空
             const starGeo = new THREE.BufferGeometry();
@@ -851,12 +962,6 @@
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
-
-            controls.addEventListener('start', () => {
-                if (appState.mode === 'solar' && appState.solarFocus !== 'overview') {
-                    // 使用者手動平移時放開自動鎖定
-                }
-            });
 
             buildMoonScene();
             buildSeasonsScene();
@@ -876,7 +981,7 @@
 
             const miniCanvas = document.getElementById('mini-moon-canvas');
             if (miniCanvas && miniRenderer) {
-                const size = miniCanvas.getBoundingClientRect().width || 152;
+                const size = miniCanvas.getBoundingClientRect().width || 158;
                 miniRenderer.setSize(size, size, false);
             }
         }
@@ -888,14 +993,14 @@
             moonGroup = new THREE.Group();
             scene.add(moonGroup);
 
-            const amb = new THREE.AmbientLight(0x28324a, 0.9);
+            // 中性微弱環境光＋平行太陽光，讓月球暗面與明暗交界線清晰自然
+            const amb = new THREE.AmbientLight(0x1f2228, 0.52);
             moonGroup.add(amb);
 
-            const dirSun = new THREE.DirectionalLight(0xffffff, 1.5);
+            const dirSun = new THREE.DirectionalLight(0xfffaf0, 1.28);
             dirSun.position.set(80, 0, 0);
             moonGroup.add(dirSun);
 
-            // 讓迷你攝影機感知同一盞光源
             amb.layers.enable(1);
             dirSun.layers.enable(1);
 
@@ -923,7 +1028,7 @@
             moonGroup.add(moonPivot);
 
             moonMesh = new THREE.Mesh(
-                new THREE.SphereGeometry(1.18, 32, 32),
+                new THREE.SphereGeometry(1.18, 48, 48),
                 new THREE.MeshLambertMaterial({ map: moonTex })
             );
             moonMesh.position.set(MOON_DIST, 0, 0);
@@ -951,13 +1056,11 @@
             moonMesh.getWorldPosition(moonPos);
             miniCamera.lookAt(moonPos);
 
-            // 潮汐沿地月連線方向拉伸（朔、望大潮最強；上下弦小潮最弱）
             tidalBulge.rotation.y = angle;
             const strength = Math.abs(Math.cos(angle));
             const stretch = 1.05 + strength * 0.22;
             tidalBulge.scale.set(stretch, 1, 1);
 
-            // 月相與潮汐判定
             let phase = '';
             if (day >= 28.8 || day < 1.6) phase = '朔（新月）';
             else if (day < 6.8) phase = '眉月';
@@ -1028,11 +1131,11 @@
             seasonsGroup.visible = false;
             scene.add(seasonsGroup);
 
-            seasonsGroup.add(new THREE.AmbientLight(0x334155, 0.7));
-            seasonsGroup.add(new THREE.PointLight(0xffffff, 2.3, 400));
+            seasonsGroup.add(new THREE.AmbientLight(0x2d3440, 0.6));
+            seasonsGroup.add(new THREE.PointLight(0xfffaf0, 2.2, 400));
 
             seasonSun = new THREE.Mesh(
-                new THREE.SphereGeometry(4.5, 32, 32),
+                new THREE.SphereGeometry(4.5, 40, 40),
                 new THREE.MeshBasicMaterial({ map: createSunTexture() })
             );
             seasonsGroup.add(seasonSun);
@@ -1051,12 +1154,10 @@
             );
             seasonTiltGroup.add(seasonEarthMesh);
 
-            // 23.5° 地軸
             const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 6.2, 0), new THREE.Vector3(0, -6.2, 0)]);
             seasonAxisLine = new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0xf8fafc }));
             seasonTiltGroup.add(seasonAxisLine);
 
-            // 赤道與回歸線
             seasonTropicsGroup = new THREE.Group();
             seasonTiltGroup.add(seasonTropicsGroup);
             const addLatRing = (latDeg, colorHex) => {
@@ -1076,7 +1177,6 @@
             addLatRing(23.5, 0xef4444);
             addLatRing(-23.5, 0x3b82f6);
 
-            // 公轉軌道
             const orb = new THREE.LineLoop(
                 new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0, 0, 24, 24).getPoints(96)),
                 new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.3 })
@@ -1084,7 +1184,6 @@
             orb.rotation.x = Math.PI / 2;
             seasonsGroup.add(orb);
 
-            // 太陽直射光線
             seasonRayLine = new THREE.Line(
                 new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(24, 0, 0)]),
                 new THREE.LineBasicMaterial({ color: 0xfacc15 })
@@ -1096,7 +1195,6 @@
             const deg = appState.seasonDeg;
             const rad = THREE.MathUtils.degToRad(deg);
             seasonPivot.rotation.y = rad;
-            // 補償旋轉，使地軸傾角在宇宙慣性空間永遠指向固定方向（北極星方向）
             seasonTiltGroup.rotation.y = -rad;
 
             seasonEarthMesh.updateMatrixWorld();
@@ -1107,7 +1205,6 @@
                 seasonRayLine.geometry.setFromPoints([new THREE.Vector3(0, 0, 0), earthPos]);
             }
 
-            // 計算實時太陽直射緯度 sin(δ) = northPole · toSun
             const tiltRad = THREE.MathUtils.degToRad(23.5);
             const northPole = new THREE.Vector3(-Math.sin(tiltRad), Math.cos(tiltRad), 0);
             const toSun = earthPos.clone().negate().normalize();
@@ -1169,7 +1266,7 @@
         }
 
         // =========================================================
-        // 3. 建立太陽系八大行星場景
+        // 3. 建立太陽系八大行星場景（全 3D 無縫貼圖）
         // =========================================================
         function buildSolarScene() {
             solarGroup = new THREE.Group();
@@ -1179,14 +1276,14 @@
             solarGroup.add(new THREE.AmbientLight(0xffffff, 0.16));
             solarGroup.add(new THREE.PointLight(0xffffff, 2.5, 600));
 
-            const planetColors = {
-                mercury: ['#94a3b8', '#64748b', '#475569'],
-                venus:   ['#fde68a', '#f59e0b', '#d97706'],
-                mars:    ['#ef4444', '#b91c1c', '#dc2626'],
-                jupiter: ['#f3e8d2', '#d97706', '#fde68a', '#b45309', '#f3e8d2'],
-                saturn:  ['#fef3c7', '#eab308', '#fde68a', '#d97706'],
-                uranus:  ['#a5f3fc', '#67e8f9', '#22d3ee'],
-                neptune: ['#3b82f6', '#1d4ed8', '#2563eb']
+            const planetPalettes = {
+                mercury: { c: [[148,163,184], [116,126,142], [78,88,104]], banded: false },
+                venus:   { c: [[235,198,120], [218,162,78], [186,124,48]], banded: true },
+                mars:    { c: [[180,72,50], [214,96,62], [148,54,36]], banded: false },
+                jupiter: { c: [[234,218,194], [198,132,74], [242,226,204], [168,100,56], [228,208,182]], banded: true, spot: true },
+                saturn:  { c: [[238,220,170], [212,182,118], [244,228,186], [194,162,102]], banded: true },
+                uranus:  { c: [[148,224,235], [108,204,222], [168,236,244]], banded: true },
+                neptune: { c: [[44,98,214], [32,76,186], [62,124,238]], banded: true }
             };
 
             Object.entries(PLANET_META).forEach(([key, meta]) => {
@@ -1206,7 +1303,8 @@
                 } else if (key === 'earth') {
                     mat = new THREE.MeshPhongMaterial({ map: createEarthTexture(), shininess: 10 });
                 } else {
-                    const tex = createBandedTexture(planetColors[key], key === 'jupiter');
+                    const pDef = planetPalettes[key];
+                    const tex = createPlanetNoiseTexture(pDef.c, pDef.banded, Boolean(pDef.spot));
                     mat = new THREE.MeshPhongMaterial({ map: tex, shininess: 6 });
                 }
 
@@ -1245,7 +1343,6 @@
                 }
             });
 
-            // 小行星帶 (InstancedMesh 效能最佳化)
             const count = 420;
             const rockGeo = new THREE.DodecahedronGeometry(0.45, 0);
             const rockMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 });
