@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="樂知學日語單字探索圖鑑，收錄 JLPT N5 至 N1 核心詞彙，支援假名與中文遮蔽背誦、詞性篩選、同反義詞跳轉、例句朗讀與隨堂抽考。">
+    <meta name="description" content="樂知學日語單字探索圖鑑，收錄 JLPT N5 至 N1 核心詞彙，採分級分檔按需載入，支援假名與中文遮蔽背誦、詞性篩選、同反義詞跨級跳轉、例句朗讀與隨堂抽考。">
     <meta name="theme-color" content="#0b76d1">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
         /* =========================================================
-           樂知學 - 日語單字探索圖鑑 (japanese/vocabulary.html)
+           樂知學 - 日語單字探索圖鑑 (japanese/vocabulary.html - 分檔載入版)
            ========================================================= */
 
         :root {
@@ -53,7 +53,7 @@
             font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Noto Sans TC", sans-serif;
         }
 
-        /* --- 1. 頂部概覽 Hero 卡 (簽到卡 DNA) --- */
+        /* --- 1. 頂部概覽 Hero 卡 --- */
         .vocab-hero {
             position: relative;
             overflow: hidden;
@@ -353,6 +353,86 @@
             color: #fff;
         }
 
+        /* --- 等級學習目標資訊條 --- */
+        .level-guide-card {
+            background: var(--color-surface);
+            border: 1px solid var(--jp-border);
+            border-left: 4px solid var(--jp-color);
+            border-radius: var(--radius-medium);
+            padding: 13px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .guide-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .guide-title {
+            font-size: 14px;
+            font-weight: 850;
+            color: var(--color-text);
+        }
+
+        .guide-metrics {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .guide-chip {
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+        }
+
+        .guide-chip.highlight {
+            background: var(--jp-light);
+            border-color: var(--jp-border);
+            color: var(--jp-dark);
+        }
+
+        .guide-body {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 18px;
+        }
+
+        .guide-body strong {
+            color: var(--color-text);
+            font-weight: 750;
+        }
+
+        .level-loading-bar {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: var(--radius-medium);
+            background: var(--jp-light);
+            border: 1px dashed var(--jp-border);
+            color: var(--jp-dark);
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .level-loading-bar.show { display: flex; }
+
         /* --- 3. 單字卡片列表 --- */
         .vocab-list {
             display: flex;
@@ -597,7 +677,7 @@
             font-size: 15.5px;
             font-weight: 600;
             color: var(--color-text);
-            line-height: 1.75;
+            line-height: 1.85;
         }
 
         .ex-jp rt {
@@ -898,11 +978,11 @@
         <section class="vocab-hero">
             <div class="hero-left">
                 <div class="hero-pill-row">
-                    <span class="hero-pill">JLPT N5–N1 詞彙庫</span>
-                    <span class="source-status-pill" id="source-status-pill">目前使用內建離線精選詞庫</span>
+                    <span class="hero-pill">JLPT N5–N1 分檔詞彙庫</span>
+                    <span class="source-status-pill" id="source-status-pill">部分等級使用內建離線精選詞庫</span>
                 </div>
                 <h1 class="hero-title">日語單字探索圖鑑</h1>
-                <p class="hero-desc">支援等級與詞性篩選、假名／中文遮蔽背誦、同反義詞跳轉與例句語音朗讀。</p>
+                <p class="hero-desc">採 N5–N1 獨立分檔按需載入，支援詞性篩選、假名／中文遮蔽背誦、跨級同反義詞跳轉與例句語音朗讀。</p>
             </div>
 
             <div class="mode-seg">
@@ -917,9 +997,9 @@
             </div>
         </section>
 
-        <!-- 載入中 -->
+        <!-- 初始載入中 -->
         <div id="loading-state" class="status-state">
-            <div>正在載入日語 N5–N1 單字索引...</div>
+            <div>正在載入日語 N5 核心單字庫...</div>
         </div>
 
         <!-- 瀏覽視圖 -->
@@ -963,6 +1043,12 @@
                     </div>
                 </div>
             </div>
+
+            <!-- 當前等級學習指標提示卡 -->
+            <div class="level-guide-card" id="level-guide-card"></div>
+
+            <!-- 分檔按需載入條 -->
+            <div class="level-loading-bar" id="level-loading-bar">正在讀取該等級單字分檔...</div>
 
             <div class="empty-state" id="empty-state">
                 <h3>查無符合條件的日語單字</h3>
@@ -1017,37 +1103,85 @@
     <script src="../js/components.js" defer></script>
     <script src="../js/utils.js" defer></script>
     <script>
-        const REMOTE_VOCAB_URL = 'https://raw.githubusercontent.com/logiclearntw/data/refs/heads/main/japanese-vocab.json';
+        // 分檔基礎路徑（若檔案置於同目錄請改為 './'）
+        const REMOTE_VOCAB_BASE = 'https://raw.githubusercontent.com/logiclearntw/data/refs/heads/main/';
+        const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'];
+        const LEVEL_FILES = {
+            N5: REMOTE_VOCAB_BASE + 'japanese-vocab-n5.json',
+            N4: REMOTE_VOCAB_BASE + 'japanese-vocab-n4.json',
+            N3: REMOTE_VOCAB_BASE + 'japanese-vocab-n3.json',
+            N2: REMOTE_VOCAB_BASE + 'japanese-vocab-n2.json',
+            N1: REMOTE_VOCAB_BASE + 'japanese-vocab-n1.json'
+        };
 
-        // 離線備援精選詞庫（若遠端連線失敗時自動啟用，確保頁面立即可用）
-        const BUILTIN_VOCAB_FALLBACK = [
-            { level: 'N5', data: [
+        const DEFAULT_LEVEL_GUIDES = {
+            N5: {
+                recommendedVocab: '約 800 字',
+                recommendedKanji: '約 100 字',
+                goal: '能讀寫平片假名，理解慢速日常基本問候與短句',
+                startingPoint: '五十音熟練 → N5 基礎單字與「〜です / 〜ます」'
+            },
+            N4: {
+                recommendedVocab: '約 1,500 字',
+                recommendedKanji: '約 300 字',
+                goal: '能掌握動詞て形、ない形與常見基礎生活對話',
+                startingPoint: '動詞變化整理 → N4 常用句型與短篇閱讀'
+            },
+            N3: {
+                recommendedVocab: '約 3,700 字',
+                recommendedKanji: '約 650 字',
+                goal: '銜接進階之關鍵門檻，能閱讀日常報章與自然語速會話',
+                startingPoint: '使役／被動／敬語體系 → 情境長文與聽解'
+            },
+            N2: {
+                recommendedVocab: '約 6,000 字',
+                recommendedKanji: '約 1,000 字',
+                goal: '能理解新聞評論、商業書信與一般職場討論內容',
+                startingPoint: '書面語文法辨析 → 社論閱讀與複合詞彙'
+            },
+            N1: {
+                recommendedVocab: '約 10,000 字',
+                recommendedKanji: '約 2,000 字',
+                goal: '能流暢理解結構複雜之論文、文學作品與高速對話',
+                startingPoint: '近義文法細微語感比較 → 大量原版閱讀'
+            }
+        };
+
+        // 離線備援精選詞庫（依 N5–N1 分級）
+        const BUILTIN_VOCAB_FALLBACK = {
+            N5: [
                 { word: '学校', kana: 'がっこう', romaji: 'gakkō', pos: '名詞', chinese: '學校', desc: '包含促音「っ」與長音「こう」，共有四拍。', syn: [], ant: [], sentences: [{ jp: '[私|わたし]は[毎日|まいにち][学校|がっこう]へ[行|い]きます。', tw: '我每天去學校。' }] },
-                { word: '食べる', kana: 'たべる', romaji: 'taberu', pos: '動詞', chinese: '吃', desc: '二類動詞（一段動詞），ます形為「食べます」。', syn: [], ant: ['飲む'], sentences: [{ jp: '[朝|あさ]ごはんを[食|た]べましたか。', tw: '你吃早餐了嗎？' }] },
-                { word: '飲む', kana: 'のむ', romaji: 'nomu', pos: '動詞', chinese: '喝；服用', desc: '一類動詞（五段動詞），亦可用於吃藥「薬を飲む」。', syn: [], ant: ['食べる'], sentences: [{ jp: '[水|みず]を[飲|の]みます。', tw: '喝水。' }] },
+                { word: '食べる', kana: 'たべる', romaji: 'taberu', pos: '動詞（二類）', chinese: '吃', desc: '二類動詞（一段動詞），ます形為「食べます」。', syn: [], ant: ['飲む'], sentences: [{ jp: '[朝|あさ]ごはんを[食|た]べましたか。', tw: '你吃早餐了嗎？' }] },
+                { word: '飲む', kana: 'のむ', romaji: 'nomu', pos: '動詞（一類）', chinese: '喝；服用', desc: '一類動詞（五段動詞），亦用於吃藥「薬を飲む」。', syn: [], ant: ['食べる'], sentences: [{ jp: '[水|みず]を[飲|の]みます。', tw: '喝水。' }] },
                 { word: '大きい', kana: 'おおきい', romaji: 'ōkii', pos: 'い形容詞', chinese: '大的', desc: '修飾名詞直接接續，如「大きい犬」。', syn: [], ant: ['小さい'], sentences: [{ jp: 'この[部屋|へや]は[大|おお]きいです。', tw: '這個房間很大。' }] },
                 { word: '小さい', kana: 'ちいさい', romaji: 'chiisai', pos: 'い形容詞', chinese: '小的', desc: '反義詞為「大きい」。', syn: [], ant: ['大きい'], sentences: [{ jp: '[小|ちい]さい[猫|ねこ]がいます。', tw: '有一隻小貓。' }] }
-            ]},
-            { level: 'N4', data: [
+            ],
+            N4: [
                 { word: '経験', kana: 'けいけん', romaji: 'keiken', pos: '名詞・する動詞', chinese: '經驗', desc: '常與動詞「する」或「がある」搭配使用。', syn: ['体験'], ant: [], sentences: [{ jp: 'いい[経験|けいけん]になりました。', tw: '這成為了一次很好的經驗。' }] },
                 { word: '準備', kana: 'じゅんび', romaji: 'junbi', pos: '名詞・する動詞', chinese: '準備', desc: '指事先為某事件或活動做好預備。', syn: ['用意'], ant: [], sentences: [{ jp: '[旅行|りょこう]の[準備|じゅんび]をします。', tw: '做旅行的準備。' }] },
                 { word: '習慣', kana: 'しゅうかん', romaji: 'shūkan', pos: '名詞', chinese: '習慣；風俗', desc: '可用於個人生活習慣或社會文化習俗。', syn: [], ant: [], sentences: [{ jp: '[早起|はやお]きする[習慣|しゅうかん]があります。', tw: '我有早起的習慣。' }] }
-            ]},
-            { level: 'N3', data: [
+            ],
+            N3: [
                 { word: '影響', kana: 'えいきょう', romaji: 'eikyō', pos: '名詞・する動詞', chinese: '影響', desc: '常見句型為「〜に影響を与える（對…造成影響）」。', syn: [], ant: [], sentences: [{ jp: '[天気|てんき]が[試合|しあい]に[影響|えいきょう]する。', tw: '天氣會影響比賽。' }] },
                 { word: '確認', kana: 'かくにん', romaji: 'kakunin', pos: '名詞・する動詞', chinese: '確認；核實', desc: '工作與日常生活中極常用的動詞。', syn: [], ant: [], sentences: [{ jp: '[予定|よてい]を[確認|かくにん]してください。', tw: '請確認行程。' }] }
-            ]},
-            { level: 'N2', data: [
+            ],
+            N2: [
                 { word: '改善', kana: 'かいぜん', romaji: 'kaizen', pos: '名詞・する動詞', chinese: '改善；改進', desc: '指將不良的狀態或方法修正得更好。', syn: ['改良'], ant: ['悪化'], sentences: [{ jp: '[環境|かんきょう]を[改善|かいぜん]する[必要|ひつよう]がある。', tw: '有必要改善環境。' }] },
                 { word: '悪化', kana: 'あっか', romaji: 'akka', pos: '名詞・する動詞', chinese: '惡化', desc: '指病情、關係或局勢變得更糟。', syn: [], ant: ['改善'], sentences: [{ jp: '[症状|しょうじょう]が[悪化|あっか]した。', tw: '症狀惡化了。' }] }
-            ]},
-            { level: 'N1', data: [
-                { word: '把握', kana: 'はあく', romaji: 'haaku', pos: '名詞・する動詞', chinese: '掌握；理解', desc: '多用於抽象的現況、趨勢或整體結構。', syn: ['理解'], ant: [], sentences: [{ jp: '[全体|ぜんたい]の[状況|じょうきょう]を[把握|はあく]する。', tw: '掌握整體狀況。' }] },
-                { word: '柔軟', kana: 'じゅうなん', romaji: 'jūnan', pos: 'な形容詞', chinese: '柔軟的；具彈性的', desc: '可用於物體材質，亦常用於形容思維與應對彈性。', syn: [], ant: [], sentences: [{ jp: '[柔軟|じゅうなん]な[発想|はっそう]が[求|もと]められる。', tw: '需要具彈性的發想。' }] }
-            ]}
-        ];
+            ],
+            N1: [
+                { word: '把握', kana: 'はあく', romaji: 'haaku', pos: '名詞・する動詞', chinese: '掌握；理解', desc: '多用於抽象的現況、趨勢或整體結構。', syn: ['認識'], ant: [], sentences: [{ jp: '[全体|ぜんたい]の[状況|じょうきょう]を[把握|はあく]する。', tw: '掌握整體狀況。' }] },
+                { word: '柔軟', kana: 'じゅうなん', romaji: 'jūnan', pos: 'な形容詞', chinese: '柔軟的；具彈性的', desc: '可用於物體材質，亦常用於形容思維與應對彈性。', syn: [], ant: ['頑固'], sentences: [{ jp: '[柔軟|じゅうなん]な[発想|はっそう]が[求|もと]められる。', tw: '需要具彈性的發想。' }] }
+            ]
+        };
 
         const state = {
+            wordsByLevel: { N5: [], N4: [], N3: [], N2: [], N1: [] },
+            loadedLevels: new Set(),
+            loadingPromises: {},
+            offlineLevels: new Set(),
+            levelGuides: { ...DEFAULT_LEVEL_GUIDES },
+
             allWords: [],
             filteredWords: [],
             renderedCount: 0,
@@ -1075,57 +1209,112 @@
 
         async function init() {
             syncRubyButton();
-
-            let rawLevels = null;
-            try {
-                const res = await fetch(REMOTE_VOCAB_URL);
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const json = await res.json();
-                if (json && Array.isArray(json.vocabulary) && json.vocabulary.length > 0) {
-                    rawLevels = json.vocabulary;
-                }
-            } catch (err) {
-                console.warn('遠端日語詞庫無法連線，改用內建離線精選詞庫:', err);
-            }
-
-            if (!rawLevels) {
-                rawLevels = BUILTIN_VOCAB_FALLBACK;
-                document.getElementById('source-status-pill').classList.add('show');
-            }
-
-            state.allWords = [];
-            rawLevels.forEach(group => {
-                const lv = group.level || 'N5';
-                (group.data || []).forEach(item => {
-                    if (!item || !item.word) return;
-                    state.allWords.push({
-                        level: lv,
-                        word: String(item.word),
-                        kana: String(item.kana || item.word),
-                        romaji: String(item.romaji || ''),
-                        pos: String(item.pos || '名詞'),
-                        chinese: String(item.chinese || ''),
-                        desc: String(item.desc || ''),
-                        syn: Array.isArray(item.syn) ? item.syn.filter(Boolean) : [],
-                        ant: Array.isArray(item.ant) ? item.ant.filter(Boolean) : [],
-                        sentences: Array.isArray(item.sentences) ? item.sentences : []
-                    });
-                });
-            });
-
-            populatePosFilter();
             bindListeners();
+
+            // 預設優先載入 N5 分檔，讓首頁秒開
+            await ensureLevelLoaded('N5');
 
             document.getElementById('loading-state').style.display = 'none';
             document.getElementById('browse-view').style.display = 'block';
             applyFilter();
         }
 
+        function normalizeItem(lv, item) {
+            return {
+                level: lv,
+                word: String(item.word),
+                kana: String(item.kana || item.word),
+                romaji: String(item.romaji || ''),
+                pos: String(item.pos || '名詞'),
+                chinese: String(item.chinese || ''),
+                desc: String(item.desc || ''),
+                syn: Array.isArray(item.syn) ? item.syn.filter(Boolean) : [],
+                ant: Array.isArray(item.ant) ? item.ant.filter(Boolean) : [],
+                sentences: Array.isArray(item.sentences) ? item.sentences : []
+            };
+        }
+
+        function rebuildAllWords() {
+            const combined = [];
+            LEVELS.forEach(lv => {
+                combined.push(...(state.wordsByLevel[lv] || []));
+            });
+            state.allWords = combined;
+            populatePosFilter();
+        }
+
+        async function ensureLevelLoaded(lv) {
+            if (!LEVELS.includes(lv)) return;
+            if (state.loadedLevels.has(lv)) return;
+            if (state.loadingPromises[lv]) return state.loadingPromises[lv];
+
+            const loader = (async () => {
+                let rawItems = null;
+                try {
+                    const res = await fetch(LEVEL_FILES[lv]);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const json = await res.json();
+
+                    if (json && json.levelGuide) {
+                        state.levelGuides[lv] = { ...DEFAULT_LEVEL_GUIDES[lv], ...json.levelGuide };
+                    }
+                    if (json && Array.isArray(json.data) && json.data.length > 0) {
+                        rawItems = json.data;
+                    } else if (json && Array.isArray(json.vocabulary)) {
+                        const found = json.vocabulary.find(g => g.level === lv) || json.vocabulary[0];
+                        if (found && Array.isArray(found.data)) rawItems = found.data;
+                    }
+                } catch (err) {
+                    console.warn(`遠端 ${lv} 詞庫無法連線，改用內建離線精選詞庫:`, err);
+                }
+
+                if (!rawItems) {
+                    rawItems = BUILTIN_VOCAB_FALLBACK[lv] || [];
+                    state.offlineLevels.add(lv);
+                    document.getElementById('source-status-pill').classList.add('show');
+                }
+
+                state.wordsByLevel[lv] = rawItems
+                    .filter(item => item && item.word)
+                    .map(item => normalizeItem(lv, item));
+
+                state.loadedLevels.add(lv);
+                rebuildAllWords();
+            })();
+
+            state.loadingPromises[lv] = loader;
+            try {
+                await loader;
+            } finally {
+                delete state.loadingPromises[lv];
+            }
+        }
+
+        async function ensureAllLevelsLoaded() {
+            const unloaded = LEVELS.filter(lv => !state.loadedLevels.has(lv));
+            if (unloaded.length === 0) return;
+
+            const bar = document.getElementById('level-loading-bar');
+            if (bar) {
+                bar.textContent = `正在平行載入 ${unloaded.join('、')} 分檔詞庫...`;
+                bar.classList.add('show');
+            }
+            await Promise.all(unloaded.map(lv => ensureLevelLoaded(lv)));
+            if (bar) bar.classList.remove('show');
+        }
+
         function populatePosFilter() {
             const sel = document.getElementById('pos-filter');
+            const prev = sel.value || 'all';
             const posSet = Array.from(new Set(state.allWords.map(w => w.pos).filter(Boolean))).sort();
             sel.innerHTML = '<option value="all">全部詞性</option>';
             posSet.forEach(p => sel.add(new Option(p, p)));
+            if (posSet.includes(prev)) {
+                sel.value = prev;
+            } else {
+                sel.value = 'all';
+                state.pos = 'all';
+            }
         }
 
         function bindListeners() {
@@ -1153,7 +1342,7 @@
                 observer.observe(sentinel);
             }
 
-            // 全域事件委派（避免任何引號或 XSS 問題）
+            // 全域事件委派
             const listEl = document.getElementById('vocab-list');
             listEl.addEventListener('click', (e) => {
                 const speakBtn = e.target.closest('.btn-speak');
@@ -1190,13 +1379,65 @@
             });
         }
 
-        function switchLevel(lv) {
+        async function switchLevel(lv) {
             state.level = lv;
             document.querySelectorAll('.btn-lv').forEach(b => {
                 b.classList.toggle('active', b.dataset.lv === lv);
             });
+
+            const bar = document.getElementById('level-loading-bar');
+            if (lv === 'all') {
+                await ensureAllLevelsLoaded();
+            } else if (!state.loadedLevels.has(lv)) {
+                if (bar) {
+                    bar.textContent = `正在讀取 ${lv} 詞彙分檔（japanese-vocab-${lv.toLowerCase()}.json）...`;
+                    bar.classList.add('show');
+                }
+                await ensureLevelLoaded(lv);
+                if (bar) bar.classList.remove('show');
+            }
+
             applyFilter();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderLevelGuide() {
+            const box = document.getElementById('level-guide-card');
+            if (!box) return;
+
+            if (state.level === 'all') {
+                const loadedList = LEVELS.filter(l => state.loadedLevels.has(l)).join('・') || '無';
+                box.innerHTML = `
+                    <div class="guide-top">
+                        <span class="guide-title">JLPT N5–N1 全等級詞庫總覽</span>
+                        <div class="guide-metrics">
+                            <span class="guide-chip highlight">累計目標：約 10,000 字 / 2,000 漢字</span>
+                            <span class="guide-chip">已載入分檔：${escapeHtml(loadedList)}（共 ${state.allWords.length} 字）</span>
+                        </div>
+                    </div>
+                    <div class="guide-body">
+                        <span><strong>說明：</strong>已彙整 N5 至 N1 全部五份獨立詞庫，支援跨級搜尋與同反義詞互跳。</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const g = state.levelGuides[state.level] || DEFAULT_LEVEL_GUIDES[state.level];
+            const count = (state.wordsByLevel[state.level] || []).length;
+            box.innerHTML = `
+                <div class="guide-top">
+                    <span class="guide-title">JLPT ${escapeHtml(state.level)} 學習指標</span>
+                    <div class="guide-metrics">
+                        <span class="guide-chip highlight">本檔已收錄：${count} 字</span>
+                        <span class="guide-chip">建議字彙量：${escapeHtml(g.recommendedVocab)}</span>
+                        <span class="guide-chip">建議漢字量：${escapeHtml(g.recommendedKanji)}</span>
+                    </div>
+                </div>
+                <div class="guide-body">
+                    <span><strong>聽讀目標：</strong>${escapeHtml(g.goal)}</span>
+                    <span><strong>推薦起點：</strong>${escapeHtml(g.startingPoint)}</span>
+                </div>
+            `;
         }
 
         function syncRubyButton() {
@@ -1234,9 +1475,14 @@
         }
 
         function applyFilter() {
+            renderLevelGuide();
+
             const q = state.searchQuery;
-            state.filteredWords = state.allWords.filter(w => {
-                if (state.level !== 'all' && w.level !== state.level) return false;
+            const scopeWords = state.level === 'all'
+                ? state.allWords
+                : (state.wordsByLevel[state.level] || []);
+
+            state.filteredWords = scopeWords.filter(w => {
                 if (state.pos !== 'all' && w.pos !== state.pos) return false;
                 if (q) {
                     const hay = [
@@ -1248,7 +1494,7 @@
                 return true;
             });
 
-            document.getElementById('count-badge').textContent = `${state.filteredWords.length} / ${state.allWords.length}`;
+            document.getElementById('count-badge').textContent = `${state.filteredWords.length} / ${scopeWords.length}`;
             state.renderedCount = 0;
 
             const listEl = document.getElementById('vocab-list');
@@ -1363,11 +1609,15 @@
             }
         }
 
-        function jumpToWord(term) {
+        async function jumpToWord(term) {
             state.level = 'all';
             state.pos = 'all';
-            document.getElementById('pos-filter').value = 'all';
             document.querySelectorAll('.btn-lv').forEach(b => b.classList.toggle('active', b.dataset.lv === 'all'));
+
+            // 先確保 N5–N1 五份分檔均已載入，避免跨等級同反義詞查無資料
+            await ensureAllLevelsLoaded();
+
+            document.getElementById('pos-filter').value = 'all';
             document.getElementById('vocab-search').value = term;
             state.searchQuery = term.toLowerCase();
             applyFilter();
@@ -1389,9 +1639,9 @@
         }
 
         // =========================================================
-        // 隨堂抽考模式（取自目前篩選結果或全部詞庫）
+        // 隨堂抽考模式（支援單一等級分檔或全部等級）
         // =========================================================
-        function switchPageMode(mode) {
+        async function switchPageMode(mode) {
             state.pageMode = mode;
             document.getElementById('mode-btn-browse').classList.toggle('active', mode === 'browse');
             document.getElementById('mode-btn-quiz').classList.toggle('active', mode === 'quiz');
@@ -1402,15 +1652,21 @@
                 document.getElementById('quiz-result-card').style.display = 'none';
             } else {
                 document.getElementById('browse-view').style.display = 'none';
-                startVocabQuiz();
+                await startVocabQuiz();
             }
         }
 
-        function startVocabQuiz() {
+        async function startVocabQuiz() {
+            if (state.level === 'all') {
+                await ensureAllLevelsLoaded();
+            } else {
+                await ensureLevelLoaded(state.level);
+            }
+
             const sourcePool = state.filteredWords.length >= 4 ? state.filteredWords : state.allWords;
             const scopeLabel = state.filteredWords.length >= 4
                 ? `範圍：${state.level === 'all' ? '全部等級' : state.level}（${sourcePool.length} 字）`
-                : '範圍：全部詞庫';
+                : '範圍：已載入詞庫';
             document.getElementById('quiz-scope-label').textContent = scopeLabel;
 
             state.quizQueue = shuffle([...sourcePool]).slice(0, Math.min(10, sourcePool.length));

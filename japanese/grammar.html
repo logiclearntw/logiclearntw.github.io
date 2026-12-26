@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學日本語文法百科，涵蓋 JLPT N5 至 N1 核心句型、接續公式、動詞十二態變化產生器、常用助詞辨析與隨堂抽考。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>日本語文法百科｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           樂知學 - 日本語文法百科 (japanese/grammar.html)
+           ========================================================= */
+
+        :root {
+            --jp-color: #c75d6d;
+            --jp-dark: #a64454;
+            --jp-light: #fff2f4;
+            --jp-border: #f0ccd2;
+
+            --tip-bg: #fffbeb;
+            --tip-border: #fde68a;
+            --tip-text: #92400e;
+
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 20px 20px 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .jp-font {
+            font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Noto Sans TC", sans-serif;
+        }
+
+        body.hide-furigana rt { display: none; }
+        body.hide-chinese .ex-tw,
+        body.hide-chinese .g-meaning-mask {
+            color: transparent !important;
+            background: #e9eef4;
+            border-radius: 6px;
+            user-select: none;
+        }
+
+        /* --- 1. 頂部概覽 Hero 卡 (簽到卡 DNA) --- */
+        .grammar-hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 26px 30px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .grammar-hero::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -45px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.06);
+            pointer-events: none;
+        }
+
+        .grammar-hero::after {
+            content: "";
+            position: absolute;
+            bottom: -78px;
+            left: -50px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hero-pill-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--jp-light);
+            color: var(--jp-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        .source-status-pill {
+            display: none;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--tip-bg);
+            border: 1px solid var(--tip-border);
+            color: var(--tip-text);
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .source-status-pill.show { display: inline-flex; }
+
+        .hero-title {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .mode-seg {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            background: rgba(241, 245, 249, 0.92);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 3px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .mode-seg::-webkit-scrollbar { display: none; }
+
+        .btn-mode {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-mode svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-mode.active {
+            background: #fff;
+            color: var(--jp-dark);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .main-pane { display: none; }
+        .main-pane.active {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            animation: paneFade 0.2s ease;
+        }
+
+        @keyframes paneFade {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. 通用卡片與控制列 --- */
+        .panel-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .toolbar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 13px;
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .search-input, .tool-input, .tool-select {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 13.5px;
+            font-weight: 650;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .search-input {
+            width: 100%;
+            padding-left: 38px;
+        }
+
+        .search-input:focus, .tool-input:focus, .tool-select:focus {
+            border-color: var(--jp-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(199, 93, 109, 0.14);
+        }
+
+        .seg-bar {
+            display: inline-flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 3px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .seg-bar::-webkit-scrollbar { display: none; }
+
+        .btn-seg {
+            border: none;
+            background: transparent;
+            padding: 6px 13px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-seg.active {
+            background: #fff;
+            color: var(--jp-dark);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .quick-toggles {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tool-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-tool-pill:hover {
+            border-color: var(--jp-color);
+            color: var(--jp-dark);
+            background: var(--jp-light);
+        }
+
+        .btn-tool-pill.active {
+            background: var(--jp-color);
+            border-color: var(--jp-color);
+            color: #fff;
+        }
+
+        .btn-tool-pill svg {
+            width: 15px !important;
+            height: 15px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .count-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--jp-dark);
+            background: var(--jp-light);
+            border: 1px solid var(--jp-border);
+            padding: 6px 11px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .lv-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 850;
+            background: var(--jp-light);
+            color: var(--jp-dark);
+            border: 1px solid var(--jp-border);
+            flex-shrink: 0;
+        }
+
+        .btn-speak {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-speak:hover {
+            border-color: var(--jp-color);
+            background: var(--jp-light);
+            color: var(--jp-dark);
+        }
+
+        .btn-speak svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+
+        /* --- 3. 分頁一：雙欄文法百科 (Split Master-Detail) --- */
+        .split-layout {
+            display: grid;
+            grid-template-columns: 350px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .sidebar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            overflow: hidden;
+            box-shadow: var(--shadow-small);
+            position: sticky;
+            top: 90px;
+            max-height: calc(100vh - 114px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-head {
+            padding: 11px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .g-list-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 13px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+            background: #fff;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .g-list-btn:hover {
+            background: #fff9fa;
+            border-color: var(--jp-border);
+        }
+
+        .g-list-btn.active {
+            background: var(--jp-light);
+            border-color: var(--jp-color);
+        }
+
+        .g-list-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .g-list-title {
+            font-size: 15px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.35;
+        }
+
+        .g-list-btn.active .g-list-title {
+            color: var(--jp-dark);
+        }
+
+        .g-list-meaning {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+            line-height: 1.4;
+        }
+
+        /* 右側文法詳解面板 (簽到卡 DNA) */
+        .detail-panel {
+            position: sticky;
+            top: 90px;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff7f8 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 30px 32px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .detail-panel::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -50px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.055);
+            pointer-events: none;
+        }
+
+        .detail-panel::after {
+            content: "";
+            position: absolute;
+            bottom: -75px;
+            left: -50px;
+            width: 195px;
+            height: 195px;
+            border-radius: 50%;
+            background: rgba(199, 93, 109, 0.035);
+            pointer-events: none;
+        }
+
+        .detail-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .detail-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .detail-hero {
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(240, 204, 210, 0.7);
+        }
+
+        .detail-title {
+            margin: 8px 0 6px;
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--color-text);
+            line-height: 1.25;
+            word-break: break-word;
+        }
+
+        .detail-meaning {
+            display: inline-block;
+            font-size: 17px;
+            font-weight: 850;
+            color: var(--jp-dark);
+            padding: 0 2px;
+        }
+
+        .formula-box {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid var(--jp-border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .formula-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 850;
+            color: var(--color-text-muted);
+            letter-spacing: 0.04em;
+            margin-bottom: 4px;
+        }
+
+        .formula-text {
+            font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans JP", sans-serif;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--color-text);
+            word-break: break-word;
+        }
+
+        .section-heading {
+            font-size: 14.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--jp-color);
+            padding-left: 10px;
+        }
+
+        .explain-body {
+            font-size: 15px;
+            line-height: 1.85;
+            color: #334155;
+        }
+
+        .tips-box {
+            background: var(--tip-bg);
+            border: 1px solid var(--tip-border);
+            border-left: 4px solid #d97706;
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--tip-text);
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+
+        .tips-box strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 850;
+            margin-bottom: 4px;
+        }
+
+        .examples-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .example-row {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--color-border);
+            border-left: 3.5px solid var(--jp-border);
+            border-radius: 11px;
+            padding: 13px 15px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .example-row:hover {
+            border-left-color: var(--jp-color);
+            background: #fffafb;
+        }
+
+        .ex-jp {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text);
+            line-height: 1.8;
+        }
+
+        .ex-jp rt {
+            font-size: 0.56em;
+            color: var(--color-text-muted);
+            font-weight: 600;
+        }
+
+        .ex-tw {
+            display: inline-block;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            margin-top: 3px;
+            padding: 0 2px;
+        }
+
+        /* 卡片展開總覽模式 */
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .g-accordion-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-small);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .g-accordion-card:hover { border-color: var(--jp-border); }
+        .g-accordion-card.expanded { border-color: var(--jp-color); }
+
+        .g-acc-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .g-acc-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .g-acc-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--color-text);
+        }
+
+        .g-acc-formula {
+            font-size: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            background: #f8fafc;
+            border: 1px solid #eef2f6;
+            color: var(--color-text-secondary);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .g-acc-body {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            flex-direction: column;
+            gap: 12px;
+            cursor: default;
+        }
+
+        .g-accordion-card.expanded .g-acc-body { display: flex; }
+
+        /* --- 4. 分頁二：動詞十二態變化產生器 --- */
+        .conj-top-grid {
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .conj-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 210px;
+            overflow-y: auto;
+        }
+
+        .conj-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .conj-card {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--jp-border);
+            border-radius: 13px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .conj-card:hover {
+            border-color: var(--jp-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-small);
+        }
+
+        .conj-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .conj-label {
+            font-size: 11.5px;
+            font-weight: 850;
+            color: var(--color-text-muted);
+        }
+
+        .conj-form {
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--jp-dark);
+            line-height: 1.3;
+        }
+
+        .conj-reading {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+        }
+
+        .conj-note {
+            font-size: 11.5px;
+            color: var(--color-text-muted);
+            line-height: 1.45;
+        }
+
+        /* 橫向滾動表格 */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #fff;
+        }
+        .table-wrap::-webkit-scrollbar { height: 7px; }
+        .table-wrap::-webkit-scrollbar-track { background: #f8fafc; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        .jp-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .jp-table th {
+            text-align: left;
+            padding: 11px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+
+        .jp-table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--color-text);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .jp-table tr:last-child td { border-bottom: none; }
+
+        /* --- 5. 分頁三：常用助詞與易混淆對照 --- */
+        .particles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .particle-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .particle-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .particle-glyph {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--jp-light);
+            border: 1px solid var(--jp-border);
+            color: var(--jp-dark);
+            font-size: 24px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .particle-head h3 {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 850;
+            color: var(--color-text);
+        }
+
+        .particle-head small {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        .particle-uses {
+            font-size: 13px;
+            line-height: 1.65;
+            color: var(--color-text-secondary);
+        }
+
+        .particle-ex {
+            margin-top: auto;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #fafcff;
+            border: 1px solid #edf2f7;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .particle-ex:hover { border-color: var(--jp-border); background: var(--jp-light); }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .compare-card {
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .compare-card h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--jp-dark);
+        }
+
+        /* --- 6. 分頁四：句型隨堂抽考 --- */
+        .quiz-wrap {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .quiz-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .hud-track {
+            flex: 1;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .hud-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--jp-color);
+            transition: width 0.25s ease;
+        }
+
+        .stage-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            padding: 36px 26px;
+            text-align: center;
+            box-shadow: var(--shadow-medium);
+            margin-bottom: 14px;
+        }
+
+        .stage-q-type {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--jp-dark);
+            background: var(--jp-light);
+            border: 1px solid var(--jp-border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .stage-q-text {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--color-text);
+            line-height: 1.45;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .option-tile {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: 14px;
+            padding: 15px 18px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            box-shadow: var(--shadow-small);
+        }
+
+        .option-tile:hover:not(:disabled) {
+            border-color: var(--jp-color);
+            background: #fff9fa;
+            transform: translateY(-2px);
+        }
+
+        .option-tile.correct { border-color: var(--success-color) !important; background: var(--success-light) !important; }
+        .option-tile.wrong   { border-color: var(--danger-color) !important;  background: var(--danger-light) !important; }
+
+        .option-text { font-size: 14.5px; font-weight: 750; color: var(--color-text); line-height: 1.45; }
+        .option-key {
+            width: 22px; height: 22px; border-radius: 6px; background: #f1f5f9; border: 1px solid #e2e8f0;
+            font-size: 11px; font-weight: 800; color: var(--color-text-muted);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .option-tile.correct .option-key { background: var(--success-color); color: #fff; border-color: var(--success-color); }
+        .option-tile.wrong .option-key   { background: var(--danger-color);  color: #fff; border-color: var(--danger-color); }
+
+        .quiz-feedback {
+            display: none;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 13.5px;
+            line-height: 1.7;
+            color: var(--color-text-secondary);
+            margin-bottom: 14px;
+        }
+        .quiz-feedback.show { display: block; }
+
+        .quiz-result-card {
+            display: none;
+            max-width: 540px;
+            margin: 0 auto;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: var(--shadow-small);
+        }
+
+        .result-ring {
+            width: 92px; height: 92px; border-radius: 50%;
+            background: var(--jp-light); border: 4px solid var(--jp-color);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; font-size: 26px; font-weight: 900; color: var(--jp-dark);
+        }
+
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 72px 20px;
+            color: var(--color-text-muted);
+            font-weight: 700;
+        }
+
+        .empty-state {
+            display: none;
+            padding: 56px 20px;
+            text-align: center;
+            background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+            border: 1px solid var(--jp-border);
+            border-radius: var(--radius-large);
+            color: var(--color-text-secondary);
+        }
+
+        @media (max-width: 980px) {
+            .split-layout { grid-template-columns: 1fr; }
+            .sidebar-card { position: static; max-height: 360px; }
+            .detail-panel { position: static; }
+            .conj-top-grid { grid-template-columns: 1fr; }
+            .conj-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .particles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .compare-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 90px; }
+            .grammar-hero { padding: 20px 18px; }
+            .detail-panel { padding: 22px 18px; }
+            .detail-title { font-size: 24px; }
+            .conj-cards-grid, .particles-grid, .option-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="日本語文法百科" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部概覽 Hero 卡 -->
+        <section class="grammar-hero">
+            <div class="hero-left">
+                <div class="hero-pill-row">
+                    <span class="hero-pill">JLPT N5–N1 Grammar Encyclopedia</span>
+                    <span class="source-status-pill" id="source-status-pill">目前使用內建離線精選文法庫</span>
+                </div>
+                <h1 class="hero-title">日本語文法百科與變化工坊</h1>
+                <p class="hero-desc">完整收錄核心句型與接續公式，內建動詞十二態自動變化器、助詞辨析與句型隨堂抽考。</p>
+            </div>
+
+            <div class="mode-seg" role="tablist" aria-label="文法功能分頁">
+                <button type="button" class="btn-mode active" onclick="switchMainTab('encyclopedia', this)">
+                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>文法百科</span>
+                </button>
+                <button type="button" class="btn-mode" onclick="switchMainTab('conjugator', this)">
+                    <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    <span>動詞變化器</span>
+                </button>
+                <button type="button" class="btn-mode" onclick="switchMainTab('particles', this)">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="9" y1="12" x2="15" y2="12"></line></svg>
+                    <span>助詞速查</span>
+                </button>
+                <button type="button" class="btn-mode" onclick="switchMainTab('quiz', this)">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>隨堂抽考</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁一：N5–N1 文法百科（雙欄檢視 + 卡片列表切換）
+             ========================================================= -->
+        <section class="main-pane active" id="pane-encyclopedia">
+            <div class="toolbar-card">
+                <div class="toolbar-row">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="grammar-search" class="search-input" placeholder="搜尋句型、中文意思、接續公式或用法說明..." autocomplete="off">
+                    </div>
+
+                    <select id="jp-speed" class="tool-select" aria-label="朗讀語速">
+                        <option value="0.7">0.7x 慢速</option>
+                        <option value="0.9" selected>0.9x 標準</option>
+                        <option value="1.05">1.05x 稍快</option>
+                    </select>
+
+                    <span class="count-badge" id="grammar-count-badge">0 / 0</span>
+                </div>
+
+                <div class="toolbar-row">
+                    <div class="seg-bar" role="tablist" aria-label="JLPT 等級篩選">
+                        <button type="button" class="btn-seg" data-lv="all" onclick="switchLevel('all')">全部</button>
+                        <button type="button" class="btn-seg active" data-lv="N5" onclick="switchLevel('N5')">N5</button>
+                        <button type="button" class="btn-seg" data-lv="N4" onclick="switchLevel('N4')">N4</button>
+                        <button type="button" class="btn-seg" data-lv="N3" onclick="switchLevel('N3')">N3</button>
+                        <button type="button" class="btn-seg" data-lv="N2" onclick="switchLevel('N2')">N2</button>
+                        <button type="button" class="btn-seg" data-lv="N1" onclick="switchLevel('N1')">N1</button>
+                    </div>
+
+                    <div class="quick-toggles">
+                        <div class="seg-bar">
+                            <button type="button" class="btn-seg active" id="view-split-btn" onclick="setEncLayout('split')">雙欄詳解</button>
+                            <button type="button" class="btn-seg" id="view-cards-btn" onclick="setEncLayout('cards')">展開列表</button>
+                        </div>
+                        <button type="button" class="btn-tool-pill" id="btn-toggle-ruby" onclick="toggleRuby()">隱藏假名</button>
+                        <button type="button" class="btn-tool-pill" id="btn-toggle-zh" onclick="toggleChinese()">隱藏中文</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loading-state" class="status-state">正在載入日語 N5–N1 文法資料庫...</div>
+            <div id="grammar-empty" class="empty-state">
+                <h3 style="margin:0 0 6px; font-size:18px; color:var(--color-text);">查無符合條件的文法句型</h3>
+                <p style="margin:0; font-size:13.5px;">請嘗試更換關鍵字或切換回「全部」等級。</p>
+            </div>
+
+            <!-- 雙欄 Master-Detail 模式 -->
+            <div class="split-layout" id="grammar-split-view" style="display: none;">
+                <aside class="sidebar-card">
+                    <div class="sidebar-head">
+                        <span id="sidebar-label">句型目錄</span>
+                        <span id="sidebar-count">0 則</span>
+                    </div>
+                    <div class="sidebar-body" id="grammar-sidebar-list"></div>
+                </aside>
+
+                <article class="detail-panel" id="grammar-detail-panel">
+                    <div class="detail-inner" id="grammar-detail-inner"></div>
+                </article>
+            </div>
+
+            <!-- 卡片展開列表模式 -->
+            <div class="cards-list" id="grammar-cards-view" style="display: none;"></div>
+        </section>
+
+        <!-- =========================================================
+             分頁二：動詞十二態自動變化產生器 + 形容詞／名詞對照
+             ========================================================= -->
+        <section class="main-pane" id="pane-conjugator">
+            <div class="conj-top-grid">
+                <aside class="panel-card" style="display:flex; flex-direction:column; gap:14px;">
+                    <h2 style="margin:0; font-size:17px; font-weight:850;">動詞輸入與設定</h2>
+
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <label style="font-size:12.5px; font-weight:800; color:var(--color-text-secondary);" for="verb-input">輸入動詞辭書形（原形）</label>
+                        <input type="text" id="verb-input" class="tool-input jp-font" value="食べる" placeholder="例：書く、食べる、する、来る" oninput="runConjugator()">
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <label style="font-size:12.5px; font-weight:800; color:var(--color-text-secondary);" for="verb-group">動詞分類</label>
+                        <select id="verb-group" class="tool-select" onchange="runConjugator()">
+                            <option value="ichidan">二類動詞（一段動詞：る結尾）</option>
+                            <option value="godan">一類動詞（五段動詞）</option>
+                            <option value="suru">三類動詞（する・〜する）</option>
+                            <option value="kuru">三類動詞（来る・くる）</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <span style="font-size:12.5px; font-weight:800; color:var(--color-text-secondary);">常用動詞快速套用（含例外字）</span>
+                        <div class="conj-presets" id="verb-presets"></div>
+                    </div>
+
+                    <div class="tips-box" id="verb-error-or-tip">
+                        點選右側任一變化卡片即可透過語音朗讀聽取發音。
+                    </div>
+                </aside>
+
+                <div class="detail-panel" style="position:static;">
+                    <div class="detail-inner">
+                        <div class="detail-nav-row">
+                            <div>
+                                <span class="lv-badge" id="conj-group-badge">二類・一段動詞</span>
+                                <h2 id="conj-verb-heading" class="jp-font" style="margin:6px 0 0; font-size:26px; font-weight:900;">食べる</h2>
+                            </div>
+                            <span id="conj-verb-meaning" style="font-size:14.5px; font-weight:800; color:var(--jp-dark);">吃</span>
+                        </div>
+                        <div class="conj-cards-grid" id="conj-cards-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 五段動詞音便規律表 -->
+            <div class="panel-card">
+                <h2 style="margin:0 0 12px; font-size:17px; font-weight:850;">一類動詞（五段）て形／た形 音便規律速查表</h2>
+                <div class="table-wrap">
+                    <table class="jp-table">
+                        <thead>
+                            <tr>
+                                <th>字尾假名</th>
+                                <th>音便類型</th>
+                                <th>變化規則</th>
+                                <th>辭書形範例</th>
+                                <th>て形</th>
+                                <th>た形</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>う・つ・る</strong></td><td>促音便</td><td>改為「って / った」</td><td class="jp-font">買う・待つ・作る</td><td class="jp-font">買って・待って・作って</td><td class="jp-font">買った・待った・作った</td></tr>
+                            <tr><td><strong>む・ぶ・ぬ</strong></td><td>撥音便</td><td>改為「んで / んだ」</td><td class="jp-font">飲む・遊ぶ・死ぬ</td><td class="jp-font">飲んで・遊んで・死んで</td><td class="jp-font">飲んだ・遊んだ・死んだ</td></tr>
+                            <tr><td><strong>く</strong></td><td>イ音便</td><td>改為「いて / いた」</td><td class="jp-font">書く・聞く</td><td class="jp-font">書いて・聞いて</td><td class="jp-font">書いた・聞いた</td></tr>
+                            <tr><td><strong>ぐ</strong></td><td>イ音便（濁）</td><td>改為「いで / いだ」</td><td class="jp-font">泳ぐ・脱ぐ</td><td class="jp-font">泳いで・脱いで</td><td class="jp-font">泳いだ・脱いだ</td></tr>
+                            <tr><td><strong>す</strong></td><td>無音便</td><td>改為「して / した」</td><td class="jp-font">話す・出す</td><td class="jp-font">話して・出して</td><td class="jp-font">話した・出した</td></tr>
+                            <tr><td><strong>行く（特例）</strong></td><td>例外促音便</td><td>雖為「く」結尾但特例促音便</td><td class="jp-font">行く（いく）</td><td class="jp-font">行って（いって）</td><td class="jp-font">行った（いった）</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 形容詞與名詞變化對照表 -->
+            <div class="panel-card">
+                <h2 style="margin:0 0 12px; font-size:17px; font-weight:850;">い形容詞・な形容詞・名詞 變化總表</h2>
+                <div class="table-wrap">
+                    <table class="jp-table">
+                        <thead>
+                            <tr>
+                                <th>詞類（範例）</th>
+                                <th>現在肯定</th>
+                                <th>現在否定</th>
+                                <th>過去肯定</th>
+                                <th>過去否定</th>
+                                <th>連接形（て形）</th>
+                                <th>副詞／修飾動詞</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>い形容詞</strong>（高い）</td>
+                                <td class="jp-font">高い（です）</td>
+                                <td class="jp-font">高くない</td>
+                                <td class="jp-font">高かった</td>
+                                <td class="jp-font">高くなかった</td>
+                                <td class="jp-font">高くて</td>
+                                <td class="jp-font">高く（なる）</td>
+                            </tr>
+                            <tr>
+                                <td><strong>例外</strong>（いい 好）</td>
+                                <td class="jp-font">いい（です）</td>
+                                <td class="jp-font">よくない</td>
+                                <td class="jp-font">よかった</td>
+                                <td class="jp-font">よくなかった</td>
+                                <td class="jp-font">よくて</td>
+                                <td class="jp-font">よく（なる）</td>
+                            </tr>
+                            <tr>
+                                <td><strong>な形容詞</strong>（静か）</td>
+                                <td class="jp-font">静かだ / です</td>
+                                <td class="jp-font">静かじゃない</td>
+                                <td class="jp-font">静かだった</td>
+                                <td class="jp-font">静かじゃなかった</td>
+                                <td class="jp-font">静かで</td>
+                                <td class="jp-font">静かに（する）</td>
+                            </tr>
+                            <tr>
+                                <td><strong>名詞</strong>（学生）</td>
+                                <td class="jp-font">学生だ / です</td>
+                                <td class="jp-font">学生じゃない</td>
+                                <td class="jp-font">学生だった</td>
+                                <td class="jp-font">学生じゃなかった</td>
+                                <td class="jp-font">学生で</td>
+                                <td class="jp-font">学生に（なる）</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁三：常用助詞速查與易混淆對照
+             ========================================================= -->
+        <section class="main-pane" id="pane-particles">
+            <div class="compare-grid">
+                <article class="compare-card">
+                    <h3>核心辨析：「は」 vs 「が」</h3>
+                    <div class="explain-body" style="font-size:13.5px;">
+                        <strong>は（提示主題）</strong>：強調「後面」的說明內容，常用於已知舊資訊與對比句（例：私は学生です）。<br>
+                        <strong>が（標示主語）</strong>：強調「前面」的人事物本身，常用於新資訊、疑問詞當主語、存在句及能力／好惡對象（例：誰が来ましたか／猫が好きです）。
+                    </div>
+                </article>
+                <article class="compare-card">
+                    <h3>核心辨析：「に」 vs 「で」</h3>
+                    <div class="explain-body" style="font-size:13.5px;">
+                        <strong>に（靜態存在／目標點）</strong>：標示人與物「存在」的位置、移動目的地、具體時間點（例：図書館に本があります／7時に起きます）。<br>
+                        <strong>で（動作場所／手段工具）</strong>：標示「進行動作」的場所、交通工具、語言、材料與原因（例：図書館で勉強します／バスで行きます）。
+                    </div>
+                </article>
+            </div>
+
+            <div class="particles-grid" id="particles-grid"></div>
+        </section>
+
+        <!-- =========================================================
+             分頁四：句型隨堂抽考
+             ========================================================= -->
+        <section class="main-pane" id="pane-quiz">
+            <div class="quiz-wrap" id="quiz-stage">
+                <div class="quiz-hud">
+                    <span id="quiz-scope-label" style="font-size:13px; font-weight:800; color:var(--color-text-secondary);">句型抽考</span>
+                    <div class="hud-track"><div class="hud-bar" id="quiz-bar"></div></div>
+                    <span id="quiz-progress-text" style="font-size:13px; font-weight:850; color:var(--jp-dark);">1 / 10</span>
+                </div>
+
+                <div class="stage-card">
+                    <span class="stage-q-type" id="quiz-q-type">看句型選中文意思</span>
+                    <div class="stage-q-text jp-font" id="quiz-q-text">--</div>
+                </div>
+
+                <div class="option-grid" id="quiz-option-grid"></div>
+                <div class="quiz-feedback" id="quiz-feedback"></div>
+
+                <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                    <div class="seg-bar" aria-label="測驗等級">
+                        <button type="button" class="btn-seg active" data-qlv="all" onclick="setQuizLevel('all', this)">全等級</button>
+                        <button type="button" class="btn-seg" data-qlv="N5" onclick="setQuizLevel('N5', this)">N5</button>
+                        <button type="button" class="btn-seg" data-qlv="N4" onclick="setQuizLevel('N4', this)">N4</button>
+                        <button type="button" class="btn-seg" data-qlv="N3" onclick="setQuizLevel('N3', this)">N3</button>
+                        <button type="button" class="btn-seg" data-qlv="N2" onclick="setQuizLevel('N2', this)">N2</button>
+                        <button type="button" class="btn-seg" data-qlv="N1" onclick="setQuizLevel('N1', this)">N1</button>
+                    </div>
+                    <button type="button" class="btn-tool-pill active" id="btn-quiz-next" style="display:none; padding:8px 18px;" onclick="nextQuizQuestion()">下一題</button>
+                </div>
+            </div>
+
+            <div class="quiz-result-card" id="quiz-result-card">
+                <div class="result-ring" id="quiz-result-ring">0%</div>
+                <h2 id="quiz-result-title" style="margin:0 0 6px; font-size:22px; font-weight:850;">測驗完成</h2>
+                <p id="quiz-result-desc" style="margin:0 0 22px; font-size:14px; color:var(--color-text-secondary);">--</p>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <button type="button" class="btn-tool-pill active" onclick="startGrammarQuiz()">再測 10 題</button>
+                    <button type="button" class="btn-tool-pill" onclick="switchMainTab('encyclopedia', document.querySelector('.btn-mode'))">回到文法百科</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/components.js" defer></script>
+    <script src="../js/utils.js" defer></script>
+    <script>
+        const REMOTE_GRAMMAR_URL = 'https://raw.githubusercontent.com/logiclearntw/data/refs/heads/main/japanese-grammar.json';
+
+        // 離線精選核心文法備援資料庫（若外部 JSON 無法讀取則自動啟用）
+        const BUILTIN_GRAMMAR_FALLBACK = [
+            { level: 'N5', data: [
+                { title: '〜は〜です', meaning: '…是…（禮貌肯定句）', formula: '名詞1 + は + 名詞2 + です', explanation: '日語最基礎的判斷句型，用來提示主題「名詞1」並說明其身分、性質或狀態。', tips: '助詞「は」在此處讀作「wa」，而非「ha」。否定形為「じゃありません / ではありません」。', examples: [{ jp: '[私|わたし]は[台湾人|たいわんじん]です。', tw: '我是台灣人。' }, { jp: 'これは[日本語|にほんご]の[本|ほん]です。', tw: '這是日文書。' }] },
+                { title: '〜ています', meaning: '正在…／處於…狀態', formula: '動詞て形 + います', explanation: '依據動詞種類不同，可表示動作正在進行中（如吃飯中），或動作完成後的結果狀態持續（如結婚、住著）。', tips: '「知っている（知道）」的否定形必須說「知らない」，而不是「知っていない」。', examples: [{ jp: '[今|いま]、[雨|あめ]が[降|ふ]っています。', tw: '現在正在下雨。' }, { jp: '[東京|とうきょう]に[住|す]んでいます。', tw: '（我）住在東京。' }] },
+                { title: '〜てもいいです', meaning: '可以…（表示許可）', formula: '動詞て形 + もいいです', explanation: '用來向對方請求許可或表達允許某個行為；疑問句「〜てもいいですか」為日常高頻問法。', tips: '婉轉拒絕時通常說「ちょっと…」，而非直接冷硬拒絕。', examples: [{ jp: 'ここで[写真|しゃしん]を[撮|と]ってもいいですか。', tw: '請問可以在這裡拍照嗎？' }, { jp: '[窓|まど]を[開|あ]けてもいいです。', tw: '可以打開窗戶。' }] },
+                { title: '〜てはいけません', meaning: '不可以…（表示禁止）', formula: '動詞て形 + はいけません', explanation: '用來表示規則、法令或長輩對晚輩明確的禁止事項。', tips: '口語中「〜ては」常縮音為「〜ちゃ」（例：食べちゃだめ）。', examples: [{ jp: '[図書館|としょかん]で[走|はし]ってはいけません。', tw: '不可以在圖書館奔跑。' }] },
+                { title: '〜たいです', meaning: '想要…（表達自身願望）', formula: '動詞ます形語幹 + たいです', explanation: '接在動詞ます形去掉ます之後，表示第一人稱「我」想做某事。變化規則比照い形容詞。', tips: '直接詢問第三人稱願望通常改用「〜たがっています」。', examples: [{ jp: '[日本|にほん]へ[行|い]きたいです。', tw: '我想去日本。' }, { jp: '[冷|つめ]たい[水|みず]が[飲|の]みたいです。', tw: '我想喝冰水。' }] }
+            ]},
+            { level: 'N4', data: [
+                { title: '〜ことができます', meaning: '能夠…／會…', formula: '動詞辭書形 + ことができます', explanation: '表示具備某種能力，或客觀條件允許進行該動作。', tips: '相當於動詞的「可能形」，但語氣較為正式書面。', examples: [{ jp: '[日本語|にほんご]を[話|はな]すことができます。', tw: '我會說日文。' }, { jp: 'ここでカードを[使|つか]うことができます。', tw: '這裡可以刷卡。' }] },
+                { title: '〜てみる', meaning: '試著做…看看', formula: '動詞て形 + みる', explanation: '表示抱持嘗試心態去體驗某個動作，結果未知。', tips: '「てみる」的「みる」通常以平假名書寫，不寫漢字「見る」。', examples: [{ jp: 'この[料理|りょうり]を[食|た]べてみてください。', tw: '請試著吃吃看這道料理。' }] },
+                { title: '〜なければならない', meaning: '必須…／不得不…', formula: '動詞ない形(去い) + なければならない', explanation: '字面意為「如果不做就不行」，用於表示義務或必要性。', tips: '口語常簡稱為「〜なきゃ / 〜なくちゃ」。', examples: [{ jp: '[明日|あした]は[早|はや]く[起|お]きなければなりません。', tw: '明天必須早起。' }] },
+                { title: '〜ことにする', meaning: '決定要…（主觀決定）', formula: '動詞辭書形 / ない形 + ことにする', explanation: '表示說話者憑自身意志做出某項決定。', tips: '若為組織或外在環境決定的規定，請改用「〜ことになる」。', examples: [{ jp: '[毎日|まいにち][運動|うんどう]することにしました。', tw: '我決定每天運動。' }] }
+            ]},
+            { level: 'N3', data: [
+                { title: '〜ようにする', meaning: '盡量做到…／養成…習慣', formula: '動詞辭書形 / ない形 + ようにする', explanation: '強調持續性的努力，希望自己能達成或避免某種習慣或狀態。', tips: '與瞬間決定的「ことにする」不同，「ようにする」更重視日常實踐過程。', examples: [{ jp: '[野菜|やさい]を[食|た]べるようにしています。', tw: '我有盡量多吃蔬菜的習慣。' }] },
+                { title: '〜おかげで', meaning: '多虧了…／托…的福', formula: '普通形(な形+な/名詞+の) + おかげで', explanation: '用來引出導致「正面好結果」的原因，帶有感謝語氣。', tips: '負面壞結果則要改用「〜せいで（都怪…）」。', examples: [{ jp: '[先生|せんせい]のおかげで[合格|ごうかく]できました。', tw: '多虧了老師，我才順利及格。' }] },
+                { title: '〜わけではない', meaning: '並不是…／未必…', formula: '普通形(な形+な/名詞+の) + わけではない', explanation: '用來進行部分否定，緩和語氣並排除對方的過度推論。', tips: '常搭配副詞「必ずしも（未必）」加強語意。', examples: [{ jp: '[嫌|きら]いなわけではありません。', tw: '也並不是討厭。' }] }
+            ]},
+            { level: 'N2', data: [
+                { title: '〜に基づいて', meaning: '根據…／基於…', formula: '名詞 + に基づいて / に基づき', explanation: '表示依據某項事實、數據、法律或原則展開後續行為或判斷。', tips: '多用於正式文章、新聞報導與商務簡報中。', examples: [{ jp: '[調査|ちょうさ]の[結果|けっか]に[基|もと]づいて[計画|けいかく]を[立|た]てます。', tw: '根據調查結果擬定計畫。' }] },
+                { title: '〜にもかかわらず', meaning: '儘管…／雖然…卻…', formula: '普通形(名詞/な形去だ) + にもかかわらず', explanation: '表達與前項事實預期相反的強烈轉折，語氣比「のに」更正式。', tips: '接名詞或な形容詞時不可加「な」或「の」。', examples: [{ jp: '[大雨|おおあめ]にもかかわらず、[試合|しあい]は[行|おこな]われた。', tw: '儘管下著大雨，比賽仍照常舉行。' }] },
+                { title: '〜ざるを得ない', meaning: '不得不…／只得…', formula: '動詞ない形語幹 + ざるを得ない（する→せざる）', explanation: '表示雖然內心不情願，但在客觀形勢逼迫下別無選擇只能如此。', tips: '注意「する」要變成「せざるを得ない」。', examples: [{ jp: '[予定|よてい]を[変更|へんこう]せざるを[得|え]ない。', tw: '不得不變更原訂計畫。' }] }
+            ]},
+            { level: 'N1', data: [
+                { title: '〜を余儀なくされる', meaning: '被迫不得不…', formula: '名詞 + を余儀なくされる', explanation: '形容受到重大災難、情勢或制度影響，使某項活動或對象被迫採取原本不想做的處置。', tips: '常見於新聞社論與正式報告書。', examples: [{ jp: '[台風|たいふう]のため、[イベント|いべんと]の[中止|ちゅうし]を[余儀|よぎ]なくされた。', tw: '因為颱風，活動被迫取消。' }] },
+                { title: '〜にほかならない', meaning: '無非就是…／正是…', formula: '名詞 / 普通形 + にほかならない', explanation: '表達強烈斷定，指出某現象背後唯一且根本的原因正是如此。', tips: '僅用於書面與正式論述中。', examples: [{ jp: 'この[成功|せいこう]は[努力|どりょく]の[結果|けっか]にほかならない。', tw: '這次的成功無非就是努力的結果。' }] },
+                { title: '〜ものの', meaning: '雖然…但是…', formula: '普通形(な形+な/である) + ものの', explanation: '前項陳述已確認的事實，後項帶出與之不完全相符或帶有遺憾、轉折之結論。', tips: '常與「〜たものの」搭配表示「雖然做了某事，可是…」。', examples: [{ jp: '[買|か]ったものの、まだ[一度|いちど]も[使|つか]っていない。', tw: '雖然買了，但還一次都沒用過。' }] }
+            ]}
+        ];
+
+        const VERB_PRESETS = [
+            { label: '食べる', group: 'ichidan', zh: '吃（一段）' },
+            { label: '見る', group: 'ichidan', zh: '看（一段）' },
+            { label: '起きる', group: 'ichidan', zh: '起床（一段）' },
+            { label: '教える', group: 'ichidan', zh: '教導（一段）' },
+            { label: '買う', group: 'godan', zh: '買（う音變）' },
+            { label: '待つ', group: 'godan', zh: '等待（促音便）' },
+            { label: '帰る', group: 'godan', zh: '回家（五段例外）' },
+            { label: '飲む', group: 'godan', zh: '喝（撥音便）' },
+            { label: '遊ぶ', group: 'godan', zh: '玩耍（撥音便）' },
+            { label: '死ぬ', group: 'godan', zh: '死（唯一ぬ字尾）' },
+            { label: '書く', group: 'godan', zh: '寫（イ音便）' },
+            { label: '泳ぐ', group: 'godan', zh: '游泳（濁イ音便）' },
+            { label: '話す', group: 'godan', zh: '說話（す結尾）' },
+            { label: '行く', group: 'godan', zh: '去（特殊促音便）' },
+            { label: 'ある', group: 'godan', zh: '有／在（否定例外）' },
+            { label: 'する', group: 'suru', zh: '做（サ變）' },
+            { label: '勉強する', group: 'suru', zh: '學習（複合サ變）' },
+            { label: '来る', group: 'kuru', zh: '來（カ變）' }
+        ];
+
+        const PARTICLES_DATA = [
+            { ch: 'は', read: '讀作 wa', role: '主題助詞', uses: '提示全句討論主題、對比兩件事物、或在否定句中強調對比焦點。', jp: '[私|わたし]は[学生|がくせい]です。', tw: '我是學生。' },
+            { ch: 'が', read: 'ga', role: '主語 / 對象', uses: '標示新出現的主語、疑問詞主語、存在句主體、能力與好惡對象。', jp: '[猫|ねこ]が[好|す]きです。', tw: '（我）喜歡貓。' },
+            { ch: 'を', read: '讀作 o', role: '受詞 / 經過處', uses: '標示他動詞的直接受詞、移動時的出發點（離去）或經過路徑。', jp: '[公園|こうえん]を[散歩|さんぽ]します。', tw: '在公園散步。' },
+            { ch: 'に', read: 'ni', role: '時間點 / 目標', uses: '標示明確時間點、存在場所、移動目的地、動作對象與頻率基準。', jp: '7[時|じ]に[家|いえ]を[出|で]ます。', tw: '七點出門。' },
+            { ch: 'で', read: 'de', role: '動作處 / 手段', uses: '標示進行動作的場所、交通工具、語言材料、範圍與輕微原因。', jp: '[電車|でんしゃ]で[学校|がっこう]へ[行|い]きます。', tw: '搭電車去學校。' },
+            { ch: 'へ', read: '讀作 e', role: '方向助詞', uses: '強調移動所朝向的大致方向（如去東京、寄信給某人）。', jp: '[来月|らいげつ][日本|にほん]へ[行|い]きます。', tw: '下個月要去日本。' },
+            { ch: 'と', read: 'to', role: '並列 / 共同', uses: '完整列舉兩個以上名詞、動作共同進行對象、或引用說話與思考內容。', jp: '[友達|ともだち]と[映画|えいが]を[見|み]ました。', tw: '和朋友看了電影。' },
+            { ch: 'から', read: 'kara', role: '起點 / 原因', uses: '標示時間或空間的起點（從…），接在句末亦表示理由（因為…）。', jp: '9[時|じ]から[仕事|しごと]が[始|はじ]まります。', tw: '九點開始工作。' },
+            { ch: 'まで', read: 'made', role: '終點界線', uses: '標示時間、空間或數量的截止點（到…為止），常與「から」搭配使用。', jp: '5[時|じ]まで[営業|えいぎょう]しています。', tw: '營業到五點。' },
+            { ch: 'も', read: 'mo', role: '累加 / 全面', uses: '表示「也…」，用於重複同一性質；與疑問詞搭配表示全面肯定或否定。', jp: '[私|わたし]も[行|い]きたいです。', tw: '我也想去。' },
+            { ch: 'の', read: 'no', role: '所屬 / 同位', uses: '連接名詞與名詞，表達所有、內容、屬性、時間或地點修飾，亦可名詞化動詞。', jp: 'これは[先生|せんせい]の[辞書|じしょ]です。', tw: '這是老師的字典。' },
+            { ch: 'や', read: 'ya', role: '部分列舉', uses: '舉例說明部分項目（…和…之類的），常與「など」連用。', jp: '[机|つくえ]の[上|うえ]に[本|ほん]やペンがあります。', tw: '桌上有書和筆之類的東西。' }
+        ];
+
+        const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+
+        const state = {
+            allGrammar: [],
+            filtered: [],
+            level: 'N5',
+            layout: 'split', // 'split' | 'cards'
+            activeIdx: 0,
+            searchQuery: '',
+            hideChinese: false,
+
+            quizLevel: 'all',
+            quizQueue: [],
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            syncRubyBtn();
+            initConjugator();
+            renderParticles();
+            await loadGrammarData();
+            bindListeners();
+        }
+
+        async function loadGrammarData() {
+            let rawLevels = null;
+            try {
+                const res = await fetch(REMOTE_GRAMMAR_URL);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const json = await res.json();
+                if (json && Array.isArray(json.grammar) && json.grammar.length > 0) {
+                    rawLevels = json.grammar;
+                }
+            } catch (err) {
+                console.warn('遠端文法庫無法連線，改用內建離線精選庫:', err);
+            }
+
+            if (!rawLevels) {
+                rawLevels = BUILTIN_GRAMMAR_FALLBACK;
+                document.getElementById('source-status-pill').classList.add('show');
+            }
+
+            state.allGrammar = [];
+            rawLevels.forEach(group => {
+                const lv = group.level || 'N5';
+                (group.data || []).forEach(g => {
+                    if (!g || !g.title) return;
+                    state.allGrammar.push({
+                        level: lv,
+                        title: String(g.title),
+                        meaning: String(g.meaning || ''),
+                        formula: String(g.formula || ''),
+                        explanation: String(g.explanation || ''),
+                        tips: String(g.tips || ''),
+                        examples: Array.isArray(g.examples) ? g.examples : []
+                    });
+                });
+            });
+
+            document.getElementById('loading-state').style.display = 'none';
+            applyFilter();
+        }
+
+        function bindListeners() {
+            document.getElementById('grammar-search').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                applyFilter();
+            });
+
+            // 全域委派處理發音、複製公式與卡片展開
+            document.getElementById('pane-encyclopedia').addEventListener('click', (e) => {
+                const speakBtn = e.target.closest('[data-speak]');
+                if (speakBtn) {
+                    e.stopPropagation();
+                    speakJa(speakBtn.dataset.speak);
+                    return;
+                }
+
+                const copyBtn = e.target.closest('.btn-copy-formula');
+                if (copyBtn) {
+                    e.stopPropagation();
+                    const text = copyBtn.dataset.formula || '';
+                    navigator.clipboard?.writeText(text).then(() => {
+                        const orig = copyBtn.textContent;
+                        copyBtn.textContent = '已複製';
+                        setTimeout(() => { copyBtn.textContent = orig; }, 1300);
+                    }).catch(() => {});
+                    return;
+                }
+
+                const accCard = e.target.closest('.g-accordion-card');
+                if (accCard && !e.target.closest('.g-acc-body') && !window.getSelection().toString().trim()) {
+                    accCard.classList.toggle('expanded');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!document.getElementById('pane-quiz').classList.contains('active') || state.quizAnswered) return;
+                const map = { KeyA: 0, Digit1: 0, KeyB: 1, Digit2: 1, KeyC: 2, Digit3: 2, KeyD: 3, Digit4: 3 };
+                const idx = map[e.code];
+                if (idx !== undefined) {
+                    const tiles = document.querySelectorAll('#quiz-option-grid .option-tile');
+                    if (tiles[idx]) tiles[idx].click();
+                }
+            });
+        }
+
+        function switchMainTab(tab, btn) {
+            document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.main-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${tab}`).classList.add('active');
+
+            if (tab === 'quiz' && state.quizQueue.length === 0 && state.allGrammar.length > 0) {
+                startGrammarQuiz();
+            }
+        }
+
+        function switchLevel(lv) {
+            state.level = lv;
+            state.activeIdx = 0;
+            document.querySelectorAll('#pane-encyclopedia [data-lv]').forEach(b => {
+                b.classList.toggle('active', b.dataset.lv === lv);
+            });
+            applyFilter();
+        }
+
+        function setEncLayout(mode) {
+            state.layout = mode;
+            document.getElementById('view-split-btn').classList.toggle('active', mode === 'split');
+            document.getElementById('view-cards-btn').classList.toggle('active', mode === 'cards');
+            renderEncyclopedia();
+        }
+
+        function syncRubyBtn() {
+            const btn = document.getElementById('btn-toggle-ruby');
+            if (!btn) return;
+            const hidden = document.body.classList.contains('hide-furigana');
+            btn.classList.toggle('active', hidden);
+            btn.textContent = hidden ? '顯示假名' : '隱藏假名';
+        }
+
+        function toggleRuby() {
+            if (typeof toggleGlobalFurigana === 'function') {
+                toggleGlobalFurigana();
+            } else {
+                const isHidden = document.body.classList.toggle('hide-furigana');
+                localStorage.setItem('setting_hide_furigana', isHidden);
+            }
+            syncRubyBtn();
+        }
+
+        function toggleChinese() {
+            state.hideChinese = !state.hideChinese;
+            document.body.classList.toggle('hide-chinese', state.hideChinese);
+            const btn = document.getElementById('btn-toggle-zh');
+            btn.classList.toggle('active', state.hideChinese);
+            btn.textContent = state.hideChinese ? '顯示中文' : '隱藏中文';
+        }
+
+        function applyFilter() {
+            const q = state.searchQuery;
+            state.filtered = state.allGrammar.filter(g => {
+                if (state.level !== 'all' && g.level !== state.level) return false;
+                if (q) {
+                    const hay = [
+                        g.title, g.meaning, g.formula, g.explanation, g.tips,
+                        ...g.examples.map(ex => `${ex.jp || ''} ${ex.tw || ''}`)
+                    ].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            state.activeIdx = 0;
+            document.getElementById('grammar-count-badge').textContent = `${state.filtered.length} / ${state.allGrammar.length}`;
+            renderEncyclopedia();
+        }
+
+        function renderRich(raw) {
+            if (!raw) return '';
+            return typeof parseMarkdown === 'function' ? parseMarkdown(raw) : escapeHtml(raw);
+        }
+
+        function cleanSpeak(raw) {
+            if (!raw) return '';
+            return typeof stripMarkdown === 'function' ? stripMarkdown(raw) : String(raw);
+        }
+
+        function renderEncyclopedia() {
+            const emptyEl = document.getElementById('grammar-empty');
+            const splitEl = document.getElementById('grammar-split-view');
+            const cardsEl = document.getElementById('grammar-cards-view');
+
+            if (state.filtered.length === 0) {
+                emptyEl.style.display = 'block';
+                splitEl.style.display = 'none';
+                cardsEl.style.display = 'none';
+                return;
+            }
+
+            emptyEl.style.display = 'none';
+
+            if (state.layout === 'split') {
+                splitEl.style.display = 'grid';
+                cardsEl.style.display = 'none';
+                renderSidebarList();
+                renderDetailPanel(state.activeIdx);
+            } else {
+                splitEl.style.display = 'none';
+                cardsEl.style.display = 'flex';
+                renderCardsList();
+            }
+        }
+
+        function renderSidebarList() {
+            const listEl = document.getElementById('grammar-sidebar-list');
+            document.getElementById('sidebar-count').textContent = `${state.filtered.length} 則`;
+            document.getElementById('sidebar-label').textContent = state.level === 'all' ? '全部句型目錄' : `${state.level} 句型目錄`;
+
+            listEl.innerHTML = state.filtered.map((g, idx) => `
+                <button type="button" class="g-list-btn ${idx === state.activeIdx ? 'active' : ''}" onclick="selectGrammarItem(${idx})">
+                    <div class="g-list-top">
+                        <span class="g-list-title jp-font">${escapeHtml(g.title)}</span>
+                        <span class="lv-badge">${escapeHtml(g.level)}</span>
+                    </div>
+                    <span class="g-list-meaning g-meaning-mask">${escapeHtml(g.meaning)}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectGrammarItem(idx) {
+            state.activeIdx = idx;
+            document.querySelectorAll('.g-list-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            renderDetailPanel(idx);
+            if (window.innerWidth <= 980) {
+                document.getElementById('grammar-detail-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function buildDetailContentHtml(g) {
+            const exHtml = g.examples.map(ex => `
+                <div class="example-row" data-speak="${escapeHtml(cleanSpeak(ex.jp || ''))}">
+                    <div style="min-width:0; flex:1;">
+                        <div class="ex-jp jp-font">${renderRich(ex.jp || '')}</div>
+                        <div class="ex-tw">${escapeHtml(ex.tw || '')}</div>
+                    </div>
+                    <button type="button" class="btn-speak" data-speak="${escapeHtml(cleanSpeak(ex.jp || ''))}" title="朗讀例句">
+                        ${SVG_SPEAKER}
+                    </button>
+                </div>
+            `).join('');
+
+            return `
+                <div class="detail-hero">
+                    <span class="lv-badge">${escapeHtml(g.level)}</span>
+                    <h2 class="detail-title jp-font">${escapeHtml(g.title)}</h2>
+                    <span class="detail-meaning g-meaning-mask">${escapeHtml(g.meaning)}</span>
+                </div>
+
+                ${g.formula ? `
+                    <div class="formula-box">
+                        <div style="min-width:0; flex:1;">
+                            <span class="formula-label">接續公式（Connection）</span>
+                            <div class="formula-text">${escapeHtml(g.formula)}</div>
+                        </div>
+                        <button type="button" class="btn-tool-pill btn-copy-formula" data-formula="${escapeHtml(g.formula)}">複製公式</button>
+                    </div>
+                ` : ''}
+
+                <div>
+                    <div class="section-heading">用法解析</div>
+                    <div class="explain-body">${renderRich(g.explanation || '暫無解析內容。')}</div>
+                </div>
+
+                ${g.tips ? `
+                    <div class="tips-box">
+                        <strong>易混淆與學習要點提醒</strong>
+                        ${renderRich(g.tips)}
+                    </div>
+                ` : ''}
+
+                ${g.examples.length ? `
+                    <div>
+                        <div class="section-heading">互動雙語例句（點擊任一例句發音）</div>
+                        <div class="examples-stack">${exHtml}</div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function renderDetailPanel(idx) {
+            const g = state.filtered[idx];
+            if (!g) return;
+            const prevDis = idx <= 0 ? 'disabled' : '';
+            const nextDis = idx >= state.filtered.length - 1 ? 'disabled' : '';
+
+            document.getElementById('grammar-detail-inner').innerHTML = `
+                <div class="detail-nav-row">
+                    <span style="font-size:12px; font-weight:800; color:var(--color-text-muted);">第 ${idx + 1} / ${state.filtered.length} 則句型</span>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-tool-pill" ${prevDis} onclick="selectGrammarItem(${idx - 1})">上一則</button>
+                        <button type="button" class="btn-tool-pill" ${nextDis} onclick="selectGrammarItem(${idx + 1})">下一則</button>
+                    </div>
+                </div>
+                ${buildDetailContentHtml(g)}
+            `;
+        }
+
+        function renderCardsList() {
+            const el = document.getElementById('grammar-cards-view');
+            el.innerHTML = state.filtered.map((g, idx) => `
+                <article class="g-accordion-card ${idx === 0 ? 'expanded' : ''}">
+                    <div class="g-acc-head">
+                        <div class="g-acc-left">
+                            <span class="lv-badge">${escapeHtml(g.level)}</span>
+                            <span class="g-acc-title jp-font">${escapeHtml(g.title)}</span>
+                            ${g.formula ? `<span class="g-acc-formula">${escapeHtml(g.formula)}</span>` : ''}
+                        </div>
+                        <span class="detail-meaning g-meaning-mask" style="font-size:14.5px;">${escapeHtml(g.meaning)}</span>
+                    </div>
+                    <div class="g-acc-body">
+                        <div class="explain-body">${renderRich(g.explanation)}</div>
+                        ${g.tips ? `<div class="tips-box"><strong>要點提醒</strong>${renderRich(g.tips)}</div>` : ''}
+                        ${g.examples.length ? `<div class="examples-stack">${g.examples.map(ex => `
+                            <div class="example-row" data-speak="${escapeHtml(cleanSpeak(ex.jp || ''))}">
+                                <div style="min-width:0; flex:1;">
+                                    <div class="ex-jp jp-font">${renderRich(ex.jp || '')}</div>
+                                    <div class="ex-tw">${escapeHtml(ex.tw || '')}</div>
+                                </div>
+                                <button type="button" class="btn-speak" data-speak="${escapeHtml(cleanSpeak(ex.jp || ''))}" title="朗讀例句">${SVG_SPEAKER}</button>
+                            </div>
+                        `).join('')}</div>` : ''}
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function speakJa(text) {
+            if (!text) return;
+            const rate = parseFloat(document.getElementById('jp-speed')?.value) || 0.9;
+            if (typeof speak === 'function') {
+                speak(text, 'ja-JP', rate);
+            } else if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'ja-JP';
+                u.rate = rate;
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        // =========================================================
+        // 分頁二：動詞十二態變化產生器
+        // =========================================================
+        const GODAN_MAP = {
+            'う': { i:'い', a:'わ', e:'え', o:'お', te:'って', ta:'った', note:'促音便；ない形為「わ」（例外非あ）' },
+            'つ': { i:'ち', a:'た', e:'て', o:'と', te:'って', ta:'った', note:'促音便「って / った」' },
+            'る': { i:'り', a:'ら', e:'れ', o:'ろ', te:'って', ta:'った', note:'促音便「って / った」' },
+            'む': { i:'み', a:'ま', e:'め', o:'も', te:'んで', ta:'んだ', note:'撥音便「んで / んだ」' },
+            'ぶ': { i:'び', a:'ば', e:'べ', o:'ぼ', te:'んで', ta:'んだ', note:'撥音便「んで / んだ」' },
+            'ぬ': { i:'に', a:'な', e:'ね', o:'の', te:'んで', ta:'んだ', note:'撥音便（現代僅「死ぬ」）' },
+            'く': { i:'き', a:'か', e:'け', o:'こ', te:'いて', ta:'いた', note:'イ音便「いて / いた」' },
+            'ぐ': { i:'ぎ', a:'が', e:'げ', o:'ご', te:'いで', ta:'いだ', note:'濁イ音便「いで / いだ」' },
+            'す': { i:'し', a:'さ', e:'せ', o:'そ', te:'して', ta:'した', note:'無音便「して / した」' }
+        };
+
+        function initConjugator() {
+            const box = document.getElementById('verb-presets');
+            box.innerHTML = VERB_PRESETS.map(p =>
+                `<button type="button" class="btn-tool-pill jp-font" onclick="applyVerbPreset('${p.label}', '${p.group}', '${p.zh}')">${p.label}</button>`
+            ).join('');
+            runConjugator('吃（一段）');
+        }
+
+        function applyVerbPreset(word, group, zh) {
+            document.getElementById('verb-input').value = word;
+            document.getElementById('verb-group').value = group;
+            runConjugator(zh);
+        }
+
+        function runConjugator(customZh = '') {
+            const word = document.getElementById('verb-input').value.trim();
+            const group = document.getElementById('verb-group').value;
+            const grid = document.getElementById('conj-cards-grid');
+            const tip = document.getElementById('verb-error-or-tip');
+            const groupLabels = {
+                ichidan: '二類・一段動詞',
+                godan: '一類・五段動詞',
+                suru: '三類・サ變不規則',
+                kuru: '三類・カ變不規則'
+            };
+
+            document.getElementById('conj-group-badge').textContent = groupLabels[group] || group;
+            document.getElementById('conj-verb-heading').textContent = word || '---';
+            document.getElementById('conj-verb-meaning').textContent = customZh || '自訂輸入動詞';
+
+            if (!word) {
+                grid.innerHTML = '';
+                tip.textContent = '請輸入動詞辭書形，或直接點擊上方常用動詞按鈕。';
+                return;
+            }
+
+            let forms = [];
+
+            if (group === 'suru') {
+                if (!word.endsWith('する')) {
+                    tip.textContent = 'サ變動詞必須以「する」結尾（例：する、勉強する）。';
+                    grid.innerHTML = '';
+                    return;
+                }
+                const pre = word.slice(0, -2);
+                forms = [
+                    ['辭書形（原形）', `${pre}する`, '', '基本字典形態'],
+                    ['ます形（禮貌）', `${pre}します`, '', '禮貌肯定表現'],
+                    ['ない形（否定）', `${pre}しない`, '', '普通否定表現'],
+                    ['て形（連接）', `${pre}して`, '', '連接／請求「〜てください」'],
+                    ['た形（過去）', `${pre}した`, '', '普通過去肯定'],
+                    ['なかった形', `${pre}しなかった`, '', '普通過去否定'],
+                    ['意向形（吧）', `${pre}しよう`, '', '提議「〜しましょう」普通體'],
+                    ['可能形（能）', `${pre}できる`, '', 'サ變可能形固定為「できる」'],
+                    ['被動形（受身）', `${pre}される`, '', '「被…」或尊敬用法'],
+                    ['使役形（讓）', `${pre}させる`, '', '「讓／要求某人做」'],
+                    ['假定形（如果）', `${pre}すれば`, '', '條件「如果…的話」'],
+                    ['命令形', `${pre}しろ`, `書面亦作 ${pre}せよ`, '強烈命令語氣']
+                ];
+                tip.textContent = 'サ變動詞包含單獨「する」及所有「動作名詞＋する」複合動詞。';
+            } else if (group === 'kuru') {
+                if (!word.endsWith('来る') && !word.endsWith('くる')) {
+                    tip.textContent = 'カ變動詞請以「来る」或「くる」結尾（例：来る、持ってくる）。';
+                    grid.innerHTML = '';
+                    return;
+                }
+                const pre = word.slice(0, -2);
+                const useKanji = word.endsWith('来る');
+                const k = (kanji, hira) => useKanji ? `${pre}${kanji}` : `${pre}${hira}`;
+                forms = [
+                    ['辭書形（原形）', k('来る', 'くる'), `${pre}くる`, '讀音為 ku'],
+                    ['ます形（禮貌）', k('来ます', 'きます'), `${pre}きます`, '讀音轉為 ki'],
+                    ['ない形（否定）', k('来ない', 'こない'), `${pre}こない`, '讀音轉為 ko'],
+                    ['て形（連接）', k('来て', 'きて'), `${pre}きて`, '讀音轉為 ki'],
+                    ['た形（過去）', k('来た', 'きた'), `${pre}きた`, '讀音轉為 ki'],
+                    ['なかった形', k('来なかった', 'こなかった'), `${pre}こなかった`, '讀音轉為 ko'],
+                    ['意向形（吧）', k('来よう', 'こよう'), `${pre}こよう`, '讀音轉為 ko'],
+                    ['可能形（能）', k('来られる', 'こられる'), `${pre}こられる`, '口語常見ら抜き「来れる」'],
+                    ['被動形（受身）', k('来られる', 'こられる'), `${pre}こられる`, '與可能形同形'],
+                    ['使役形（讓）', k('来させる', 'こさせる'), `${pre}こさせる`, '讀音轉為 ko'],
+                    ['假定形（如果）', k('来れば', 'くれば'), `${pre}くれば`, '讀音維持 ku'],
+                    ['命令形', k('来い', 'こい'), `${pre}こい`, '讀音轉為 ko']
+                ];
+                tip.textContent = 'カ變動詞「来る」的漢字讀音會依詞形在 ku / ki / ko 間切換；點卡片會以正確假名朗讀。';
+            } else if (group === 'ichidan') {
+                if (!word.endsWith('る') || word.length < 2) {
+                    tip.textContent = '二類（一段）動詞必須以「る」結尾（例：食べる、見る）。';
+                    grid.innerHTML = '';
+                    return;
+                }
+                const st = word.slice(0, -1);
+                forms = [
+                    ['辭書形（原形）', word, '', '直接去「る」接各種詞尾'],
+                    ['ます形（禮貌）', `${st}ます`, '', '去る ＋ ます'],
+                    ['ない形（否定）', `${st}ない`, '', '去る ＋ ない'],
+                    ['て形（連接）', `${st}て`, '', '去る ＋ て'],
+                    ['た形（過去）', `${st}た`, '', '去る ＋ た'],
+                    ['なかった形', `${st}なかった`, '', '去る ＋ なかった'],
+                    ['意向形（吧）', `${st}よう`, '', '去る ＋ よう'],
+                    ['可能形（能）', `${st}られる`, '', '口語常見省略ら（ら抜き）'],
+                    ['被動形（受身）', `${st}られる`, '', '去る ＋ られる'],
+                    ['使役形（讓）', `${st}させる`, '', '去る ＋ させる'],
+                    ['假定形（如果）', `${st}れば`, '', '去る ＋ れば'],
+                    ['命令形', `${st}ろ`, `書面亦作 ${st}よ`, '去る ＋ ろ']
+                ];
+                tip.textContent = '一段動詞變化最規律：一律先去掉字尾「る」再接上對應詞尾。';
+            } else {
+                const last = word.slice(-1);
+                const row = GODAN_MAP[last];
+                if (!row) {
+                    tip.textContent = '五段動詞字尾應為 う、つ、る、む、ぶ、ぬ、く、ぐ、す 之一。';
+                    grid.innerHTML = '';
+                    return;
+                }
+                const st = word.slice(0, -1);
+                const isIku = word === '行く' || word === 'いく';
+                const isAru = word === 'ある' || word === '有る' || word === '在る';
+
+                const teForm = isIku ? `${st}って` : `${st}${row.te}`;
+                const taForm = isIku ? `${st}った` : `${st}${row.ta}`;
+                const naiForm = isAru ? 'ない' : `${st}${row.a}ない`;
+                const nakattaForm = isAru ? 'なかった' : `${st}${row.a}なかった`;
+                const teRead = word === '行く' ? 'いって' : teForm;
+                const taRead = word === '行く' ? 'いった' : taForm;
+
+                forms = [
+                    ['辭書形（原形）', word, word === '行く' ? 'いく' : '', '字尾屬於「う段」'],
+                    ['ます形（禮貌）', `${st}${row.i}ます`, '', `字尾轉い段「${row.i}」＋ ます`],
+                    ['ない形（否定）', naiForm, '', isAru ? '「ある」的否定形特例為「ない」' : `字尾轉あ段「${row.a}」＋ ない`],
+                    ['て形（連接）', teForm, word === '行く' ? teRead : '', isIku ? '「行く」特例促音便' : row.note],
+                    ['た形（過去）', taForm, word === '行く' ? taRead : '', isIku ? '「行く」特例促音便' : '變化規則同て形'],
+                    ['なかった形', nakattaForm, '', 'ない形去「い」＋ かった'],
+                    ['意向形（吧）', `${st}${row.o}う`, '', `字尾轉お段「${row.o}」＋ う`],
+                    ['可能形（能）', `${st}${row.e}る`, '', `字尾轉え段「${row.e}」＋ る`],
+                    ['被動形（受身）', `${st}${row.a}れる`, '', `字尾轉あ段「${row.a}」＋ れる`],
+                    ['使役形（讓）', `${st}${row.a}せる`, '', `字尾轉あ段「${row.a}」＋ せる`],
+                    ['假定形（如果）', `${st}${row.e}ば`, '', `字尾轉え段「${row.e}」＋ ば`],
+                    ['命令形', `${st}${row.e}`, '', `字尾轉え段「${row.e}」`]
+                ];
+                tip.textContent = isIku
+                    ? '「行く」屬於重要特例：雖以「く」結尾，但て形與た形為促音便「行って / 行った」。'
+                    : (isAru ? '「ある」屬於重要特例：否定形直接為「ない」，而非「あらない」。' : `五段動詞字尾「${last}」：${row.note}。`);
+            }
+
+            grid.innerHTML = forms.map(([label, form, read, note]) => {
+                const speakTarget = (read && !read.includes(' ')) ? read : form;
+                return `
+                    <div class="conj-card" onclick="speakJa('${escapeHtml(speakTarget)}')">
+                        <div class="conj-card-top">
+                            <span class="conj-label">${label}</span>
+                            <span style="color:var(--jp-color); font-size:11px; font-weight:800;">點擊發音</span>
+                        </div>
+                        <div class="conj-form jp-font">${escapeHtml(form)}</div>
+                        ${read ? `<div class="conj-reading">${escapeHtml(read)}</div>` : ''}
+                        <div class="conj-note">${escapeHtml(note)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // 分頁三：常用助詞卡片渲染
+        // =========================================================
+        function renderParticles() {
+            const grid = document.getElementById('particles-grid');
+            grid.innerHTML = PARTICLES_DATA.map(p => `
+                <article class="particle-card">
+                    <div class="particle-head">
+                        <div class="particle-glyph jp-font">${p.ch}</div>
+                        <div>
+                            <h3>${p.role}</h3>
+                            <small>${p.read}</small>
+                        </div>
+                    </div>
+                    <div class="particle-uses">${p.uses}</div>
+                    <div class="particle-ex" onclick="speakJa('${escapeHtml(cleanSpeak(p.jp))}')">
+                        <div>
+                            <div class="ex-jp jp-font" style="font-size:14.5px;">${renderRich(p.jp)}</div>
+                            <div class="ex-tw" style="font-size:12.5px;">${escapeHtml(p.tw)}</div>
+                        </div>
+                        <button type="button" class="btn-speak" style="width:30px; height:30px;" title="朗讀例句">${SVG_SPEAKER}</button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // =========================================================
+        // 分頁四：句型隨堂抽考
+        // =========================================================
+        function setQuizLevel(lv, btn) {
+            state.quizLevel = lv;
+            btn.parentElement.querySelectorAll('.btn-seg').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            startGrammarQuiz();
+        }
+
+        function startGrammarQuiz() {
+            const pool = state.quizLevel === 'all'
+                ? state.allGrammar
+                : state.allGrammar.filter(g => g.level === state.quizLevel);
+            const activePool = pool.length >= 4 ? pool : state.allGrammar;
+
+            document.getElementById('quiz-scope-label').textContent = pool.length >= 4
+                ? `範圍：${state.quizLevel === 'all' ? '全等級' : state.quizLevel}`
+                : '範圍：全等級（此級距題數不足 4）';
+
+            state.quizQueue = shuffle([...activePool]).slice(0, Math.min(10, activePool.length));
+            state.quizIndex = 0;
+            state.quizScore = 0;
+
+            document.getElementById('quiz-result-card').style.display = 'none';
+            document.getElementById('quiz-stage').style.display = 'block';
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            state.quizAnswered = false;
+            if (state.quizIndex >= state.quizQueue.length) {
+                showQuizResult();
+                return;
+            }
+
+            const item = state.quizQueue[state.quizIndex];
+            const pct = (state.quizIndex / state.quizQueue.length) * 100;
+            document.getElementById('quiz-bar').style.width = `${pct}%`;
+            document.getElementById('quiz-progress-text').textContent = `${state.quizIndex + 1} / ${state.quizQueue.length}`;
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('show');
+            document.getElementById('btn-quiz-next').style.display = 'none';
+
+            const isPattern2Meaning = Math.random() < 0.5;
+            document.getElementById('quiz-q-type').textContent = isPattern2Meaning ? '看句型選中文意思' : '看中文意思選日語句型';
+            document.getElementById('quiz-q-text').textContent = isPattern2Meaning ? item.title : item.meaning;
+
+            const targetKey = isPattern2Meaning ? 'meaning' : 'title';
+            const distractors = shuffle(
+                Array.from(new Set(state.allGrammar.filter(g => g[targetKey] !== item[targetKey]).map(g => g[targetKey])))
+            ).slice(0, 3);
+
+            const choices = shuffle([{ label: item[targetKey], ok: true }, ...distractors.map(x => ({ label: x, ok: false }))]);
+            const grid = document.getElementById('quiz-option-grid');
+            grid.innerHTML = '';
+
+            const keys = ['A', 'B', 'C', 'D'];
+            choices.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-tile';
+                btn.dataset.ok = opt.ok ? '1' : '0';
+                btn.onclick = () => handleQuizAnswer(opt.ok, btn, item);
+                btn.innerHTML = `
+                    <span class="option-text jp-font">${escapeHtml(opt.label)}</span>
+                    <span class="option-key">${keys[i]}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(isCorrect, clickedBtn, item) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            if (isCorrect) {
+                state.quizScore++;
+                clickedBtn.classList.add('correct');
+            } else {
+                clickedBtn.classList.add('wrong');
+                document.querySelectorAll('#quiz-option-grid .option-tile').forEach(b => {
+                    if (b.dataset.ok === '1') b.classList.add('correct');
+                });
+            }
+
+            document.querySelectorAll('#quiz-option-grid .option-tile').forEach(b => { b.disabled = true; });
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.innerHTML = `
+                <strong style="color:${isCorrect ? '#166534' : '#991b1b'};">${isCorrect ? '答對了！' : '答錯了！'}</strong>
+                「<strong>${escapeHtml(item.title)}</strong>」（${escapeHtml(item.level)}）：${escapeHtml(item.meaning)}
+                ${item.formula ? `<br>接續：${escapeHtml(item.formula)}` : ''}
+                ${item.tips ? `<br>${renderRich(item.tips)}` : ''}
+            `;
+            fb.classList.add('show');
+
+            const nextBtn = document.getElementById('btn-quiz-next');
+            nextBtn.textContent = (state.quizIndex >= state.quizQueue.length - 1) ? '查看測驗結果' : '下一題';
+            nextBtn.style.display = 'inline-flex';
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            renderQuizQuestion();
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-stage').style.display = 'none';
+            document.getElementById('quiz-result-card').style.display = 'block';
+            const pct = state.quizQueue.length > 0 ? Math.round((state.quizScore / state.quizQueue.length) * 100) : 0;
+            document.getElementById('quiz-result-ring').textContent = `${pct}%`;
+            document.getElementById('quiz-result-title').textContent = pct === 100 ? '滿分通關！' : '句型抽考完成';
+            document.getElementById('quiz-result-desc').textContent = `本次共答對 ${state.quizScore} / ${state.quizQueue.length} 題文法題目。`;
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
