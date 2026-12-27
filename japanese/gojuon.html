@@ -26,8 +26,15 @@
             --jp-border: #f0ccd2;
         }
 
+        html,
+        body {
+            overflow-x: clip;
+        }
+
         .page-container {
+            width: 100%;
             max-width: var(--content-width);
+            min-width: 0;
             margin: 0 auto;
             padding: 20px 20px 100px;
             display: flex;
@@ -47,6 +54,8 @@
 
         /* --- 1. 頂部控制列 --- */
         .control-card {
+            width: 100%;
+            min-width: 0;
             background: var(--color-surface);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-large);
@@ -63,6 +72,7 @@
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
+            min-width: 0;
         }
 
         .seg-bar {
@@ -74,6 +84,7 @@
             overflow-x: auto;
             scrollbar-width: none;
             max-width: 100%;
+            min-width: 0;
         }
         .seg-bar::-webkit-scrollbar { display: none; }
 
@@ -103,6 +114,7 @@
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
+            min-width: 0;
         }
 
         .btn-tool {
@@ -172,6 +184,8 @@
             grid-template-columns: minmax(0, 1.38fr) 360px;
             gap: 20px;
             align-items: start;
+            width: 100%;
+            min-width: 0;
         }
 
         .chart-card {
@@ -181,6 +195,7 @@
             padding: 20px;
             box-shadow: var(--shadow-small);
             min-width: 0;
+            width: 100%;
         }
 
         .chart-head {
@@ -193,10 +208,12 @@
             font-weight: 750;
             color: var(--color-text-muted);
             flex-wrap: wrap;
+            line-height: 1.45;
         }
 
         .chart-scroll {
             width: 100%;
+            min-width: 0;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             padding-bottom: 4px;
@@ -206,16 +223,16 @@
         .kana-grid {
             display: grid;
             gap: 8px;
-            min-width: 460px;
+            width: 100%;
+            min-width: 0;
         }
 
         .kana-grid.cols-5 {
-            grid-template-columns: 42px repeat(5, minmax(0, 1fr));
+            grid-template-columns: 44px repeat(5, minmax(0, 1fr));
         }
 
         .kana-grid.cols-3 {
-            grid-template-columns: 46px repeat(3, minmax(0, 1fr));
-            min-width: 340px;
+            grid-template-columns: 48px repeat(3, minmax(0, 1fr));
         }
 
         .axis-head {
@@ -227,7 +244,10 @@
             color: var(--color-text-muted);
             padding: 4px 0;
             user-select: none;
+            white-space: nowrap;
         }
+
+        .col-short { display: none; }
 
         .row-head {
             display: flex;
@@ -240,6 +260,8 @@
             border: 1px solid var(--jp-border);
             border-radius: 10px;
             user-select: none;
+            text-align: center;
+            line-height: 1.2;
         }
 
         .kana-empty {
@@ -254,8 +276,9 @@
             background: #ffffff;
             border: 1.5px solid var(--color-border);
             border-radius: 13px;
-            padding: 12px 6px 10px;
+            padding: 12px 4px 10px;
             min-height: 76px;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -276,14 +299,14 @@
         .kana-cell.active {
             border-color: var(--jp-color);
             background: var(--jp-light);
-            box-shadow: 0 0 0 3px rgba(199, 93, 109, 0.14);
+            box-shadow: 0 0 0 2.5px rgba(199, 93, 109, 0.16);
         }
 
         .kana-cell.playing {
             border-color: var(--jp-dark);
             background: var(--jp-color);
             color: #fff;
-            transform: scale(1.04);
+            transform: scale(1.03);
         }
 
         .kana-cell.playing .kana-main,
@@ -301,6 +324,7 @@
         .kana-pair {
             display: flex;
             align-items: baseline;
+            justify-content: center;
             gap: 6px;
             line-height: 1.15;
         }
@@ -316,7 +340,7 @@
             font-weight: 800;
             color: var(--color-text-muted);
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.02em;
         }
 
         body.hide-romaji .kana-romaji {
@@ -331,6 +355,8 @@
         .inspector-card {
             position: sticky;
             top: 90px;
+            width: 100%;
+            min-width: 0;
             overflow: hidden;
             background: linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
             border: 1px solid var(--jp-border);
@@ -405,6 +431,7 @@
             justify-content: center;
             cursor: pointer;
             transition: all var(--transition-fast);
+            flex-shrink: 0;
         }
 
         .btn-icon-sq:hover:not(:disabled) {
@@ -615,6 +642,8 @@
             display: none;
             flex-direction: column;
             gap: 20px;
+            width: 100%;
+            min-width: 0;
         }
 
         .rules-pane.active { display: flex; }
@@ -634,6 +663,7 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            min-width: 0;
         }
 
         .rule-card h3 {
@@ -703,6 +733,7 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            min-width: 0;
         }
 
         .conf-chars-row {
@@ -713,6 +744,7 @@
 
         .conf-char-btn {
             flex: 1;
+            min-width: 0;
             border: 1px solid var(--jp-border);
             background: var(--jp-light);
             border-radius: 10px;
@@ -749,19 +781,132 @@
             line-height: 1.55;
         }
 
+        /* --- 響應式適配 --- */
         @media (max-width: 980px) {
-            .gojuon-workspace { grid-template-columns: 1fr; }
-            .inspector-card { position: static; }
-            .rules-grid { grid-template-columns: 1fr; }
-            .confusable-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gojuon-workspace {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            /* 關鍵修正：必須維持 relative，避免 ::before / ::after 粉紅光暈脫離卡片跑到頁首 */
+            .inspector-card {
+                position: relative;
+                top: auto;
+            }
+            .rules-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .confusable-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         @media (max-width: 650px) {
-            .page-container { padding: 14px 14px 80px; }
-            .chart-card, .inspector-card, .control-card { padding: 14px; }
-            .confusable-grid { grid-template-columns: 1fr; }
-            .kana-cell { min-height: 68px; padding: 9px 4px 8px; }
-            .kana-main { font-size: 24px; }
+            .page-container {
+                padding: 12px 12px 80px;
+                gap: 14px;
+            }
+            .control-card {
+                padding: 12px;
+                gap: 10px;
+            }
+            .ctrl-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .seg-bar {
+                display: flex;
+                width: 100%;
+                padding: 3px;
+            }
+            .btn-seg {
+                flex: 1 1 auto;
+                padding: 7px 6px;
+                font-size: 12px;
+                text-align: center;
+            }
+            .ctrl-right-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+            #btn-play-all {
+                flex: 1;
+                justify-content: center;
+            }
+            .display-font-group {
+                flex: 1;
+                min-width: 0;
+            }
+            .chart-card,
+            .inspector-card {
+                padding: 14px 10px;
+            }
+            .chart-head {
+                font-size: 12px;
+                padding: 0 2px;
+                margin-bottom: 10px;
+            }
+            .col-full { display: none; }
+            .col-short { display: inline; }
+
+            /* 5 欄與 3 欄完整自適應塞入 320px~430px 手機寬度，無須橫向滑動 */
+            .kana-grid { gap: 5px; }
+            .kana-grid.cols-5 {
+                grid-template-columns: 30px repeat(5, minmax(0, 1fr));
+            }
+            .kana-grid.cols-3 {
+                grid-template-columns: 36px repeat(3, minmax(0, 1fr));
+            }
+            .axis-head {
+                font-size: 10.5px;
+                padding: 2px 0;
+            }
+            .row-head {
+                font-size: 10px;
+                border-radius: 7px;
+                padding: 2px 1px;
+                writing-mode: vertical-rl;
+                letter-spacing: 0.08em;
+            }
+            .kana-grid.cols-3 .row-head {
+                writing-mode: horizontal-tb;
+                letter-spacing: 0;
+            }
+            .kana-cell {
+                min-height: 58px;
+                padding: 7px 2px 6px;
+                border-radius: 9px;
+                gap: 2px;
+            }
+            .kana-empty {
+                min-height: 58px;
+                border-radius: 9px;
+            }
+            .kana-main { font-size: 20px; }
+            .kana-pair {
+                flex-direction: column;
+                align-items: center;
+                gap: 0;
+            }
+            .kana-pair .kana-main { font-size: 18px; }
+            .kana-pair .kana-sub { font-size: 12px; }
+            .kana-romaji {
+                font-size: 9.5px;
+                line-height: 1;
+            }
+            .kana-grid.cols-3 .kana-main { font-size: 19px; }
+            .kana-grid.cols-3 .kana-pair {
+                flex-direction: row;
+                gap: 4px;
+            }
+            .kana-grid.cols-3 .kana-pair .kana-main { font-size: 16px; }
+            .kana-grid.cols-3 .kana-pair .kana-sub { font-size: 12px; }
+
+            .confusable-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .rule-card {
+                padding: 18px 16px;
+            }
         }
     </style>
 </head>
@@ -774,17 +919,17 @@
         <section class="control-card">
             <div class="ctrl-row">
                 <div class="seg-bar" role="tablist" aria-label="五十音分類">
-                    <button type="button" class="btn-seg active" data-type="seion" onclick="switchChartType('seion')">清音 (46)</button>
-                    <button type="button" class="btn-seg" data-type="dakuon" onclick="switchChartType('dakuon')">濁音／半濁音 (25)</button>
-                    <button type="button" class="btn-seg" data-type="yoon" onclick="switchChartType('yoon')">拗音 (33)</button>
-                    <button type="button" class="btn-seg" data-type="rules" onclick="switchChartType('rules')">發音規則與辨析</button>
+                    <button type="button" class="btn-seg active" data-type="seion" onclick="switchChartType('seion')">清音</button>
+                    <button type="button" class="btn-seg" data-type="dakuon" onclick="switchChartType('dakuon')">濁／半濁音</button>
+                    <button type="button" class="btn-seg" data-type="yoon" onclick="switchChartType('yoon')">拗音</button>
+                    <button type="button" class="btn-seg" data-type="rules" onclick="switchChartType('rules')">規則辨析</button>
                 </div>
 
                 <div class="ctrl-right-group">
                     <select id="jp-speed" class="speed-select" aria-label="朗讀語速">
-                        <option value="0.65">0.65x 慢速</option>
-                        <option value="0.9" selected>0.9x 標準</option>
-                        <option value="1.05">1.05x 稍快</option>
+                        <option value="0.65">0.65x</option>
+                        <option value="0.9" selected>0.9x</option>
+                        <option value="1.05">1.05x</option>
                     </select>
                     <button type="button" class="btn-tool btn-tool-primary" id="btn-play-all" onclick="toggleAutoPlay()">
                         <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
@@ -801,7 +946,7 @@
                 </div>
 
                 <div class="ctrl-right-group">
-                    <div class="seg-bar" aria-label="字體風格">
+                    <div class="seg-bar display-font-group" aria-label="字體風格">
                         <button type="button" class="btn-seg active" data-font="standard" onclick="setFontMode('standard')">標準體</button>
                         <button type="button" class="btn-seg" data-font="hand" onclick="setFontMode('hand')">手寫體</button>
                     </div>
@@ -814,8 +959,8 @@
         <section class="gojuon-workspace" id="chart-workspace">
             <div class="chart-card">
                 <div class="chart-head">
-                    <span id="chart-title">清音表（點擊任一假名聽取發音並在右側練習書寫）</span>
-                    <span id="chart-hint">支援鍵盤左右方向鍵切換</span>
+                    <span id="chart-title">清音表（點擊任一假名聽取發音並在詳解卡練習書寫）</span>
+                    <span id="chart-hint">支援方向鍵切換</span>
                 </div>
                 <div class="chart-scroll">
                     <div class="kana-grid cols-5" id="kana-grid"></div>
@@ -877,7 +1022,7 @@
                     <div class="practice-pad-box">
                         <div class="pad-head">
                             <span>臨摹手寫練習板</span>
-                            <div class="seg-bar" style="padding:2px;">
+                            <div class="seg-bar" style="padding:2px; width:auto;">
                                 <button type="button" class="btn-seg active" style="padding:3px 9px; font-size:11.5px;" id="pad-btn-h" onclick="setPadScript('h')">平</button>
                                 <button type="button" class="btn-seg" style="padding:3px 9px; font-size:11.5px;" id="pad-btn-k" onclick="setPadScript('k')">片</button>
                             </div>
@@ -937,11 +1082,18 @@
     <script src="../js/components.js" defer></script>
     <script src="../js/utils.js" defer></script>
     <script>
-        // =========================================================
-        // 完整五十音資料庫（清音 46 / 濁音與半濁音 25 / 拗音 33）
-        // =========================================================
-        const VOWEL_COLS = ['あ段 (a)', 'い段 (i)', 'う段 (u)', 'え段 (e)', 'お段 (o)'];
-        const YOON_COLS = ['ゃ段 (ya)', 'ゅ段 (yu)', 'ょ段 (yo)'];
+        const VOWEL_COLS = [
+            { full: 'あ段 (a)', short: 'a' },
+            { full: 'い段 (i)', short: 'i' },
+            { full: 'う段 (u)', short: 'u' },
+            { full: 'え段 (e)', short: 'e' },
+            { full: 'お段 (o)', short: 'o' }
+        ];
+        const YOON_COLS = [
+            { full: 'ゃ段 (ya)', short: 'ya' },
+            { full: 'ゅ段 (yu)', short: 'yu' },
+            { full: 'ょ段 (yo)', short: 'yo' }
+        ];
 
         const SEION_ROWS = [
             { label: 'あ行', cells: [
@@ -1010,7 +1162,7 @@
             { label: 'わ行', cells: [
                 { h:'わ', k:'ワ', r:'wa', z:'ㄨㄚ', ex:'わたし（私）', zh:'我', tip:'雙唇放鬆微收後滑向「a」。' },
                 null, null, null,
-                { h:'を', k:'ヲ', r:'o (wo)', z:'ㄛ', ex:'ほんをよむ', zh:'讀書', tip:'現代日語幾乎僅作受詞助詞，發音同「お」。' }
+                { h:'を', k:'ヲ', r:'o', z:'ㄛ', ex:'ほんをよむ', zh:'讀書', tip:'羅馬拼音常記作 wo/o，現代日語幾乎僅作受詞助詞，發音同「お」。' }
             ]},
             { label: '撥音', cells: [
                 { h:'ん', k:'ン', r:'n', z:'ㄣ/ㄥ', ex:'にほん（日本）', zh:'日本', tip:'撥音本身固定佔一拍，依後方子音改變鼻音口型。' },
@@ -1035,8 +1187,8 @@
             ]},
             { label: 'だ行', cells: [
                 { h:'だ', k:'ダ', r:'da', z:'ㄉㄚ', ex:'だいがく（大学）', zh:'大學', tip:'舌尖抵上齒齦發濁音。' },
-                { h:'ぢ', k:'ヂ', r:'ji (di)', z:'ㄐㄧ', ex:'はなぢ（鼻血）', zh:'流鼻血', tip:'多用於連濁詞中，現代發音同「じ」。' },
-                { h:'づ', k:'ヅ', r:'zu (du)', z:'ㄗㄨ', ex:'つづく（続く）', zh:'繼續', tip:'多用於同音重疊或連濁，現代發音同「ず」。' },
+                { h:'ぢ', k:'ヂ', r:'ji', z:'ㄐㄧ', ex:'はなぢ（鼻血）', zh:'流鼻血', tip:'多用於連濁詞中，現代發音同「じ」（亦可記為 di）。' },
+                { h:'づ', k:'ヅ', r:'zu', z:'ㄗㄨ', ex:'つづく（続く）', zh:'繼續', tip:'多用於同音重疊或連濁，現代發音同「ず」（亦可記為 du）。' },
                 { h:'で', k:'デ', r:'de', z:'ㄉㄝ', ex:'でんしゃ（電車）', zh:'電車', tip:'亦為表示交通工具或場所之助詞。' },
                 { h:'ど', k:'ド', r:'do', z:'ㄉㄛ', ex:'ドア', zh:'門', tip:'外來語「door」常見寫法。' }
             ]},
@@ -1146,13 +1298,10 @@
             { chars: [{ t:'ソ', s:'so' }, { t:'ン', s:'n' }], tip: '「ソ」第一筆偏豎、第二筆由上往下撇；「ン」第一筆偏橫、長筆由下往上提。' }
         ];
 
-        // =========================================================
-        // 應用狀態
-        // =========================================================
         const state = {
             chartType: 'seion',
-            scriptMode: 'h',     // 'h' | 'k' | 'both'
-            fontMode: 'standard',// 'standard' | 'hand'
+            scriptMode: 'h',
+            fontMode: 'standard',
             hideRomaji: false,
             flatList: [],
             selectedIdx: 0,
@@ -1196,7 +1345,7 @@
 
             if (!isRules) {
                 const titles = {
-                    seion: '清音表（點擊任一假名聽取發音並在右側練習書寫）',
+                    seion: '清音表（點擊任一假名聽取發音並在詳解卡練習書寫）',
                     dakuon: '濁音與半濁音表（が / ざ / だ / ば / ぱ 行）',
                     yoon: '拗音表（每格兩字合唸為 1 拍）'
                 };
@@ -1239,7 +1388,7 @@
 
             let html = `<div class="axis-head"></div>`;
             colHeaders.forEach(col => {
-                html += `<div class="axis-head">${col}</div>`;
+                html += `<div class="axis-head"><span class="col-full">${col.full}</span><span class="col-short">${col.short}</span></div>`;
             });
 
             rows.forEach((row) => {
@@ -1250,7 +1399,7 @@
                         return;
                     }
                     const flatIdx = state.flatList.length;
-                    const colName = colHeaders[cIdx].split(' ')[0];
+                    const colName = colHeaders[cIdx].full.split(' ')[0];
                     state.flatList.push({ ...cell, posLabel: `${row.label} · ${colName}` });
 
                     let glyphHtml = '';
@@ -1347,7 +1496,6 @@
             speakJa(item.ex.split('（')[0]);
         }
 
-        // --- 依序朗讀本表 ---
         function toggleAutoPlay() {
             if (state.isPlayingAll) {
                 stopAutoPlay();
@@ -1389,9 +1537,7 @@
             });
         }
 
-        // =========================================================
-        // 臨摹描紅手寫畫布（支援滑鼠與觸控）
-        // =========================================================
+        // --- 臨摹描紅手寫畫布 ---
         let padCtx = null, padCanvas = null, isDrawing = false;
 
         function initPracticePad() {
@@ -1471,9 +1617,6 @@
             el.classList.toggle('hidden', !state.padGuideVisible);
         }
 
-        // =========================================================
-        // 發音規則與易混淆假名渲染
-        // =========================================================
         function renderRulesContent() {
             const makeList = (items) => items.map(it => `
                 <div class="rule-ex-item" data-speak="${it.speak}" onclick="speakJa(this.dataset.speak)">

@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學西洋棋學院，提供完整規則雙人與人機對弈棋盤、戰術殘局謎題、棋子走法互動教學與經典開局演練。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>西洋棋學院｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 西洋棋學院 (chess/index.html)
+           ========================================================= */
+
+        :root {
+            --chess-color: #7962a8;
+            --chess-dark: #5e478c;
+            --chess-light: #f3effa;
+            --chess-border: #d8cceb;
+
+            --sq-light: #f4f1fa;
+            --sq-dark: #9c89c2;
+            --sq-selected: rgba(234, 179, 8, 0.56);
+            --sq-last: rgba(121, 98, 168, 0.34);
+            --sq-hint: rgba(46, 155, 98, 0.45);
+            --sq-check: rgba(217, 92, 92, 0.72);
+
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+        }
+
+        .board-theme-wood {
+            --sq-light: #f3e6d3;
+            --sq-dark: #b68863;
+            --sq-last: rgba(234, 179, 8, 0.42);
+        }
+
+        .board-theme-forest {
+            --sq-light: #eef2e6;
+            --sq-dark: #6b9167;
+            --sq-last: rgba(234, 179, 8, 0.44);
+        }
+
+        html,
+        body {
+            overflow-x: clip;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: var(--content-width);
+            min-width: 0;
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* --- 1. 頂部概覽與模式切換列 (簽到卡 DNA) --- */
+        .chess-hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--chess-border);
+            border-radius: var(--radius-large);
+            padding: 26px 30px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .chess-hero::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -45px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(121, 98, 168, 0.06);
+            pointer-events: none;
+        }
+
+        .chess-hero::after {
+            content: "";
+            position: absolute;
+            bottom: -78px;
+            left: -50px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(121, 98, 168, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 520px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--chess-light);
+            color: var(--chess-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .mode-seg {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            background: rgba(241, 245, 249, 0.94);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 3px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+            min-width: 0;
+        }
+        .mode-seg::-webkit-scrollbar { display: none; }
+
+        .btn-mode {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-mode svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-mode.active {
+            background: #fff;
+            color: var(--chess-dark);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .main-pane { display: none; }
+        .main-pane.active {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            animation: paneFade 0.2s ease;
+        }
+
+        @keyframes paneFade {
+            from { opacity: 0; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 2. 共用雙欄工作區與棋盤 --- */
+        .chess-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) 360px;
+            gap: 20px;
+            align-items: start;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .board-panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 18px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .side-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .panel-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 20px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .dna-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--chess-border);
+            border-radius: var(--radius-large);
+            padding: 20px;
+            box-shadow: var(--shadow-small);
+            min-width: 0;
+        }
+
+        .dna-card::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -40px;
+            width: 155px;
+            height: 155px;
+            border-radius: 50%;
+            background: rgba(121, 98, 168, 0.06);
+            pointer-events: none;
+        }
+
+        .dna-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 玩家／吃子狀態列 */
+        .player-strip {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 12px;
+            border-radius: 11px;
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            min-height: 40px;
+        }
+
+        .player-strip.turn-active {
+            background: var(--chess-light);
+            border-color: var(--chess-color);
+        }
+
+        .player-identity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--color-text);
+            white-space: nowrap;
+        }
+
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .color-dot.white { background: #ffffff; border: 2px solid #475569; }
+        .color-dot.black { background: #2e2640; border: 2px solid #181326; }
+
+        .captured-tray {
+            display: flex;
+            align-items: center;
+            gap: 1px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .captured-tray svg {
+            width: 17px !important;
+            height: 17px !important;
+        }
+
+        .mat-adv {
+            font-size: 11.5px;
+            font-weight: 850;
+            color: var(--chess-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            margin-left: 5px;
+        }
+
+        /* 8x8 棋盤 */
+        .chess-board-shell {
+            width: 100%;
+            max-width: 560px;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #d5cce6;
+            box-shadow: 0 8px 24px rgba(46, 38, 64, 0.1);
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            grid-template-rows: repeat(8, minmax(0, 1fr));
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .sq {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            border: none;
+            outline: none;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .sq.light { background-color: var(--sq-light); }
+        .sq.dark  { background-color: var(--sq-dark); }
+
+        .sq::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            transition: background-color 0.12s ease;
+        }
+
+        .sq.last-move::before { background-color: var(--sq-last); }
+        .sq.selected::before  { background-color: var(--sq-selected); }
+        .sq.hint-sq::before   { background-color: var(--sq-hint); }
+        .sq.in-check::before  { background-color: var(--sq-check); }
+
+        .sq.legal-dot::after {
+            content: "";
+            position: absolute;
+            width: 28%;
+            height: 28%;
+            border-radius: 50%;
+            background: rgba(30, 41, 59, 0.34);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .sq.legal-capture::after {
+            content: "";
+            position: absolute;
+            width: 82%;
+            height: 82%;
+            border-radius: 50%;
+            border: 4px solid rgba(30, 41, 59, 0.34);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .piece-svg {
+            position: relative;
+            z-index: 2;
+            width: 84%;
+            height: 84%;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.22));
+            transition: transform 0.12s ease;
+        }
+
+        .sq.selected .piece-svg {
+            transform: scale(1.06);
+        }
+
+        .coord-file,
+        .coord-rank {
+            position: absolute;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1;
+            pointer-events: none;
+            z-index: 1;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .coord-file { right: 3px; bottom: 2px; }
+        .coord-rank { left: 3px; top: 3px; }
+        .sq.light .coord-file, .sq.light .coord-rank { color: rgba(94, 71, 140, 0.72); }
+        .sq.dark  .coord-file, .sq.dark  .coord-rank { color: rgba(255, 255, 255, 0.85); }
+
+        .board-theme-wood .sq.light .coord-file,
+        .board-theme-wood .sq.light .coord-rank { color: #8c623d; }
+        .board-theme-forest .sq.light .coord-file,
+        .board-theme-forest .sq.light .coord-rank { color: #4d6e49; }
+
+        /* 按鈕與控制項 */
+        .seg-bar {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 10px;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .btn-seg {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 7px 8px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-seg.active {
+            background: #fff;
+            color: var(--chess-dark);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-chess {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 13px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-chess svg {
+            width: 16px !important;
+            height: 16px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        .btn-chess-primary {
+            background: var(--chess-color);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(121, 98, 168, 0.24);
+        }
+        .btn-chess-primary:hover:not(:disabled) {
+            background: var(--chess-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-chess-outline {
+            background: #fff;
+            color: var(--color-text-secondary);
+            border-color: var(--color-border);
+        }
+        .btn-chess-outline:hover:not(:disabled) {
+            border-color: var(--chess-color);
+            color: var(--chess-dark);
+            background: var(--chess-light);
+        }
+
+        .btn-chess:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .status-banner {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--chess-border);
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .status-banner.check {
+            background: var(--danger-light);
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .status-banner.win {
+            background: var(--success-light);
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 850;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--chess-light);
+            color: var(--chess-dark);
+            white-space: nowrap;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* 棋步紀錄 */
+        .history-scroll {
+            max-height: 210px;
+            overflow-y: auto;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            background: #fafcff;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .history-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .history-table td.move-num {
+            width: 40px;
+            color: var(--color-text-muted);
+            background: #f8fafc;
+        }
+
+        .history-empty {
+            padding: 24px 12px;
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        /* --- 3. 謎題、規則與開局清單 --- */
+        .list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .item-btn {
+            width: 100%;
+            text-align: left;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            border-radius: 11px;
+            padding: 11px 13px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .item-btn:hover {
+            border-color: var(--chess-color);
+            background: #fbf9fe;
+        }
+
+        .item-btn.active {
+            border-color: var(--chess-color);
+            background: var(--chess-light);
+        }
+
+        .item-btn-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--color-text);
+        }
+
+        .item-btn-sub {
+            font-size: 11.5px;
+            font-weight: 650;
+            color: var(--color-text-muted);
+            margin-top: 2px;
+        }
+
+        .tag-done {
+            font-size: 11px;
+            font-weight: 850;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--success-light);
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            white-space: nowrap;
+        }
+
+        .tag-cat {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            white-space: nowrap;
+        }
+
+        .piece-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .piece-pick-btn {
+            border: 1.5px solid var(--color-border);
+            background: #fff;
+            border-radius: 11px;
+            padding: 10px 6px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all var(--transition-fast);
+        }
+
+        .piece-pick-btn svg {
+            width: 34px !important;
+            height: 34px !important;
+        }
+
+        .piece-pick-btn span {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text);
+        }
+
+        .piece-pick-btn:hover { border-color: var(--chess-color); }
+        .piece-pick-btn.active {
+            border-color: var(--chess-color);
+            background: var(--chess-light);
+        }
+
+        .chess-note {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--color-text-secondary);
+            background: rgba(255, 255, 255, 0.88);
+            border-left: 3.5px solid var(--chess-color);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .value-chips {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .val-chip {
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .val-chip strong {
+            display: block;
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--chess-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .val-chip span {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        /* 升變選擇彈窗 */
+        .promo-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .promo-overlay.show { display: flex; }
+
+        .promo-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--chess-border);
+            border-radius: var(--radius-large);
+            padding: 26px 24px;
+            width: min(100%, 360px);
+            text-align: center;
+            box-shadow: var(--shadow-large);
+        }
+
+        .promo-card h3 {
+            margin: 0 0 6px;
+            font-size: 18px;
+            font-weight: 850;
+        }
+
+        .promo-card p {
+            margin: 0 0 18px;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .promo-btn {
+            border: 1.5px solid var(--chess-border);
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 6px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all var(--transition-fast);
+        }
+
+        .promo-btn:hover {
+            border-color: var(--chess-color);
+            background: var(--chess-light);
+            transform: translateY(-2px);
+        }
+
+        .promo-btn svg { width: 40px !important; height: 40px !important; }
+        .promo-btn span { font-size: 12px; font-weight: 800; color: var(--color-text); }
+
+        @media (max-width: 960px) {
+            .chess-workspace {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 12px 12px 80px; gap: 14px; }
+            .chess-hero { padding: 20px 18px; }
+            .hero-title { font-size: 22px; }
+            .mode-seg { width: 100%; }
+            .btn-mode { flex: 1 1 auto; justify-content: center; padding: 7px 9px; font-size: 12px; }
+            .board-panel { padding: 12px 10px; }
+            .panel-card, .dna-card { padding: 16px; }
+            .value-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="西洋棋學院" data-back-url="../index.html"></header>
+
+    <main class="page-container">
+        <!-- 頂部 Hero 與四大分頁 -->
+        <section class="chess-hero">
+            <div class="hero-left">
+                <span class="hero-pill">Chess Strategy Academy</span>
+                <h1 class="hero-title">西洋棋學院</h1>
+                <p class="hero-desc">結合完整規則對弈引擎、實戰戰術謎題、棋子與特殊規則演示及經典開局演練。</p>
+            </div>
+
+            <div class="mode-seg" role="tablist" aria-label="西洋棋學院分頁">
+                <button type="button" class="btn-mode active" data-tab="play" onclick="switchTab('play')">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+                    <span>對弈棋盤</span>
+                </button>
+                <button type="button" class="btn-mode" data-tab="puzzles" onclick="switchTab('puzzles')">
+                    <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>戰術謎題</span>
+                </button>
+                <button type="button" class="btn-mode" data-tab="rules" onclick="switchTab('rules')">
+                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>規則走法</span>
+                </button>
+                <button type="button" class="btn-mode" data-tab="openings" onclick="switchTab('openings')">
+                    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <span>經典開局</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁一：完整規則自由對弈棋盤
+             ========================================================= -->
+        <section class="main-pane active" id="pane-play">
+            <div class="chess-workspace">
+                <div class="board-panel">
+                    <div class="player-strip" id="strip-top">
+                        <div class="player-identity">
+                            <span class="color-dot black" id="dot-top"></span>
+                            <span id="label-top">黑方</span>
+                        </div>
+                        <div class="captured-tray" id="cap-top"></div>
+                    </div>
+
+                    <div class="chess-board-shell" id="play-board" role="grid" aria-label="西洋棋對弈棋盤"></div>
+
+                    <div class="player-strip turn-active" id="strip-bottom">
+                        <div class="player-identity">
+                            <span class="color-dot white" id="dot-bottom"></span>
+                            <span id="label-bottom">白方（先手）</span>
+                        </div>
+                        <div class="captured-tray" id="cap-bottom"></div>
+                    </div>
+                </div>
+
+                <aside class="side-stack">
+                    <div class="dna-card">
+                        <div class="dna-inner">
+                            <div class="status-banner" id="game-status-banner">
+                                <span id="game-status-text">輪到白方走棋</span>
+                                <span class="status-badge" id="game-turn-badge">第 1 回合</span>
+                            </div>
+
+                            <div>
+                                <span class="field-label">對戰模式</span>
+                                <div class="seg-bar">
+                                    <button type="button" class="btn-seg active" id="mode-ai-btn" onclick="setGameMode('ai')">對戰電腦</button>
+                                    <button type="button" class="btn-seg" id="mode-pvp-btn" onclick="setGameMode('pvp')">雙人同機</button>
+                                </div>
+                            </div>
+
+                            <div id="ai-settings-box">
+                                <span class="field-label">電腦棋力</span>
+                                <div class="seg-bar">
+                                    <button type="button" class="btn-seg" data-lvl="1" onclick="setAiLevel(1)">入門</button>
+                                    <button type="button" class="btn-seg active" data-lvl="2" onclick="setAiLevel(2)">標準</button>
+                                    <button type="button" class="btn-seg" data-lvl="3" onclick="setAiLevel(3)">進階</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <span class="field-label">棋盤配色</span>
+                                <div class="seg-bar">
+                                    <button type="button" class="btn-seg active" data-theme="purple" onclick="setBoardTheme('purple')">學院紫</button>
+                                    <button type="button" class="btn-seg" data-theme="wood" onclick="setBoardTheme('wood')">經典木紋</button>
+                                    <button type="button" class="btn-seg" data-theme="forest" onclick="setBoardTheme('forest')">競賽墨綠</button>
+                                </div>
+                            </div>
+
+                            <div class="btn-grid-2">
+                                <button type="button" class="btn-chess btn-chess-outline" onclick="undoGameMove()">
+                                    <svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
+                                    <span>悔棋</span>
+                                </button>
+                                <button type="button" class="btn-chess btn-chess-outline" onclick="showAiHint()">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                    <span>提示一步</span>
+                                </button>
+                                <button type="button" class="btn-chess btn-chess-outline" onclick="flipPlayBoard()">
+                                    <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                                    <span>翻轉棋盤</span>
+                                </button>
+                                <button type="button" class="btn-chess btn-chess-outline" id="btn-sound-toggle" onclick="toggleSound()">
+                                    <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                                    <span id="sound-label">音效開啟</span>
+                                </button>
+                            </div>
+
+                            <button type="button" class="btn-chess btn-chess-primary" style="width:100%;" onclick="resetNewGame()">
+                                <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                                <span>重新開始對局</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <span class="field-label" style="margin-bottom:8px;">對局棋步紀錄</span>
+                        <div class="history-scroll" id="move-history-box">
+                            <div class="history-empty">尚未落下任何棋步</div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁二：戰術殘局謎題
+             ========================================================= -->
+        <section class="main-pane" id="pane-puzzles">
+            <div class="chess-workspace">
+                <div class="board-panel">
+                    <div class="status-banner" id="puzzle-status-banner" style="width:100%; max-width:560px;">
+                        <span id="puzzle-status-text">請找出白方最佳致命一手</span>
+                        <span class="status-badge" id="puzzle-progress-badge">已完成 0 / 8</span>
+                    </div>
+                    <div class="chess-board-shell" id="puzzle-board" role="grid" aria-label="戰術謎題棋盤"></div>
+                </div>
+
+                <aside class="side-stack">
+                    <div class="dna-card">
+                        <div class="dna-inner">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                <span class="tag-cat" id="puzzle-cat-tag">一步殺</span>
+                                <span style="font-size:12px; font-weight:800; color:var(--color-text-muted);" id="puzzle-index-label">謎題 1 / 8</span>
+                            </div>
+                            <h2 style="margin:0; font-size:20px; font-weight:850;" id="puzzle-title">--</h2>
+                            <div class="chess-note" id="puzzle-desc">--</div>
+
+                            <div class="btn-grid-2">
+                                <button type="button" class="btn-chess btn-chess-outline" onclick="showPuzzleHint()">顯示提示</button>
+                                <button type="button" class="btn-chess btn-chess-outline" onclick="revealPuzzleSolution()">查看解答</button>
+                                <button type="button" class="btn-chess btn-chess-outline" onclick="resetCurrentPuzzle()">重置本題</button>
+                                <button type="button" class="btn-chess btn-chess-primary" onclick="nextPuzzle()">下一道謎題</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <span class="field-label" style="margin-bottom:8px;">謎題目錄</span>
+                        <div class="list-stack" id="puzzle-list"></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁三：棋子走法與特殊規則學院
+             ========================================================= -->
+        <section class="main-pane" id="pane-rules">
+            <div class="chess-workspace">
+                <div class="board-panel">
+                    <div class="status-banner" style="width:100%; max-width:560px;">
+                        <span id="rule-board-title">國王（King）走法演示</span>
+                        <span class="status-badge" id="rule-board-badge">基礎棋子</span>
+                    </div>
+                    <div class="chess-board-shell" id="rule-board" role="grid" aria-label="規則教學棋盤"></div>
+                </div>
+
+                <aside class="side-stack">
+                    <div class="panel-card" style="display:flex; flex-direction:column; gap:12px;">
+                        <span class="field-label" style="margin:0;">選擇棋子</span>
+                        <div class="piece-picker-grid" id="rule-piece-picker"></div>
+
+                        <span class="field-label" style="margin:6px 0 0;">進階特殊規則</span>
+                        <div class="btn-grid-2" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                            <button type="button" class="btn-chess btn-chess-outline" style="padding:8px 4px; font-size:12px;" data-rule="castle" onclick="selectRuleTopic('castle')">王車易位</button>
+                            <button type="button" class="btn-chess btn-chess-outline" style="padding:8px 4px; font-size:12px;" data-rule="enpassant" onclick="selectRuleTopic('enpassant')">吃過路兵</button>
+                            <button type="button" class="btn-chess btn-chess-outline" style="padding:8px 4px; font-size:12px;" data-rule="promotion" onclick="selectRuleTopic('promotion')">兵升變</button>
+                        </div>
+                    </div>
+
+                    <div class="dna-card">
+                        <div class="dna-inner">
+                            <h2 style="margin:0; font-size:19px; font-weight:850;" id="rule-topic-title">--</h2>
+                            <div class="chess-note" id="rule-topic-desc">--</div>
+                            <button type="button" class="btn-chess btn-chess-primary" id="btn-demo-special" style="display:none; width:100%;" onclick="toggleSpecialRuleDemo()">演示規則前後變化</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="panel-card">
+                <span class="field-label" style="margin-bottom:10px;">棋子相對子力價值與勝負條件速查</span>
+                <div class="value-chips" style="margin-bottom:14px;">
+                    <div class="val-chip"><strong>9</strong><span>皇后 (Q)</span></div>
+                    <div class="val-chip"><strong>5</strong><span>城堡 (R)</span></div>
+                    <div class="val-chip"><strong>3</strong><span>主教 (B)</span></div>
+                    <div class="val-chip"><strong>3</strong><span>騎士 (N)</span></div>
+                    <div class="val-chip"><strong>1</strong><span>士兵 (P)</span></div>
+                </div>
+                <div class="chess-note">
+                    <strong>勝負與常見和棋：</strong>
+                    當一方國王遭到攻擊且無任何合法步可解除威脅時稱為「<strong>將死（Checkmate）</strong>」，對手獲勝。若輪到走棋的一方未受將軍卻完全沒有合法步可走，稱為「<strong>逼和（Stalemate）</strong>」；另若盤面僅剩雙王、王＋單象／單馬等「子力不足」情況，亦判定為和棋。
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             分頁四：經典開局演練
+             ========================================================= -->
+        <section class="main-pane" id="pane-openings">
+            <div class="chess-workspace">
+                <div class="board-panel">
+                    <div class="status-banner" style="width:100%; max-width:560px;">
+                        <span id="op-board-title">義大利開局</span>
+                        <span class="status-badge" id="op-step-badge">初始盤面</span>
+                    </div>
+                    <div class="chess-board-shell" id="opening-board" role="grid" aria-label="開局演練棋盤"></div>
+                    <div class="btn-grid-2" style="width:100%; max-width:560px; grid-template-columns: repeat(4, minmax(0, 1fr));">
+                        <button type="button" class="btn-chess btn-chess-outline" onclick="opJump(0)">重置</button>
+                        <button type="button" class="btn-chess btn-chess-outline" onclick="opStep(-1)">上一步</button>
+                        <button type="button" class="btn-chess btn-chess-outline" onclick="opStep(1)">下一步</button>
+                        <button type="button" class="btn-chess btn-chess-primary" id="btn-op-play" onclick="toggleOpAutoPlay()">自動播放</button>
+                    </div>
+                </div>
+
+                <aside class="side-stack">
+                    <div class="dna-card">
+                        <div class="dna-inner">
+                            <span class="hero-pill" id="op-eco-badge">C50 · 開放性開局</span>
+                            <h2 style="margin:0; font-size:20px; font-weight:850;" id="op-title">--</h2>
+                            <div class="chess-note" id="op-desc">--</div>
+                            <div style="font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:800; color:var(--chess-dark); background:rgba(255,255,255,0.9); border:1px solid var(--chess-border); border-radius:9px; padding:9px 12px;" id="op-moves-text">--</div>
+                            <button type="button" class="btn-chess btn-chess-primary" style="width:100%;" onclick="practiceCurrentOpening()">
+                                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                <span>以此盤面開始對弈</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <span class="field-label" style="margin-bottom:8px;">選擇經典開局</span>
+                        <div class="list-stack" id="opening-list"></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <!-- 兵升變選擇彈窗 -->
+    <div class="promo-overlay" id="promo-overlay" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+        <div class="promo-card">
+            <h3 id="promo-title">士兵升變</h3>
+            <p>請選擇要將士兵升變成的棋子：</p>
+            <div class="promo-grid" id="promo-grid"></div>
+        </div>
+    </div>
+
+    <script src="../js/components.js" defer></script>
+    <script>
+        // =========================================================
+        // 1. 跨平台純向量 SVG 棋子庫（絕不使用 Emoji / 系統字型棋子）
+        // =========================================================
+        const PIECE_PATH = {
+            K: `<path d="M22.5 11.63V6M20 8h5" stroke-width="2.2" stroke-linecap="round"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" stroke-width="1.8" stroke-linejoin="round"/>`,
+            Q: `<circle cx="6" cy="12" r="2.6"/><circle cx="14" cy="9" r="2.6"/><circle cx="22.5" cy="8" r="2.6"/><circle cx="31" cy="9" r="2.6"/><circle cx="39" cy="12" r="2.6"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-13.5V25L7 14l2 12z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-width="1.8" stroke-linejoin="round"/>`,
+            R: `<path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" stroke-width="1.8" stroke-linejoin="round"/><path d="M34 14l-3 3H14l-3-3" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 17v12.5H14V17" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5" stroke-width="1.8" stroke-linejoin="round"/>`,
+            B: `<path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z" stroke-width="1.8" stroke-linejoin="round"/><circle cx="22.5" cy="8" r="2.6" stroke-width="1.6"/>`,
+            N: `<path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" stroke-width="1.8" stroke-linejoin="round"/>`,
+            P: `<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" stroke-width="1.8" stroke-linejoin="round"/>`
+        };
+
+        function getPieceSvg(code, cls = 'piece-svg') {
+            if (!code) return '';
+            const isWhite = code[0] === 'w';
+            const type = code[1];
+            const fill = isWhite ? '#ffffff' : '#2e2640';
+            const stroke = isWhite ? '#334155' : '#181326';
+            const accent = isWhite ? '#334155' : '#d8cceb';
+            let extra = '';
+            if (type === 'N') {
+                extra = `<circle cx="15" cy="14.5" r="1.2" fill="${accent}" stroke="none"/>`;
+            } else if (type === 'B') {
+                extra = `<path d="M18.5 23h8M22.5 19v8" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>`;
+            } else if (type === 'K') {
+                extra = `<path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0" stroke="${accent}" stroke-width="1.3" fill="none"/>`;
+            } else if (type === 'Q') {
+                extra = `<path d="M11 30c3.5-1 18.5-1 23 0M12 34c6-1 15-1 21 0" stroke="${accent}" stroke-width="1.3" fill="none"/>`;
+            } else if (type === 'R') {
+                extra = `<path d="M14 17h17M14 29.5h17" stroke="${accent}" stroke-width="1.3" fill="none"/>`;
+            }
+            return `<svg class="${cls}" viewBox="0 0 45 45" fill="${fill}" stroke="${stroke}" xmlns="http://www.w3.org/2000/svg">${PIECE_PATH[type] || ''}${extra}</svg>`;
+        }
+
+        // =========================================================
+        // 2. 合成音效引擎（零外部音檔）
+        // =========================================================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function playChessSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'move') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.exponentialRampToValueAtTime(115, now + 0.07);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now); osc.stop(now + 0.08);
+                } else if (type === 'capture') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(185, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.1);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                    osc.start(now); osc.stop(now + 0.11);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(type === 'win' ? 523 : 440, now);
+                    osc.frequency.setValueAtTime(type === 'win' ? 659 : 349, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now); osc.stop(now + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-label').textContent = soundEnabled ? '音效開啟' : '已靜音';
+        }
+
+        // =========================================================
+        // 3. 完整西洋棋規則引擎
+        // =========================================================
+        const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+        const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        const PIECE_VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+        const MAT_VAL = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+
+        function coordToAlg(r, c) { return FILES[c] + (8 - r); }
+        function algToCoord(s) {
+            if (!s || s === '-' || s.length < 2) return null;
+            return { r: 8 - parseInt(s[1], 10), c: FILES.indexOf(s[0]) };
+        }
+        function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+        function oppColor(col) { return col === 'w' ? 'b' : 'w'; }
+
+        function parseFen(fen) {
+            const parts = fen.trim().split(/\s+/);
+            const rows = parts[0].split('/');
+            const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+            for (let r = 0; r < 8; r++) {
+                let c = 0;
+                for (const ch of rows[r]) {
+                    if (/\d/.test(ch)) c += parseInt(ch, 10);
+                    else {
+                        const col = ch === ch.toUpperCase() ? 'w' : 'b';
+                        board[r][c] = col + ch.toUpperCase();
+                        c++;
+                    }
+                }
+            }
+            const castlingStr = parts[2] || '-';
+            return {
+                board,
+                turn: parts[1] || 'w',
+                castling: {
+                    wK: castlingStr.includes('K'),
+                    wQ: castlingStr.includes('Q'),
+                    bK: castlingStr.includes('k'),
+                    bQ: castlingStr.includes('q')
+                },
+                ep: algToCoord(parts[3]),
+                fullmove: parseInt(parts[5] || '1', 10),
+                lastMove: null
+            };
+        }
+
+        function cloneBoard(b) { return b.map(row => row.slice()); }
+
+        function findKing(board, color) {
+            const target = color + 'K';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (board[r][c] === target) return { r, c };
+                }
+            }
+            return null;
+        }
+
+        function isSquareAttacked(board, tr, tc, byColor) {
+            // 士兵攻擊
+            const pawnRow = byColor === 'w' ? tr + 1 : tr - 1;
+            if (inBounds(pawnRow, tc - 1) && board[pawnRow][tc - 1] === byColor + 'P') return true;
+            if (inBounds(pawnRow, tc + 1) && board[pawnRow][tc + 1] === byColor + 'P') return true;
+
+            // 騎士攻擊
+            const nOff = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+            for (const [dr, dc] of nOff) {
+                const nr = tr + dr, nc = tc + dc;
+                if (inBounds(nr, nc) && board[nr][nc] === byColor + 'N') return true;
+            }
+
+            // 國王攻擊
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (!dr && !dc) continue;
+                    const nr = tr + dr, nc = tc + dc;
+                    if (inBounds(nr, nc) && board[nr][nc] === byColor + 'K') return true;
+                }
+            }
+
+            // 直線 (車/后)
+            const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
+            for (const [dr, dc] of ortho) {
+                let nr = tr + dr, nc = tc + dc;
+                while (inBounds(nr, nc)) {
+                    const p = board[nr][nc];
+                    if (p) {
+                        if (p === byColor + 'R' || p === byColor + 'Q') return true;
+                        break;
+                    }
+                    nr += dr; nc += dc;
+                }
+            }
+
+            // 斜線 (象/后)
+            const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+            for (const [dr, dc] of diag) {
+                let nr = tr + dr, nc = tc + dc;
+                while (inBounds(nr, nc)) {
+                    const p = board[nr][nc];
+                    if (p) {
+                        if (p === byColor + 'B' || p === byColor + 'Q') return true;
+                        break;
+                    }
+                    nr += dr; nc += dc;
+                }
+            }
+            return false;
+        }
+
+        function isInCheck(board, color) {
+            const k = findKing(board, color);
+            if (!k) return false;
+            return isSquareAttacked(board, k.r, k.c, oppColor(color));
+        }
+
+        function getPseudoMovesForSquare(st, r, c) {
+            const board = st.board;
+            const piece = board[r][c];
+            if (!piece) return [];
+            const col = piece[0];
+            const type = piece[1];
+            const opp = oppColor(col);
+            const moves = [];
+
+            const push = (tr, tc, extra = {}) => {
+                moves.push({ fromR: r, fromC: c, toR: tr, toC: tc, piece, captured: board[tr][tc], ...extra });
+            };
+
+            if (type === 'P') {
+                const dir = col === 'w' ? -1 : 1;
+                const startRow = col === 'w' ? 6 : 1;
+                const promoRow = col === 'w' ? 0 : 7;
+
+                const r1 = r + dir;
+                if (inBounds(r1, c) && !board[r1][c]) {
+                    if (r1 === promoRow) {
+                        ['Q','R','B','N'].forEach(pr => push(r1, c, { promo: pr }));
+                    } else {
+                        push(r1, c);
+                        const r2 = r + dir * 2;
+                        if (r === startRow && !board[r2][c]) push(r2, c, { doublePush: true });
+                    }
+                }
+                for (const dc of [-1, 1]) {
+                    const nc = c + dc;
+                    if (!inBounds(r1, nc)) continue;
+                    if (board[r1][nc] && board[r1][nc][0] === opp) {
+                        if (r1 === promoRow) {
+                            ['Q','R','B','N'].forEach(pr => push(r1, nc, { promo: pr }));
+                        } else {
+                            push(r1, nc);
+                        }
+                    } else if (st.ep && st.ep.r === r1 && st.ep.c === nc) {
+                        push(r1, nc, { enPassant: true, captured: opp + 'P' });
+                    }
+                }
+            } else if (type === 'N') {
+                [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === opp)) push(nr, nc);
+                });
+            } else if (type === 'B' || type === 'R' || type === 'Q') {
+                const dirs = [];
+                if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+                if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+                for (const [dr, dc] of dirs) {
+                    let nr = r + dr, nc = c + dc;
+                    while (inBounds(nr, nc)) {
+                        const target = board[nr][nc];
+                        if (!target) push(nr, nc);
+                        else {
+                            if (target[0] === opp) push(nr, nc);
+                            break;
+                        }
+                        nr += dr; nc += dc;
+                    }
+                }
+            } else if (type === 'K') {
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        if (!dr && !dc) continue;
+                        const nr = r + dr, nc = c + dc;
+                        if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === opp)) push(nr, nc);
+                    }
+                }
+                const homeRow = col === 'w' ? 7 : 0;
+                if (r === homeRow && c === 4 && !isSquareAttacked(board, homeRow, 4, opp)) {
+                    if (st.castling[col + 'K'] &&
+                        !board[homeRow][5] && !board[homeRow][6] &&
+                        board[homeRow][7] === col + 'R' &&
+                        !isSquareAttacked(board, homeRow, 5, opp) &&
+                        !isSquareAttacked(board, homeRow, 6, opp)) {
+                        push(homeRow, 6, { castle: 'K' });
+                    }
+                    if (st.castling[col + 'Q'] &&
+                        !board[homeRow][3] && !board[homeRow][2] && !board[homeRow][1] &&
+                        board[homeRow][0] === col + 'R' &&
+                        !isSquareAttacked(board, homeRow, 3, opp) &&
+                        !isSquareAttacked(board, homeRow, 2, opp)) {
+                        push(homeRow, 2, { castle: 'Q' });
+                    }
+                }
+            }
+            return moves;
+        }
+
+        function applyMove(st, mv) {
+            const b = cloneBoard(st.board);
+            const col = mv.piece[0];
+            const type = mv.piece[1];
+            const castling = { ...st.castling };
+
+            b[mv.fromR][mv.fromC] = null;
+            if (mv.enPassant) b[mv.fromR][mv.toC] = null;
+            b[mv.toR][mv.toC] = mv.promo ? (col + mv.promo) : mv.piece;
+
+            if (mv.castle === 'K') {
+                b[mv.toR][5] = b[mv.toR][7];
+                b[mv.toR][7] = null;
+            } else if (mv.castle === 'Q') {
+                b[mv.toR][3] = b[mv.toR][0];
+                b[mv.toR][0] = null;
+            }
+
+            if (type === 'K') {
+                castling[col + 'K'] = false;
+                castling[col + 'Q'] = false;
+            }
+            if (mv.fromR === 7 && mv.fromC === 0) castling.wQ = false;
+            if (mv.fromR === 7 && mv.fromC === 7) castling.wK = false;
+            if (mv.fromR === 0 && mv.fromC === 0) castling.bQ = false;
+            if (mv.fromR === 0 && mv.fromC === 7) castling.bK = false;
+            if (mv.toR === 7 && mv.toC === 0) castling.wQ = false;
+            if (mv.toR === 7 && mv.toC === 7) castling.wK = false;
+            if (mv.toR === 0 && mv.toC === 0) castling.bQ = false;
+            if (mv.toR === 0 && mv.toC === 7) castling.bK = false;
+
+            const ep = mv.doublePush ? { r: (mv.fromR + mv.toR) / 2, c: mv.fromC } : null;
+            return {
+                board: b,
+                turn: oppColor(st.turn),
+                castling,
+                ep,
+                fullmove: st.turn === 'b' ? st.fullmove + 1 : st.fullmove,
+                lastMove: { fromR: mv.fromR, fromC: mv.fromC, toR: mv.toR, toC: mv.toC }
+            };
+        }
+
+        function getLegalMoves(st, color = st.turn) {
+            const list = [];
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = st.board[r][c];
+                    if (!p || p[0] !== color) continue;
+                    const pseudo = getPseudoMovesForSquare(st, r, c);
+                    for (const mv of pseudo) {
+                        const next = applyMove(st, mv);
+                        if (!isInCheck(next.board, color)) list.push(mv);
+                    }
+                }
+            }
+            return list;
+        }
+
+        function isInsufficientMaterial(board) {
+            const minors = [];
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = board[r][c];
+                    if (!p || p[1] === 'K') continue;
+                    if (p[1] === 'P' || p[1] === 'R' || p[1] === 'Q') return false;
+                    minors.push(p);
+                }
+            }
+            return minors.length <= 1;
+        }
+
+        function getGameOutcome(st) {
+            const legal = getLegalMoves(st, st.turn);
+            const checked = isInCheck(st.board, st.turn);
+            if (legal.length === 0) {
+                if (checked) return { over: true, winner: oppColor(st.turn), reason: 'checkmate' };
+                return { over: true, winner: null, reason: 'stalemate' };
+            }
+            if (isInsufficientMaterial(st.board)) {
+                return { over: true, winner: null, reason: 'insufficient' };
+            }
+            return { over: false, checked };
+        }
+
+        function formatSan(mv, nextSt) {
+            let txt = '';
+            if (mv.castle === 'K') txt = 'O-O';
+            else if (mv.castle === 'Q') txt = 'O-O-O';
+            else {
+                const type = mv.piece[1];
+                if (type !== 'P') txt += type;
+                else if (mv.captured) txt += FILES[mv.fromC];
+                if (mv.captured) txt += 'x';
+                txt += coordToAlg(mv.toR, mv.toC);
+                if (mv.promo) txt += '=' + mv.promo;
+            }
+            const out = getGameOutcome(nextSt);
+            if (out.over && out.reason === 'checkmate') txt += '#';
+            else if (out.checked) txt += '+';
+            return txt;
+        }
+
+        // =========================================================
+        // 4. AI 搜尋引擎（Minimax + Alpha-Beta + 位置評分表）
+        // =========================================================
+        const PST = {
+            P: [[0,0,0,0,0,0,0,0],[50,50,50,50,50,50,50,50],[10,10,20,30,30,20,10,10],[5,5,10,27,27,10,5,5],[0,0,0,24,24,0,0,0],[5,-5,-10,0,0,-10,-5,5],[5,10,10,-20,-20,10,10,5],[0,0,0,0,0,0,0,0]],
+            N: [[-50,-40,-30,-30,-30,-30,-40,-50],[-40,-20,0,0,0,0,-20,-40],[-30,0,10,15,15,10,0,-30],[-30,5,15,20,20,15,5,-30],[-30,0,15,20,20,15,0,-30],[-30,5,10,15,15,10,5,-30],[-40,-20,0,5,5,0,-20,-40],[-50,-40,-30,-30,-30,-30,-40,-50]],
+            B: [[-20,-10,-10,-10,-10,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,10,10,5,0,-10],[-10,5,5,10,10,5,5,-10],[-10,0,10,10,10,10,0,-10],[-10,10,10,10,10,10,10,-10],[-10,5,0,0,0,0,5,-10],[-20,-10,-10,-10,-10,-10,-10,-20]],
+            R: [[0,0,0,0,0,0,0,0],[5,10,10,10,10,10,10,5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[-5,0,0,0,0,0,0,-5],[0,0,0,5,5,0,0,0]],
+            Q: [[-20,-10,-10,-5,-5,-10,-10,-20],[-10,0,0,0,0,0,0,-10],[-10,0,5,5,5,5,0,-10],[-5,0,5,5,5,5,0,-5],[0,0,5,5,5,5,0,-5],[-10,5,5,5,5,5,0,-10],[-10,0,5,0,0,0,0,-10],[-20,-10,-10,-5,-5,-10,-10,-20]],
+            K: [[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-30,-40,-40,-50,-50,-40,-40,-30],[-20,-30,-30,-40,-40,-30,-30,-20],[-10,-20,-20,-20,-20,-20,-20,-10],[20,20,0,0,0,0,20,20],[20,30,10,0,0,10,30,20]]
+        };
+
+        function evaluateBoard(board) {
+            let score = 0;
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const p = board[r][c];
+                    if (!p) continue;
+                    const type = p[1];
+                    const isW = p[0] === 'w';
+                    const pstRow = isW ? r : (7 - r);
+                    const val = PIECE_VAL[type] + (PST[type]?.[pstRow]?.[c] || 0);
+                    score += isW ? val : -val;
+                }
+            }
+            return score;
+        }
+
+        function orderMoves(moves) {
+            return moves.sort((a, b) => {
+                const sa = (a.captured ? PIECE_VAL[a.captured[1]] * 10 - PIECE_VAL[a.piece[1]] : 0) + (a.promo ? 800 : 0);
+                const sb = (b.captured ? PIECE_VAL[b.captured[1]] * 10 - PIECE_VAL[b.piece[1]] : 0) + (b.promo ? 800 : 0);
+                return sb - sa;
+            });
+        }
+
+        function minimax(st, depth, alpha, beta, maximizing) {
+            const legal = getLegalMoves(st, st.turn);
+            if (legal.length === 0) {
+                if (isInCheck(st.board, st.turn)) return maximizing ? (-90000 - depth) : (90000 + depth);
+                return 0;
+            }
+            if (depth === 0) return evaluateBoard(st.board);
+
+            orderMoves(legal);
+            if (maximizing) {
+                let best = -Infinity;
+                for (const mv of legal) {
+                    const val = minimax(applyMove(st, mv), depth - 1, alpha, beta, false);
+                    if (val > best) best = val;
+                    if (val > alpha) alpha = val;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            } else {
+                let best = Infinity;
+                for (const mv of legal) {
+                    const val = minimax(applyMove(st, mv), depth - 1, alpha, beta, true);
+                    if (val < best) best = val;
+                    if (val < beta) beta = val;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            }
+        }
+
+        function pickBestMove(st, depth, allowVariety = false) {
+            const legal = getLegalMoves(st, st.turn);
+            if (legal.length === 0) return null;
+            const maximizing = st.turn === 'w';
+            orderMoves(legal);
+
+            const scored = legal.map(mv => ({
+                mv,
+                val: minimax(applyMove(st, mv), depth - 1, -Infinity, Infinity, !maximizing)
+            }));
+            scored.sort((a, b) => maximizing ? (b.val - a.val) : (a.val - b.val));
+
+            if (allowVariety) {
+                const topVal = scored[0].val;
+                const candidates = scored.filter(s => Math.abs(s.val - topVal) <= 140).slice(0, 4);
+                return candidates[Math.floor(Math.random() * candidates.length)].mv;
+            }
+            return scored[0].mv;
+        }
+
+        // =========================================================
+        // 5. 通用棋盤渲染器
+        // =========================================================
+        function renderBoardElement(containerId, st, opts = {}) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const flipped = Boolean(opts.flipped);
+            const selected = opts.selected || null;
+            const legalTargets = opts.legalTargets || [];
+            const hintSquares = opts.hintSquares || [];
+            const checkKing = isInCheck(st.board, st.turn) ? findKing(st.board, st.turn) : null;
+
+            el.innerHTML = '';
+            const frag = document.createDocumentFragment();
+
+            for (let dr = 0; dr < 8; dr++) {
+                for (let dc = 0; dc < 8; dc++) {
+                    const r = flipped ? 7 - dr : dr;
+                    const c = flipped ? 7 - dc : dc;
+                    const piece = st.board[r][c];
+                    const isLight = (r + c) % 2 === 0;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const cls = ['sq', isLight ? 'light' : 'dark'];
+
+                    if (st.lastMove && ((st.lastMove.fromR === r && st.lastMove.fromC === c) || (st.lastMove.toR === r && st.lastMove.toC === c))) {
+                        cls.push('last-move');
+                    }
+                    if (selected && selected.r === r && selected.c === c) cls.push('selected');
+                    if (hintSquares.some(h => h.r === r && h.c === c)) cls.push('hint-sq');
+                    if (checkKing && checkKing.r === r && checkKing.c === c) cls.push('in-check');
+
+                    const targetMove = legalTargets.find(m => m.toR === r && m.toC === c);
+                    if (targetMove) {
+                        cls.push((piece || targetMove.enPassant) ? 'legal-capture' : 'legal-dot');
+                    }
+
+                    btn.className = cls.join(' ');
+                    btn.dataset.r = r;
+                    btn.dataset.c = c;
+                    btn.setAttribute('aria-label', `${coordToAlg(r, c)}${piece ? ' ' + piece : ''}`);
+
+                    let inner = '';
+                    if (dc === 0) inner += `<span class="coord-rank">${8 - r}</span>`;
+                    if (dr === 7) inner += `<span class="coord-file">${FILES[c]}</span>`;
+                    if (piece) inner += getPieceSvg(piece);
+                    btn.innerHTML = inner;
+
+                    if (opts.onSquareClick) {
+                        btn.onclick = () => opts.onSquareClick(r, c);
+                    }
+                    frag.appendChild(btn);
+                }
+            }
+            el.appendChild(frag);
+        }
+
+        // =========================================================
+        // 6. 分頁一：對弈遊戲邏輯
+        // =========================================================
+        const game = {
+            state: parseFen(START_FEN),
+            snapshots: [],
+            movesSan: [],
+            mode: 'ai',
+            aiLevel: 2,
+            flipped: false,
+            selected: null,
+            legalForSelected: [],
+            hintSquares: [],
+            aiThinking: false
+        };
+
+        function setGameMode(mode) {
+            game.mode = mode;
+            document.getElementById('mode-ai-btn').classList.toggle('active', mode === 'ai');
+            document.getElementById('mode-pvp-btn').classList.toggle('active', mode === 'pvp');
+            document.getElementById('ai-settings-box').style.display = mode === 'ai' ? 'block' : 'none';
+            resetNewGame();
+        }
+
+        function setAiLevel(lv) {
+            game.aiLevel = lv;
+            document.querySelectorAll('#ai-settings-box [data-lvl]').forEach(b => {
+                b.classList.toggle('active', Number(b.dataset.lvl) === lv);
+            });
+        }
+
+        function setBoardTheme(theme) {
+            document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+            ['play-board', 'puzzle-board', 'rule-board', 'opening-board'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('board-theme-wood', 'board-theme-forest');
+                if (theme === 'wood') el.classList.add('board-theme-wood');
+                else if (theme === 'forest') el.classList.add('board-theme-forest');
+            });
+        }
+
+        function resetNewGame(fen = START_FEN) {
+            game.state = parseFen(fen);
+            game.snapshots = [];
+            game.movesSan = [];
+            game.selected = null;
+            game.legalForSelected = [];
+            game.hintSquares = [];
+            game.aiThinking = false;
+            renderGameUI();
+        }
+
+        function flipPlayBoard() {
+            game.flipped = !game.flipped;
+            renderGameUI();
+        }
+
+        function handlePlaySquareClick(r, c) {
+            if (game.aiThinking) return;
+            const out = getGameOutcome(game.state);
+            if (out.over) return;
+            if (game.mode === 'ai' && game.state.turn === 'b') return;
+
+            const clickedPiece = game.state.board[r][c];
+            const matching = game.legalForSelected.filter(m => m.toR === r && m.toC === c);
+
+            if (matching.length > 0) {
+                if (matching.length > 1 && matching[0].promo) {
+                    openPromotionModal(game.state.turn, (chosenPromo) => {
+                        const mv = matching.find(m => m.promo === chosenPromo);
+                        if (mv) executePlayMove(mv);
+                    });
+                } else {
+                    executePlayMove(matching[0]);
+                }
+                return;
+            }
+
+            if (clickedPiece && clickedPiece[0] === game.state.turn) {
+                game.selected = { r, c };
+                game.legalForSelected = getLegalMoves(game.state, game.state.turn).filter(m => m.fromR === r && m.fromC === c);
+                game.hintSquares = [];
+                renderGameUI();
+            } else {
+                game.selected = null;
+                game.legalForSelected = [];
+                renderGameUI();
+            }
+        }
+
+        function executePlayMove(mv) {
+            game.snapshots.push(JSON.parse(JSON.stringify(game.state)));
+            const nextSt = applyMove(game.state, mv);
+            const san = formatSan(mv, nextSt);
+            game.state = nextSt;
+            game.movesSan.push(san);
+            game.selected = null;
+            game.legalForSelected = [];
+            game.hintSquares = [];
+
+            const out = getGameOutcome(game.state);
+            if (out.over) playChessSound(out.winner ? 'win' : 'check');
+            else if (out.checked) playChessSound('check');
+            else playChessSound(mv.captured ? 'capture' : 'move');
+
+            renderGameUI();
+
+            if (!out.over && game.mode === 'ai' && game.state.turn === 'b') {
+                game.aiThinking = true;
+                document.getElementById('game-status-text').textContent = '電腦思考中...';
+                setTimeout(() => {
+                    const depth = game.aiLevel === 1 ? 1 : (game.aiLevel === 2 ? 2 : 3);
+                    const aiMove = pickBestMove(game.state, depth, game.aiLevel === 1);
+                    game.aiThinking = false;
+                    if (aiMove) executePlayMove(aiMove);
+                    else renderGameUI();
+                }, 80);
+            }
+        }
+
+        function undoGameMove() {
+            if (game.aiThinking || game.snapshots.length === 0) return;
+            const steps = (game.mode === 'ai' && game.state.turn === 'w' && game.snapshots.length >= 2) ? 2 : 1;
+            for (let i = 0; i < steps; i++) {
+                if (game.snapshots.length > 0) {
+                    game.state = game.snapshots.pop();
+                    game.movesSan.pop();
+                }
+            }
+            game.selected = null;
+            game.legalForSelected = [];
+            game.hintSquares = [];
+            renderGameUI();
+        }
+
+        function showAiHint() {
+            if (game.aiThinking) return;
+            const out = getGameOutcome(game.state);
+            if (out.over) return;
+            const best = pickBestMove(game.state, 2, false);
+            if (best) {
+                game.hintSquares = [{ r: best.fromR, c: best.fromC }, { r: best.toR, c: best.toC }];
+                renderGameUI();
+            }
+        }
+
+        function openPromotionModal(color, onPick) {
+            const overlay = document.getElementById('promo-overlay');
+            const grid = document.getElementById('promo-grid');
+            const choices = [
+                { p: 'Q', label: '皇后' },
+                { p: 'R', label: '城堡' },
+                { p: 'B', label: '主教' },
+                { p: 'N', label: '騎士' }
+            ];
+            grid.innerHTML = choices.map(ch => `
+                <button type="button" class="promo-btn" data-p="${ch.p}">
+                    ${getPieceSvg(color + ch.p, '')}
+                    <span>${ch.label}</span>
+                </button>
+            `).join('');
+            grid.querySelectorAll('.promo-btn').forEach(btn => {
+                btn.onclick = () => {
+                    overlay.classList.remove('show');
+                    onPick(btn.dataset.p);
+                };
+            });
+            overlay.classList.add('show');
+        }
+
+        function computeCapturedAndMaterial(board) {
+            const start = { w: { P:8, N:2, B:2, R:2, Q:1 }, b: { P:8, N:2, B:2, R:2, Q:1 } };
+            const cur = { w: { P:0, N:0, B:0, R:0, Q:0 }, b: { P:0, N:0, B:0, R:0, Q:0 } };
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                const p = board[r][c];
+                if (p && p[1] !== 'K') cur[p[0]][p[1]]++;
+            }
+            const capByW = [], capByB = [];
+            let matW = 0, matB = 0;
+            ['Q','R','B','N','P'].forEach(t => {
+                matW += cur.w[t] * MAT_VAL[t];
+                matB += cur.b[t] * MAT_VAL[t];
+                for (let i = 0; i < Math.max(0, start.b[t] - cur.b[t]); i++) capByW.push('b' + t);
+                for (let i = 0; i < Math.max(0, start.w[t] - cur.w[t]); i++) capByB.push('w' + t);
+            });
+            return { capByW, capByB, diff: matW - matB };
+        }
+
+        function renderGameUI() {
+            renderBoardElement('play-board', game.state, {
+                flipped: game.flipped,
+                selected: game.selected,
+                legalTargets: game.legalForSelected,
+                hintSquares: game.hintSquares,
+                onSquareClick: handlePlaySquareClick
+            });
+
+            const out = getGameOutcome(game.state);
+            const banner = document.getElementById('game-status-banner');
+            const text = document.getElementById('game-status-text');
+            const turnBadge = document.getElementById('game-turn-badge');
+            banner.classList.remove('check', 'win');
+
+            if (out.over) {
+                if (out.reason === 'checkmate') {
+                    banner.classList.add('win');
+                    text.textContent = `將死！${out.winner === 'w' ? '白方' : '黑方'}獲勝`;
+                } else if (out.reason === 'stalemate') {
+                    text.textContent = '逼和（和棋）';
+                } else {
+                    text.textContent = '子力不足（和棋）';
+                }
+            } else if (out.checked) {
+                banner.classList.add('check');
+                text.textContent = `${game.state.turn === 'w' ? '白方' : '黑方'}被將軍！`;
+            } else {
+                text.textContent = `輪到${game.state.turn === 'w' ? '白方' : '黑方'}走棋`;
+            }
+            turnBadge.textContent = `第 ${game.state.fullmove} 回合`;
+
+            // 玩家條與吃子盤
+            const { capByW, capByB, diff } = computeCapturedAndMaterial(game.state.board);
+            const topColor = game.flipped ? 'w' : 'b';
+            const botColor = game.flipped ? 'b' : 'w';
+
+            document.getElementById('dot-top').className = `color-dot ${topColor}`;
+            document.getElementById('dot-bottom').className = `color-dot ${botColor}`;
+            document.getElementById('label-top').textContent = topColor === 'w' ? '白方' : (game.mode === 'ai' ? '黑方（電腦）' : '黑方');
+            document.getElementById('label-bottom').textContent = botColor === 'w' ? '白方（先手）' : (game.mode === 'ai' ? '黑方（電腦）' : '黑方');
+            document.getElementById('strip-top').classList.toggle('turn-active', !out.over && game.state.turn === topColor);
+            document.getElementById('strip-bottom').classList.toggle('turn-active', !out.over && game.state.turn === botColor);
+
+            const drawTray = (elId, list, adv) => {
+                document.getElementById(elId).innerHTML = list.map(p => getPieceSvg(p, '')).join('') + (adv > 0 ? `<span class="mat-adv">+${adv}</span>` : '');
+            };
+            drawTray('cap-top', topColor === 'w' ? capByW : capByB, topColor === 'w' ? diff : -diff);
+            drawTray('cap-bottom', botColor === 'w' ? capByW : capByB, botColor === 'w' ? diff : -diff);
+
+            // 棋步紀錄
+            const hBox = document.getElementById('move-history-box');
+            if (game.movesSan.length === 0) {
+                hBox.innerHTML = '<div class="history-empty">尚未落下任何棋步</div>';
+            } else {
+                let rows = '';
+                for (let i = 0; i < game.movesSan.length; i += 2) {
+                    rows += `<tr><td class="move-num">${i / 2 + 1}.</td><td>${game.movesSan[i] || ''}</td><td>${game.movesSan[i + 1] || ''}</td></tr>`;
+                }
+                hBox.innerHTML = `<table class="history-table"><tbody>${rows}</tbody></table>`;
+                hBox.scrollTop = hBox.scrollHeight;
+            }
+        }
+
+        // =========================================================
+        // 7. 分頁二：戰術殘局謎題（全數驗證合法）
+        // =========================================================
+        const PUZZLES = [
+            {
+                id: 'scholar', cat: '一步殺', title: '學者殺法（直取弱點 f7）',
+                fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
+                sol: ['h5', 'f7'], checkMateAny: true,
+                desc: '黑方 f7 格僅有國王單獨防守，善用主教與皇后配合直接一擊將死。',
+                hint: '移動白方皇后吃掉最薄弱的 f7 士兵。'
+            },
+            {
+                id: 'backrank-r', cat: '一步殺', title: '後排底線殺（城堡貫穿）',
+                fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
+                sol: ['a1', 'a8'], checkMateAny: true,
+                desc: '黑王被自身三個士兵關在底線，尋找能夠封死整個第 8 橫排的致命一手。',
+                hint: '將城堡直接推動至底線 a8 格。'
+            },
+            {
+                id: 'backrank-q', cat: '一步殺', title: '皇后底線絕殺',
+                fen: '6k1/5ppp/6b1/8/8/2B5/5PPP/4Q1K1 w - - 0 1',
+                sol: ['e1', 'e8'], checkMateAny: true,
+                desc: '利用黑王逃生格遭自身士兵阻塞的弱點，發動底線皇后奇襲。',
+                hint: '移動 e1 皇后直上底線將軍。'
+            },
+            {
+                id: 'arabian', cat: '一步殺', title: '車馬配合角落殺',
+                fen: '7k/1R6/5N2/8/8/8/8/6K1 w - - 0 1',
+                sol: ['b7', 'h7'], checkMateAny: true,
+                desc: '騎士已封鎖黑王往 g8 的退路，並看守著關鍵的 h7 格，給予最後一擊。',
+                hint: '城堡移動到騎士保護的 h7 格將死。'
+            },
+            {
+                id: 'smothered', cat: '一步殺', title: '經典悶宮殺（Smothered Mate）',
+                fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1',
+                sol: ['g5', 'f7'], checkMateAny: true,
+                desc: '黑王周圍完全被自家城堡與士兵包圍，無法移動半步，由騎士完成絕殺。',
+                hint: '將 g5 騎士跳至 f7 格。'
+            },
+            {
+                id: 'triple-fork', cat: '戰術捉雙', title: '騎士皇家三岔捉（贏得皇后）',
+                fen: 'r3k3/8/4q3/3N4/8/8/8/4K3 w - - 0 1',
+                sol: ['d5', 'c7'], checkMateAny: false,
+                desc: '找到白方騎士的一步跳躍，同時攻擊黑方的國王、皇后與城堡！',
+                hint: '觀察 c7 格可以同時攻擊哪些黑方大子。'
+            },
+            {
+                id: 'kiss-mate', cat: '一步殺', title: '后象長斜線吻殺',
+                fen: '6k1/5ppp/8/8/6Q1/8/1B3PPP/6K1 w - - 0 1',
+                sol: ['g4', 'g7'], checkMateAny: true,
+                desc: 'b2 主教掌控整條黑色長斜線，配合皇后在國王眼前完成致命一擊。',
+                hint: '皇后直接吃掉受到主教遙控支援的 g7 格。'
+            },
+            {
+                id: 'ladder', cat: '一步殺', title: '雙車階梯殺（Ladder Mate）',
+                fen: '7k/R7/1R6/8/8/8/8/6K1 w - - 0 1',
+                sol: ['b6', 'b8'], checkMateAny: true,
+                desc: 'a7 城堡已切斷第 7 橫排所有退路，另一輛城堡推進底線完成配合。',
+                hint: '將 b6 城堡移到 b8 格。'
+            }
+        ];
+
+        const puz = {
+            idx: 0,
+            state: null,
+            selected: null,
+            legalForSelected: [],
+            hintSquares: [],
+            solvedSet: new Set(),
+            finished: false
+        };
+
+        function loadPuzzle(idx) {
+            puz.idx = idx;
+            const item = PUZZLES[idx];
+            puz.state = parseFen(item.fen);
+            puz.selected = null;
+            puz.legalForSelected = [];
+            puz.hintSquares = [];
+            puz.finished = false;
+
+            document.getElementById('puzzle-cat-tag').textContent = item.cat;
+            document.getElementById('puzzle-index-label').textContent = `謎題 ${idx + 1} / ${PUZZLES.length}`;
+            document.getElementById('puzzle-title').textContent = item.title;
+            document.getElementById('puzzle-desc').textContent = item.desc;
+            const banner = document.getElementById('puzzle-status-banner');
+            banner.classList.remove('win', 'check');
+            document.getElementById('puzzle-status-text').textContent = '請找出白方最佳致命一手';
+            updatePuzzleProgress();
+            renderPuzzleList();
+            renderPuzzleBoard();
+        }
+
+        function updatePuzzleProgress() {
+            document.getElementById('puzzle-progress-badge').textContent = `已完成 ${puz.solvedSet.size} / ${PUZZLES.length}`;
+        }
+
+        function renderPuzzleList() {
+            document.getElementById('puzzle-list').innerHTML = PUZZLES.map((item, i) => `
+                <button type="button" class="item-btn ${i === puz.idx ? 'active' : ''}" onclick="loadPuzzle(${i})">
+                    <div style="min-width:0;">
+                        <div class="item-btn-title">${i + 1}. ${item.title}</div>
+                        <div class="item-btn-sub">${item.cat}</div>
+                    </div>
+                    ${puz.solvedSet.has(item.id) ? '<span class="tag-done">已解開</span>' : '<span class="tag-cat">未解</span>'}
+                </button>
+            `).join('');
+        }
+
+        function renderPuzzleBoard() {
+            renderBoardElement('puzzle-board', puz.state, {
+                selected: puz.selected,
+                legalTargets: puz.legalForSelected,
+                hintSquares: puz.hintSquares,
+                onSquareClick: handlePuzzleClick
+            });
+        }
+
+        function handlePuzzleClick(r, c) {
+            if (puz.finished) return;
+            const clicked = puz.state.board[r][c];
+            const mv = puz.legalForSelected.find(m => m.toR === r && m.toC === c);
+
+            if (mv) {
+                const item = PUZZLES[puz.idx];
+                const nextSt = applyMove(puz.state, mv);
+                const fromAlg = coordToAlg(mv.fromR, mv.fromC);
+                const toAlg = coordToAlg(mv.toR, mv.toC);
+                const isExact = (fromAlg === item.sol[0] && toAlg === item.sol[1]);
+                const out = getGameOutcome(nextSt);
+                const isMateOk = item.checkMateAny && out.over && out.reason === 'checkmate';
+
+                if (isExact || isMateOk) {
+                    puz.state = nextSt;
+                    puz.selected = null;
+                    puz.legalForSelected = [];
+                    puz.hintSquares = [];
+                    puz.finished = true;
+                    puz.solvedSet.add(item.id);
+                    playChessSound('win');
+
+                    const banner = document.getElementById('puzzle-status-banner');
+                    banner.classList.remove('check');
+                    banner.classList.add('win');
+                    document.getElementById('puzzle-status-text').textContent = `解答正確！${formatSan(mv, nextSt)}`;
+                    updatePuzzleProgress();
+                    renderPuzzleList();
+                    renderPuzzleBoard();
+                } else {
+                    playChessSound('check');
+                    const banner = document.getElementById('puzzle-status-banner');
+                    banner.classList.add('check');
+                    document.getElementById('puzzle-status-text').textContent = '這一步還不是最佳解，再觀察一下！';
+                    puz.selected = null;
+                    puz.legalForSelected = [];
+                    renderPuzzleBoard();
+                }
+                return;
+            }
+
+            if (clicked && clicked[0] === puz.state.turn) {
+                puz.selected = { r, c };
+                puz.legalForSelected = getLegalMoves(puz.state, puz.state.turn).filter(m => m.fromR === r && m.fromC === c);
+                renderPuzzleBoard();
+            } else {
+                puz.selected = null;
+                puz.legalForSelected = [];
+                renderPuzzleBoard();
+            }
+        }
+
+        function showPuzzleHint() {
+            const item = PUZZLES[puz.idx];
+            const from = algToCoord(item.sol[0]);
+            puz.hintSquares = [from];
+            document.getElementById('puzzle-status-text').textContent = item.hint;
+            renderPuzzleBoard();
+        }
+
+        function revealPuzzleSolution() {
+            const item = PUZZLES[puz.idx];
+            const from = algToCoord(item.sol[0]);
+            const to = algToCoord(item.sol[1]);
+            const mv = getLegalMoves(puz.state, puz.state.turn).find(m => m.fromR === from.r && m.fromC === from.c && m.toR === to.r && m.toC === to.c);
+            if (!mv) return;
+            puz.state = applyMove(puz.state, mv);
+            puz.selected = null;
+            puz.legalForSelected = [];
+            puz.hintSquares = [];
+            puz.finished = true;
+            document.getElementById('puzzle-status-text').textContent = `標準解答：${formatSan(mv, puz.state)}`;
+            renderPuzzleBoard();
+        }
+
+        function resetCurrentPuzzle() { loadPuzzle(puz.idx); }
+        function nextPuzzle() { loadPuzzle((puz.idx + 1) % PUZZLES.length); }
+
+        // =========================================================
+        // 8. 分頁三：棋子走法與特殊規則演示
+        // =========================================================
+        const RULE_TOPICS = {
+            K: { badge: '基礎棋子', title: '國王（King）走法', fen: '8/8/8/4K3/8/8/8/8 w - - 0 1', sq: 'e5', desc: '國王是全盤最重要的棋子，每次可向周圍八個方向（直、橫、斜）移動 1 格，但絕不能走入受對方攻擊的格子。' },
+            Q: { badge: '基礎棋子', title: '皇后（Queen）走法', fen: '8/8/8/4Q3/8/8/8/8 w - - 0 1', sq: 'e5', desc: '皇后結合了城堡與主教的力量，可沿直線、橫線與斜線移動任意格數，不得跨越其他棋子，子力價值高達 9 分。' },
+            R: { badge: '基礎棋子', title: '城堡（Rook）走法', fen: '8/8/8/4R3/8/8/8/8 w - - 0 1', sq: 'e5', desc: '城堡可沿著垂直或水平方向移動任意格數，無法斜走或跳越棋子，在開放線與殘局中威力強大（價值 5 分）。' },
+            B: { badge: '基礎棋子', title: '主教（Bishop）走法', fen: '8/8/8/4B3/8/8/8/8 w - - 0 1', sq: 'e5', desc: '主教只能沿斜線移動任意格數，因此終其一生都會待在同色格子（白格象或黑格象），價值約 3 分。' },
+            N: { badge: '基礎棋子', title: '騎士（Knight）走法', fen: '8/8/8/4N3/8/8/8/8 w - - 0 1', sq: 'e5', desc: '騎士走法呈「L」形（直走兩格再轉一格，或橫走兩格再轉一格），是全盤唯一可以「跳躍」其他棋子的單位。' },
+            P: { badge: '基礎棋子', title: '士兵（Pawn）走法', fen: '8/8/8/3p1p2/4P3/8/4P3/8 w - - 0 1', sq: 'e4', desc: '士兵只能向前直走 1 格（起始位置可選擇走 2 格），但吃子時必須「斜前方 1 格」攻擊（如圖示 d5、f5）。' },
+            castle: {
+                badge: '特殊規則', title: '王車易位（Castling）',
+                fenBefore: '4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1',
+                fenAfter: '4k3/8/8/8/8/8/8/R4RK1 b - - 1 1',
+                desc: '一局中可執行一次王與車的協同移動（以短易位 O-O 為例：白王 e1→g1、白車 h1→f1）。條件為王與車皆未曾移動、中間無子、王目前未被將軍且經過格與目標格均不受攻擊。'
+            },
+            enpassant: {
+                badge: '特殊規則', title: '吃過路兵（En Passant）',
+                fenBefore: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2',
+                fenAfter: '4k3/8/8/8/8/8/8/4K3 b - - 0 2',
+                desc: '當對方士兵從起點一次推進 2 格並與我方士兵並排時（如黑兵 d7→d5 停在白兵 e5 旁），我方僅能在「緊接的下一回合」斜移至 d6 並移除該黑兵。'
+            },
+            promotion: {
+                badge: '特殊規則', title: '兵升變（Pawn Promotion）',
+                fenBefore: '4k3/4P3/8/8/8/8/8/4K3 w - - 0 1',
+                fenAfter: '4k3/8/8/8/8/8/8/4K3 b - - 0 1',
+                desc: '當士兵成功抵達敵方底線（白兵第 8 排、黑兵第 1 排）時，必須立刻升變為皇后、城堡、主教或騎士之一（絕大多數情況會選擇皇后）。'
+            }
+        };
+
+        const ruleView = { topic: 'K', demoAfter: false };
+
+        function initRulePicker() {
+            const pieces = [
+                { k: 'K', n: '國王' }, { k: 'Q', n: '皇后' }, { k: 'R', n: '城堡' },
+                { k: 'B', n: '主教' }, { k: 'N', n: '騎士' }, { k: 'P', n: '士兵' }
+            ];
+            document.getElementById('rule-piece-picker').innerHTML = pieces.map(p => `
+                <button type="button" class="piece-pick-btn ${p.k === 'K' ? 'active' : ''}" data-rule="${p.k}" onclick="selectRuleTopic('${p.k}')">
+                    ${getPieceSvg('w' + p.k, '')}
+                    <span>${p.n}</span>
+                </button>
+            `).join('');
+            selectRuleTopic('K');
+        }
+
+        function selectRuleTopic(key) {
+            ruleView.topic = key;
+            ruleView.demoAfter = false;
+            document.querySelectorAll('[data-rule]').forEach(b => b.classList.toggle('active', b.dataset.rule === key));
+            renderRuleBoard();
+        }
+
+        function toggleSpecialRuleDemo() {
+            ruleView.demoAfter = !ruleView.demoAfter;
+            playChessSound('move');
+            renderRuleBoard();
+        }
+
+        function renderRuleBoard() {
+            const t = RULE_TOPICS[ruleView.topic];
+            const isSpecial = Boolean(t.fenBefore);
+            document.getElementById('rule-board-title').textContent = t.title;
+            document.getElementById('rule-board-badge').textContent = t.badge;
+            document.getElementById('rule-topic-title').textContent = t.title;
+            document.getElementById('rule-topic-desc').textContent = t.desc;
+
+            const demoBtn = document.getElementById('btn-demo-special');
+            demoBtn.style.display = isSpecial ? 'inline-flex' : 'none';
+            demoBtn.textContent = ruleView.demoAfter ? '還原演示前盤面' : '演示規則前後變化';
+
+            if (!isSpecial) {
+                const st = parseFen(t.fen);
+                const sq = algToCoord(t.sq);
+                const targets = getPseudoMovesForSquare(st, sq.r, sq.c);
+                renderBoardElement('rule-board', st, { selected: sq, legalTargets: targets });
+            } else {
+                let st;
+                if (ruleView.topic === 'enpassant' && ruleView.demoAfter) {
+                    st = parseFen('4k3/8/3P4/8/8/8/8/4K3 b - - 0 2');
+                    st.lastMove = { fromR: 3, fromC: 4, toR: 2, toC: 3 };
+                } else if (ruleView.topic === 'promotion' && ruleView.demoAfter) {
+                    st = parseFen('4k1Q1/8/8/8/8/8/8/4K3 b - - 0 1');
+                    st.board[0][4] = 'bK'; st.board[0][6] = null; st.board[0][4] = 'wQ'; st.board[0][0] = 'bK';
+                    st = parseFen('k3Q3/8/8/8/8/8/8/4K3 b - - 0 1');
+                    st.lastMove = { fromR: 1, fromC: 4, toR: 0, toC: 4 };
+                } else if (ruleView.topic === 'promotion') {
+                    st = parseFen('k7/4P3/8/8/8/8/8/4K3 w - - 0 1');
+                } else if (ruleView.demoAfter) {
+                    st = parseFen(t.fenAfter);
+                    st.lastMove = { fromR: 7, fromC: 4, toR: 7, toC: 6 };
+                } else {
+                    st = parseFen(t.fenBefore);
+                }
+                renderBoardElement('rule-board', st, {
+                    hintSquares: (!ruleView.demoAfter && ruleView.topic === 'castle') ? [{ r: 7, c: 6 }, { r: 7, c: 5 }] :
+                                 (!ruleView.demoAfter && ruleView.topic === 'enpassant') ? [{ r: 2, c: 3 }] :
+                                 (!ruleView.demoAfter && ruleView.topic === 'promotion') ? [{ r: 0, c: 4 }] : []
+                });
+            }
+        }
+
+        // =========================================================
+        // 9. 分頁四：經典開局圖鑑與重播
+        // =========================================================
+        const OPENINGS = [
+            {
+                id: 'italian', eco: 'C50 · 開放性開局', name: '義大利開局（Italian Game）',
+                moves: ['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5'],
+                san: '1. e4 e5  2. Nf3 Nc6  3. Bc4 Bc5',
+                desc: '歷史最悠久的經典開局之一，白方迅速出動騎士與主教控制中心並直指黑方 f7 弱點，節奏健康清晰，最適合初學進階。'
+            },
+            {
+                id: 'ruy-lopez', eco: 'C65 · 開放性開局', name: '西班牙開局（Ruy Lopez）',
+                moves: ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6'],
+                san: '1. e4 e5  2. Nf3 Nc6  3. Bb5 a6  4. Ba4 Nf6',
+                desc: '大師賽出現率極高的經典體系，透過 Bb5 牽制並施壓保護 e5 兵的黑馬，追求長期深遠的中心控制與子力優勢。'
+            },
+            {
+                id: 'sicilian', eco: 'B90 · 半開放開局', name: '西西里防禦（Sicilian Defense）',
+                moves: ['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4','f3d4','g8f6'],
+                san: '1. e4 c5  2. Nf3 d6  3. d4 cxd4  4. Nxd4 Nf6',
+                desc: '黑方最具反擊性的應對之一，不對稱地以 c 兵交換白方 d 兵，換取半開放 c 線與激烈的動態局面。'
+            },
+            {
+                id: 'french', eco: 'C15 · 半開放開局', name: '法蘭西防禦（French Defense）',
+                moves: ['e2e4','e7e6','d2d4','d7d5','b1c3','f8b4'],
+                san: '1. e4 e6  2. d4 d5  3. Nc3 Bb4',
+                desc: '黑方築起堅固的 e6–d5 兵鏈，穩健挑戰白方中心優勢，擅長透過反擊 d4 與后翼推進製造戰機。'
+            },
+            {
+                id: 'queens-gambit', eco: 'D30 · 封閉性開局', name: '后翼棄兵（Queen\'s Gambit）',
+                moves: ['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6'],
+                san: '1. d4 d5  2. c4 e6  3. Nc3 Nf6',
+                desc: '並非真正的棄兵，白方以 c4 兵誘離黑方中心 d5 兵，一旦奪得中心空間即可展開極具壓迫性的位置戰。'
+            },
+            {
+                id: 'london', eco: 'D02 · 體系開局', name: '倫敦體系（London System）',
+                moves: ['d2d4','d7d5','g1f3','g8f6','c1f4','e7e6','e2e3'],
+                san: '1. d4 d5  2. Nf3 Nf6  3. Bf4 e6  4. e3',
+                desc: '結構極度穩固的佈陣體系，無論黑方如何應對皆可依序發展 Bf4、e3、c3 與 Nbd2，非常適合作為實戰常備武器。'
+            }
+        ];
+
+        const opView = { idx: 0, step: 0, states: [], timer: null };
+
+        function initOpenings() {
+            document.getElementById('opening-list').innerHTML = OPENINGS.map((o, i) => `
+                <button type="button" class="item-btn ${i === 0 ? 'active' : ''}" onclick="loadOpening(${i})">
+                    <div style="min-width:0;">
+                        <div class="item-btn-title">${o.name}</div>
+                        <div class="item-btn-sub">${o.eco}</div>
+                    </div>
+                    <span class="tag-cat">${o.moves.length} 步</span>
+                </button>
+            `).join('');
+            loadOpening(0);
+        }
+
+        function loadOpening(idx) {
+            stopOpAutoPlay();
+            opView.idx = idx;
+            opView.step = 0;
+            const op = OPENINGS[idx];
+            opView.states = [parseFen(START_FEN)];
+
+            let cur = opView.states[0];
+            for (const uci of op.moves) {
+                const fr = algToCoord(uci.slice(0, 2));
+                const to = algToCoord(uci.slice(2, 4));
+                const mv = getLegalMoves(cur, cur.turn).find(m => m.fromR === fr.r && m.fromC === fr.c && m.toR === to.r && m.toC === to.c);
+                if (!mv) break;
+                cur = applyMove(cur, mv);
+                opView.states.push(cur);
+            }
+
+            document.querySelectorAll('#opening-list .item-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            document.getElementById('op-board-title').textContent = op.name;
+            document.getElementById('op-eco-badge').textContent = op.eco;
+            document.getElementById('op-title').textContent = op.name;
+            document.getElementById('op-desc').textContent = op.desc;
+            document.getElementById('op-moves-text').textContent = op.san;
+            renderOpBoard();
+        }
+
+        function renderOpBoard() {
+            renderBoardElement('opening-board', opView.states[opView.step], {});
+            document.getElementById('op-step-badge').textContent = opView.step === 0
+                ? '初始盤面'
+                : `第 ${opView.step} / ${opView.states.length - 1} 步`;
+        }
+
+        function opJump(s) {
+            stopOpAutoPlay();
+            opView.step = Math.max(0, Math.min(opView.states.length - 1, s));
+            renderOpBoard();
+        }
+
+        function opStep(d) {
+            const next = opView.step + d;
+            if (next < 0 || next >= opView.states.length) return;
+            opView.step = next;
+            playChessSound('move');
+            renderOpBoard();
+        }
+
+        function toggleOpAutoPlay() {
+            if (opView.timer) { stopOpAutoPlay(); return; }
+            if (opView.step >= opView.states.length - 1) opView.step = 0;
+            renderOpBoard();
+            document.getElementById('btn-op-play').textContent = '停止';
+            opView.timer = setInterval(() => {
+                if (opView.step >= opView.states.length - 1) { stopOpAutoPlay(); return; }
+                opStep(1);
+            }, 900);
+        }
+
+        function stopOpAutoPlay() {
+            clearInterval(opView.timer);
+            opView.timer = null;
+            const btn = document.getElementById('btn-op-play');
+            if (btn) btn.textContent = '自動播放';
+        }
+
+        function practiceCurrentOpening() {
+            stopOpAutoPlay();
+            const curState = opView.states[opView.step];
+            game.state = JSON.parse(JSON.stringify(curState));
+            game.snapshots = [];
+            game.movesSan = [];
+            game.selected = null;
+            game.legalForSelected = [];
+            game.hintSquares = [];
+            game.aiThinking = false;
+            switchTab('play');
+            renderGameUI();
+        }
+
+        // =========================================================
+        // 10. 頂部分頁切換與初始化
+        // =========================================================
+        function switchTab(tab) {
+            stopOpAutoPlay();
+            document.querySelectorAll('.btn-mode').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.querySelectorAll('.main-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${tab}`).classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGameUI();
+            loadPuzzle(0);
+            initRulePicker();
+            initOpenings();
+        });
+    </script>
+</body>
+</html>
