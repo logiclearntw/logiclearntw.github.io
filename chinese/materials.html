@@ -693,7 +693,7 @@
                 const [progress, sourcesRes, lessonsRes] = await Promise.all([
                     window.LogicDB.getProgress(),
                     auth.supabase.from('chinese_sources').select('id, name').order('name', { ascending: true }),
-                    auth.supabase.from('chinese_lessons').select('*').eq('is_published', true).order('unit_name', { ascending: true })
+                    auth.supabase.from('chinese_lessons').select('*').eq('is_published', true).order('sort', { ascending: true })
                 ]);
 
                 if (sourcesRes.error) throw sourcesRes.error;
@@ -736,7 +736,7 @@
                         author_name: author.author_name || author.name || author.author || '',
                         author_intro: author.author_intro || author.intro || author.biography || author.bio || author.life || ''
                     };
-                }).sort((a, b) => (a.unit_name || '').localeCompare(b.unit_name || '', undefined, { numeric: true }));
+                });
 
                 const sourceOrderList = (sourcesRes.data || []).map(s => s.name);
 

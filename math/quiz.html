@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學高中數學跨章節綜合測驗與錯題特訓中心，支援 108 課綱多單元混合組卷、等價判題與步驟詳解。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>數學綜合測驗｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 高中數學跨章節綜合測驗 (math/quiz.html)
+           ========================================================= */
+
+        :root {
+            --math-color: #8a6bb8;
+            --math-dark: #6b4d9a;
+            --math-light: #f4f0fa;
+            --math-border: #ddd1ef;
+
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --success-border: #bbf7d0;
+            --danger-color: #d95c5c;
+            --danger-light: #fff1ef;
+            --danger-border: #fecaca;
+        }
+
+        .page-container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 20px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* --- 1. 測驗設定大廳 --- */
+        .setup-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--math-border);
+            border-radius: var(--radius-large);
+            padding: 28px 30px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .setup-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -55px;
+            right: -45px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(138, 107, 184, 0.06);
+            pointer-events: none;
+        }
+
+        .setup-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -70px;
+            left: -50px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(138, 107, 184, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 540px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--math-light);
+            color: var(--math-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            width: fit-content;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+        }
+
+        .hero-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+        }
+
+        .btn-cloud-mistakes {
+            position: relative;
+            z-index: 1;
+            display: none;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border-radius: 11px;
+            border: 1.5px solid var(--danger-border);
+            background: var(--danger-light);
+            color: #991b1b;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-cloud-mistakes.show { display: inline-flex; }
+        .btn-cloud-mistakes:hover { background: #fee2e2; transform: translateY(-1px); }
+        .btn-cloud-mistakes svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+
+        .config-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .config-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .config-label {
+            font-size: 12.5px;
+            font-weight: 850;
+            color: var(--color-text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .seg-bar {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            gap: 3px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .seg-bar::-webkit-scrollbar { display: none; }
+
+        .btn-seg {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-seg.active {
+            background: #fff;
+            color: var(--math-dark);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .scope-group-box {
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 290px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .scope-group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .scope-group-title {
+            font-size: 12px;
+            font-weight: 850;
+            color: var(--color-text-secondary);
+        }
+
+        .btn-mini-all {
+            border: none;
+            background: transparent;
+            color: var(--math-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+        .btn-mini-all:hover { background: var(--math-light); }
+
+        .chips-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .scope-chip {
+            border: 1.5px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .scope-chip:hover {
+            border-color: var(--math-color);
+            color: var(--math-dark);
+        }
+
+        .scope-chip.selected {
+            border-color: var(--math-color);
+            background: var(--math-light);
+            color: var(--math-dark);
+            font-weight: 850;
+        }
+
+        .count-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--math-dark);
+            background: var(--math-light);
+            border: 1px solid var(--math-border);
+            padding: 3px 10px;
+            border-radius: 7px;
+        }
+
+        .settings-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .btn-launch {
+            width: 100%;
+            min-height: 48px;
+            border: none;
+            border-radius: 13px;
+            background: var(--math-color);
+            color: #fff;
+            font-size: 15.5px;
+            font-weight: 850;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(138, 107, 184, 0.28);
+            transition: all var(--transition-fast);
+        }
+
+        .btn-launch:hover {
+            background: var(--math-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-launch svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        /* --- 2. 測驗進行舞台 --- */
+        .quiz-stage {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .quiz-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hud-progress-wrap {
+            flex: 1;
+            min-width: 160px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hud-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+        }
+
+        .hud-track {
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .hud-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--math-color);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .hud-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hud-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            font-size: 12.5px;
+            font-weight: 850;
+            color: var(--color-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            box-shadow: var(--shadow-small);
+        }
+
+        .hud-pill svg { width: 14px !important; height: 14px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .hud-pill.combo { background: #fffbeb; border-color: #fde68a; color: #b45309; display: none; }
+        .hud-pill.combo.show { display: inline-flex; }
+        .hud-pill.danger { background: var(--danger-light); border-color: var(--danger-border); color: var(--danger-color); animation: pulseBadge 0.9s infinite; }
+
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .stage-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--math-border);
+            border-radius: var(--radius-large);
+            padding: 32px 28px;
+            box-shadow: var(--shadow-medium);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stage-card::before {
+            content: "";
+            position: absolute;
+            top: -55px;
+            right: -45px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(138, 107, 184, 0.055);
+            pointer-events: none;
+        }
+
+        .stage-q-topic {
+            display: inline-flex;
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 850;
+            background: var(--math-light);
+            border: 1px solid var(--math-border);
+            color: var(--math-dark);
+            width: fit-content;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-q-prompt {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text);
+            line-height: 1.75;
+            position: relative;
+            z-index: 1;
+            word-break: break-word;
+        }
+
+        .answer-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 20px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .math-ans-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 16.5px;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--color-text);
+            outline: none;
+        }
+
+        .math-ans-input:focus {
+            border-color: var(--math-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(138, 107, 184, 0.14);
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-tile {
+            background: var(--color-surface);
+            border: 1.5px solid var(--color-border);
+            border-radius: 14px;
+            padding: 15px 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            box-shadow: var(--shadow-small);
+            transition: all var(--transition-fast);
+        }
+
+        .option-tile:hover:not(:disabled) {
+            border-color: var(--math-color);
+            background: #faf7fe;
+            transform: translateY(-2px);
+        }
+
+        .option-tile.correct { border-color: var(--success-color) !important; background: var(--success-light) !important; }
+        .option-tile.wrong { border-color: var(--danger-color) !important; background: var(--danger-light) !important; }
+
+        .option-text { font-size: 15.5px; font-weight: 750; color: var(--color-text); line-height: 1.45; }
+        .option-key {
+            width: 24px; height: 24px; border-radius: 6px; background: #f1f5f9; border: 1px solid #e2e8f0;
+            font-size: 11px; font-weight: 850; color: var(--color-text-muted);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .option-tile.correct .option-key { background: var(--success-color); color: #fff; border-color: var(--success-color); }
+        .option-tile.wrong .option-key { background: var(--danger-color); color: #fff; border-color: var(--danger-color); }
+
+        .feedback-box {
+            display: none;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+        .feedback-box.show { display: block; }
+        .feedback-box.ok { background: var(--success-light); border: 1px solid var(--success-border); color: #166534; }
+        .feedback-box.err { background: var(--danger-light); border: 1px solid var(--danger-border); color: #991b1b; }
+
+        .sol-box {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .sol-box.show { display: flex; }
+
+        .sol-step-row {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 10px 14px;
+        }
+
+        .stage-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sec {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 13.5px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-sec:hover { border-color: var(--color-text); color: var(--color-text); }
+        .btn-sec svg { width: 16px !important; height: 16px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; flex-shrink: 0; }
+
+        .btn-next {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            border-radius: 10px;
+            border: none;
+            background: var(--math-color);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-next:hover { background: var(--math-dark); }
+
+        /* --- 3. 結算儀表板 --- */
+        .result-view {
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .result-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--math-border);
+            border-radius: var(--radius-large);
+            padding: 34px 28px;
+            text-align: center;
+            box-shadow: var(--shadow-small);
+        }
+
+        .result-ring {
+            width: 98px;
+            height: 98px;
+            border-radius: 50%;
+            background: var(--math-light);
+            border: 4px solid var(--math-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 27px;
+            font-weight: 900;
+            color: var(--math-dark);
+        }
+
+        .result-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin: 22px 0;
+        }
+
+        .res-stat-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--math-border);
+            border-radius: 12px;
+            padding: 12px 10px;
+        }
+        .res-stat-box small { display: block; font-size: 11px; font-weight: 800; color: var(--color-text-muted); margin-bottom: 3px; }
+        .res-stat-box strong { font-size: 19px; font-weight: 900; color: var(--math-dark); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mistake-review-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-small);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .review-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .review-table th {
+            text-align: left;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+
+        .review-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .review-table tr:last-child td { border-bottom: none; }
+
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+            gap: 12px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- 自訂互動視窗 (Logic Modal) --- */
+        .logic-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .logic-modal-overlay.show { display: flex; }
+
+        .logic-modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--math-border);
+            border-radius: var(--radius-large);
+            padding: 30px 26px;
+            text-align: center;
+            box-shadow: var(--shadow-large);
+        }
+        .logic-modal-card h3 { margin: 0 0 8px; font-size: 19px; font-weight: 850; color: var(--color-text); }
+        .logic-modal-card p { margin: 0 0 22px; font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button { flex: 1; }
+
+        @media (max-width: 720px) {
+            .page-container { padding: 14px 14px 80px; }
+            .setup-hero-card, .config-card, .result-card { padding: 20px 18px; }
+            .settings-row, .option-grid { grid-template-columns: 1fr; }
+            .result-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="數學綜合測驗" data-back-url="index.html"></header>
+
+    <main class="page-container">
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在載入數學題庫與雲端錯題紀錄...</div>
+        </div>
+
+        <!-- 1. 設定大廳 -->
+        <section id="setup-view" style="display:none; flex-direction:column; gap:16px;">
+            <div class="setup-hero-card">
+                <div class="hero-inner">
+                    <span class="hero-pill">108 課綱跨單元演練場</span>
+                    <h1 class="hero-title">高中數學綜合測驗中心</h1>
+                    <p class="hero-desc">自由勾選課本章節或各年級題型庫混合組卷，支援數學等價判題、迷思診斷與錯題特訓。</p>
+                </div>
+
+                <button type="button" class="btn-cloud-mistakes" id="btn-cloud-mistakes" onclick="startCloudMistakesQuiz()">
+                    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <span id="cloud-mistakes-label">雲端錯題特訓 (0)</span>
+                </button>
+            </div>
+
+            <!-- 出題模式與範圍 -->
+            <div class="config-card">
+                <div class="config-head">
+                    <span class="config-label">組卷來源（可切換課本章節或題型總庫）</span>
+                    <span class="count-badge" id="pool-count-badge">已選 0 個範圍</span>
+                </div>
+
+                <div class="seg-bar">
+                    <button type="button" class="btn-seg active" id="src-chapters-btn" onclick="switchSourceMode('chapters')">依課本章節選題</button>
+                    <button type="button" class="btn-seg" id="src-generators-btn" onclick="switchSourceMode('generators')">依 108 課綱題型總庫直選</button>
+                </div>
+
+                <div class="scope-group-box" id="scope-list-box"></div>
+            </div>
+
+            <!-- 題數與限時 -->
+            <div class="config-card">
+                <div class="settings-row">
+                    <div>
+                        <span class="config-label" style="display:block; margin-bottom:6px;">測驗題數</span>
+                        <div class="seg-bar">
+                            <button type="button" class="btn-seg" onclick="setQuestionCount(5, this)">5 題</button>
+                            <button type="button" class="btn-seg active" onclick="setQuestionCount(10, this)">10 題</button>
+                            <button type="button" class="btn-seg" onclick="setQuestionCount(15, this)">15 題</button>
+                            <button type="button" class="btn-seg" onclick="setQuestionCount(20, this)">20 題</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="config-label" style="display:block; margin-bottom:6px;">每題限時</span>
+                        <div class="seg-bar">
+                            <button type="button" class="btn-seg active" onclick="setTimeLimit(0, this)">不限時</button>
+                            <button type="button" class="btn-seg" onclick="setTimeLimit(45, this)">45 秒</button>
+                            <button type="button" class="btn-seg" onclick="setTimeLimit(90, this)">90 秒</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-launch" onclick="startQuizSession()">
+                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>開始數學測驗</span>
+            </button>
+        </section>
+
+        <!-- 2. 測驗舞台 -->
+        <section id="quiz-stage" class="quiz-stage">
+            <div class="quiz-hud">
+                <div class="hud-progress-wrap">
+                    <div class="hud-labels">
+                        <span id="hud-progress-text">1 / 10</span>
+                        <span id="hud-score-text">0000 分</span>
+                    </div>
+                    <div class="hud-track"><div class="hud-bar" id="hud-bar"></div></div>
+                </div>
+
+                <div class="hud-badges">
+                    <span class="hud-pill combo" id="hud-combo">Combo ×2</span>
+                    <span class="hud-pill" id="hud-timer" style="display:none;">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span id="timer-text">45s</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="stage-card">
+                <span class="stage-q-topic" id="stage-q-topic">--</span>
+                <div class="stage-q-prompt" id="stage-q-prompt">--</div>
+            </div>
+
+            <div class="answer-card">
+                <div id="input-answer-area">
+                    <div class="input-row">
+                        <input type="text" id="quiz-input" class="math-ans-input" placeholder="輸入答案（如 3/4、sqrt(5)、2x-y=3）" autocomplete="off" spellcheck="false">
+                        <button type="button" class="btn-launch" id="btn-submit-ans" style="width:auto; min-height:46px; padding:0 24px;" onclick="submitInputAnswer()">送出核對</button>
+                    </div>
+                    <div id="quiz-keypad-root"></div>
+                </div>
+
+                <div id="choice-answer-area" class="option-grid" style="display:none;"></div>
+
+                <div id="quiz-feedback" class="feedback-box"></div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-sec" style="padding:6px 12px; font-size:12.5px;" onclick="toggleQuizHint()">第一步提示</button>
+                    <button type="button" class="btn-sec" style="padding:6px 12px; font-size:12.5px;" onclick="toggleQuizSol()">查看步驟詳解</button>
+                </div>
+
+                <div id="quiz-hint-box" class="feedback-box" style="background:#fffbeb; border-color:#fde68a; color:#92400e;"></div>
+                <div id="quiz-sol-box" class="sol-box"></div>
+            </div>
+
+            <div class="stage-footer">
+                <button type="button" class="btn-sec" onclick="openExitModal()">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    <span>結束測驗</span>
+                </button>
+                <button type="button" class="btn-next" id="btn-next-q" onclick="nextQuestion()">下一題</button>
+            </div>
+        </section>
+
+        <!-- 3. 結算儀表板 -->
+        <section id="result-view" class="result-view">
+            <div class="result-card">
+                <div class="result-ring" id="res-ring">0%</div>
+                <h2 id="res-title" style="margin:0 0 6px; font-size:23px; font-weight:850;">測驗完成</h2>
+                <p id="res-desc" style="margin:0; font-size:14px; color:var(--color-text-secondary);">--</p>
+
+                <div class="result-stats-grid">
+                    <div class="res-stat-box"><small>答對題數</small><strong id="res-correct">0 / 0</strong></div>
+                    <div class="res-stat-box"><small>總計得分</small><strong id="res-score">0</strong></div>
+                    <div class="res-stat-box"><small>最高連對</small><strong id="res-max-combo">0</strong></div>
+                    <div class="res-stat-box"><small>平均耗時</small><strong id="res-avg-time">0s</strong></div>
+                </div>
+
+                <div class="result-actions">
+                    <button type="button" class="btn-launch" id="btn-retry-mistakes" style="width:auto; min-height:42px; padding:0 20px; display:none;" onclick="startSessionMistakesRetry()">錯題訂正 (0 題)</button>
+                    <button type="button" class="btn-sec" onclick="startQuizSession()">再測一輪（新數字）</button>
+                    <button type="button" class="btn-sec" onclick="backToSetup()">返回測驗設定</button>
+                </div>
+            </div>
+
+            <div class="mistake-review-card" id="mistake-review-card" style="display:none;">
+                <h3 style="margin:0 0 12px; font-size:16px; font-weight:850;">錯題標準解答回顧</h3>
+                <div class="table-wrap">
+                    <table class="review-table">
+                        <thead>
+                            <tr>
+                                <th>單元分類</th>
+                                <th>題目內容</th>
+                                <th>您的作答</th>
+                                <th>標準答案</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mistake-review-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 自訂確認彈窗 -->
+    <div id="logic-modal-overlay" class="logic-modal-overlay">
+        <div class="logic-modal-card">
+            <h3 id="modal-title">提示</h3>
+            <p id="modal-desc"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-sec" id="modal-cancel" style="justify-content:center;">取消</button>
+                <button type="button" class="btn-launch" id="modal-confirm" style="min-height:40px; font-size:14px;">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="js/math-engine.js"></script>
+    <script src="js/math-problems.js"></script>
+    <script>
+        const state = {
+            isLoggedIn: false,
+            books: [],
+            chapters: [],
+            cloudMistakes: [],
+            mathProgress: {},
+
+            sourceMode: 'chapters', // 'chapters' | 'generators'
+            selectedChapterIds: new Set(),
+            selectedGenIds: new Set(['abs_eq', 'line_eq', 'poly_remainder']),
+            countWanted: 10,
+            timeLimit: 0,
+
+            queue: [],
+            idx: 0,
+            score: 0,
+            correctCount: 0,
+            combo: 0,
+            maxCombo: 0,
+            totalElapsedSec: 0,
+            questionStartedAt: 0,
+            sessionMistakes: [],
+            isCloudMistakeMode: false,
+
+            answered: false,
+            timer: null,
+            timeLeft: 0,
+            keypadController: null
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            try {
+                await window.MathEngine.loadKaTeX();
+                const auth = await window.LogicAuth.ready();
+                if (!auth.supabase) throw new Error('資料庫連線尚未就緒');
+                state.isLoggedIn = Boolean(auth.user);
+
+                const [booksRes, chapsRes, progress] = await Promise.all([
+                    auth.supabase
+                        .from('math_books')
+                        .select('*')
+                        .eq('is_published', true)
+                        .order('grade', { ascending: true })
+                        .order('sort_order', { ascending: true }),
+                    auth.supabase
+                        .from('math_chapters')
+                        .select('*')
+                        .eq('is_published', true)
+                        .order('chapter_number', { ascending: true }),
+                    state.isLoggedIn ? window.LogicDB.getProgress().catch(() => null) : Promise.resolve(null)
+                ]);
+
+                if (booksRes.error) throw booksRes.error;
+                if (chapsRes.error) throw chapsRes.error;
+
+                state.books = booksRes.data || [];
+                state.chapters = chapsRes.data || [];
+
+                if (progress) {
+                    state.mathProgress = (progress.math_progress && typeof progress.math_progress === 'object') ? progress.math_progress : {};
+                    state.cloudMistakes = Array.isArray(progress.math_mistakes) ? progress.math_mistakes : [];
+                }
+
+                updateCloudMistakesButton();
+
+                const urlChap = new URLSearchParams(window.location.search).get('chapter');
+                if (urlChap) {
+                    const matched = state.chapters.find(c => c.id === urlChap || c.code === urlChap);
+                    if (matched) state.selectedChapterIds.add(matched.id);
+                } else if (state.chapters.length > 0) {
+                    state.selectedChapterIds.add(state.chapters[0].id);
+                } else {
+                    state.sourceMode = 'generators';
+                }
+
+                syncSourceModeUI();
+                renderScopeBox();
+                bindEvents();
+
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('setup-view').style.display = 'flex';
+
+            } catch (err) {
+                console.error('數學測驗中心載入失敗:', err);
+                document.getElementById('loading-state').innerHTML =
+                    `<span style="color:var(--color-danger)">${MathEngine.escapeHtml(err.message || '載入失敗')}</span>`;
+            }
+        }
+
+        function updateCloudMistakesButton() {
+            const btn = document.getElementById('btn-cloud-mistakes');
+            if (state.cloudMistakes.length > 0) {
+                btn.classList.add('show');
+                document.getElementById('cloud-mistakes-label').textContent = `雲端錯題特訓 (${state.cloudMistakes.length})`;
+            } else {
+                btn.classList.remove('show');
+            }
+        }
+
+        function bindEvents() {
+            document.getElementById('quiz-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (state.answered) nextQuestion();
+                    else submitInputAnswer();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('quiz-stage').style.display !== 'flex') return;
+                const q = state.queue[state.idx];
+                if (!q) return;
+
+                if (q.options && !state.answered) {
+                    const map = { KeyA: 0, Digit1: 0, KeyB: 1, Digit2: 1, KeyC: 2, Digit3: 2, KeyD: 3, Digit4: 3 };
+                    const i = map[e.code];
+                    if (i !== undefined) {
+                        const tiles = document.querySelectorAll('#choice-answer-area .option-tile');
+                        if (tiles[i]) tiles[i].click();
+                    }
+                } else if (state.answered && e.key === 'Enter' && q.options) {
+                    nextQuestion();
+                }
+            });
+        }
+
+        function switchSourceMode(mode) {
+            state.sourceMode = mode;
+            syncSourceModeUI();
+            renderScopeBox();
+        }
+
+        function syncSourceModeUI() {
+            document.getElementById('src-chapters-btn').classList.toggle('active', state.sourceMode === 'chapters');
+            document.getElementById('src-generators-btn').classList.toggle('active', state.sourceMode === 'generators');
+        }
+
+        function renderScopeBox() {
+            const box = document.getElementById('scope-list-box');
+            const badge = document.getElementById('pool-count-badge');
+
+            if (state.sourceMode === 'chapters') {
+                if (state.chapters.length === 0) {
+                    box.innerHTML = `<div style="text-align:center; padding:24px; font-size:13px; color:var(--color-text-muted); font-weight:700;">目前尚無已上線課本章節，請點擊上方切換「依 108 課綱題型總庫直選」直接練習。</div>`;
+                    badge.textContent = '已選 0 章';
+                    return;
+                }
+
+                let html = '';
+                state.books.forEach(book => {
+                    const chaps = state.chapters.filter(c => c.book_id === book.id);
+                    if (chaps.length === 0) return;
+                    html += `
+                        <div>
+                            <div class="scope-group-head">
+                                <span class="scope-group-title">${MathEngine.escapeHtml(book.title)}</span>
+                                <button type="button" class="btn-mini-all" onclick="toggleBookAll('${book.id}')">全選本冊</button>
+                            </div>
+                            <div class="chips-grid">
+                                ${chaps.map(c => `
+                                    <button type="button" class="scope-chip ${state.selectedChapterIds.has(c.id) ? 'selected' : ''}" onclick="toggleChapter('${c.id}', this)">
+                                        ${MathEngine.escapeHtml(c.unit_name)} · ${MathEngine.escapeHtml(c.title)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                box.innerHTML = html;
+                badge.textContent = `已選 ${state.selectedChapterIds.size} 章`;
+            } else {
+                const allGens = window.MathProblems.listAll();
+                const gradeGroups = [
+                    { grade: 10, label: '高一必修（數學 1 & 2）' },
+                    { grade: 11, label: '高二（數A / 數B）' },
+                    { grade: 12, label: '高三選修（數甲 / 數乙）' }
+                ];
+
+                box.innerHTML = gradeGroups.map(g => {
+                    const list = allGens.filter(item => item.grade === g.grade);
+                    return `
+                        <div>
+                            <div class="scope-group-head">
+                                <span class="scope-group-title">${g.label}</span>
+                                <button type="button" class="btn-mini-all" onclick="toggleGradeGensAll(${g.grade})">全選此年級</button>
+                            </div>
+                            <div class="chips-grid">
+                                ${list.map(item => `
+                                    <button type="button" class="scope-chip ${state.selectedGenIds.has(item.id) ? 'selected' : ''}" onclick="toggleGen('${item.id}', this)">
+                                        ${MathEngine.escapeHtml(item.title)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                badge.textContent = `已選 ${state.selectedGenIds.size} 種題型`;
+            }
+        }
+
+        function toggleChapter(id, btn) {
+            if (state.selectedChapterIds.has(id)) state.selectedChapterIds.delete(id);
+            else state.selectedChapterIds.add(id);
+            btn.classList.toggle('selected', state.selectedChapterIds.has(id));
+            document.getElementById('pool-count-badge').textContent = `已選 ${state.selectedChapterIds.size} 章`;
+        }
+
+        function toggleBookAll(bookId) {
+            const ids = state.chapters.filter(c => c.book_id === bookId).map(c => c.id);
+            const allSel = ids.every(id => state.selectedChapterIds.has(id));
+            ids.forEach(id => allSel ? state.selectedChapterIds.delete(id) : state.selectedChapterIds.add(id));
+            renderScopeBox();
+        }
+
+        function toggleGen(id, btn) {
+            if (state.selectedGenIds.has(id)) state.selectedGenIds.delete(id);
+            else state.selectedGenIds.add(id);
+            btn.classList.toggle('selected', state.selectedGenIds.has(id));
+            document.getElementById('pool-count-badge').textContent = `已選 ${state.selectedGenIds.size} 種題型`;
+        }
+
+        function toggleGradeGensAll(grade) {
+            const ids = window.MathProblems.listAll().filter(g => g.grade === grade).map(g => g.id);
+            const allSel = ids.every(id => state.selectedGenIds.has(id));
+            ids.forEach(id => allSel ? state.selectedGenIds.delete(id) : state.selectedGenIds.add(id));
+            renderScopeBox();
+        }
+
+        function setQuestionCount(n, btn) {
+            state.countWanted = n;
+            btn.parentElement.querySelectorAll('.btn-seg').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function setTimeLimit(sec, btn) {
+            state.timeLimit = sec;
+            btn.parentElement.querySelectorAll('.btn-seg').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function showModal({ title, desc, showCancel = false, confirmText = '確定', onConfirm = null, onCancel = null }) {
+            const overlay = document.getElementById('logic-modal-overlay');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            const cancelBtn = document.getElementById('modal-cancel');
+            const confirmBtn = document.getElementById('modal-confirm');
+
+            cancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
+            confirmBtn.textContent = confirmText;
+
+            const close = () => {
+                overlay.classList.remove('show');
+                cancelBtn.onclick = null;
+                confirmBtn.onclick = null;
+            };
+            cancelBtn.onclick = () => { close(); if (onCancel) onCancel(); };
+            confirmBtn.onclick = () => { close(); if (onConfirm) onConfirm(); };
+            overlay.classList.add('show');
+        }
+
+        // =========================================================
+        // 題組產生與開始測驗
+        // =========================================================
+        function buildQuizQueue() {
+            const genIds = [];
+            const staticItems = [];
+
+            if (state.sourceMode === 'chapters') {
+                state.chapters.forEach(chap => {
+                    if (!state.selectedChapterIds.has(chap.id)) return;
+                    (chap.sections || []).forEach(sec => {
+                        (sec.practice_generators || []).forEach(g => {
+                            const id = typeof g === 'string' ? g : g.id;
+                            if (id) genIds.push({ id, chapter: chap, section: sec });
+                        });
+                        (sec.static_questions || []).forEach(q => {
+                            staticItems.push({ ...q, chapter: chap, section: sec });
+                        });
+                    });
+                    (chap.exam_bank || []).forEach(q => {
+                        staticItems.push({ ...q, chapter: chap, section: { id: 'exam', title: '單元精選' } });
+                    });
+                });
+            } else {
+                state.selectedGenIds.forEach(id => {
+                    genIds.push({ id, chapter: null, section: null });
+                });
+            }
+
+            if (genIds.length === 0 && staticItems.length === 0) return [];
+
+            const queue = [];
+            // 先納入靜態題（若有多於題數則抽樣）
+            const shuffledStatic = shuffle([...staticItems]);
+            const staticTake = Math.min(shuffledStatic.length, Math.max(2, Math.floor(state.countWanted * 0.4)));
+            for (let i = 0; i < (genIds.length === 0 ? Math.min(state.countWanted, shuffledStatic.length) : staticTake); i++) {
+                const sq = shuffledStatic[i];
+                queue.push({
+                    id: sq.id || `static_${i}`,
+                    topicLabel: sq.chapter ? `${sq.chapter.unit_name} · ${sq.chapter.title}` : (sq.topic || '精選試題'),
+                    prompt: sq.prompt,
+                    hint: sq.hint || '',
+                    solutionSteps: sq.solution_steps || [],
+                    answerSpec: sq.answerSpec || { mode: sq.options ? 'choice' : 'numeric', answer: sq.answer },
+                    options: sq.options || null,
+                    displayAnswerTex: sq.answer_tex || String(sq.answer || ''),
+                    chapter: sq.chapter,
+                    section: sq.section
+                });
+            }
+
+            // 以參數化生成器補齊剩餘題數
+            let guard = 0;
+            while (queue.length < state.countWanted && genIds.length > 0 && guard < 100) {
+                guard++;
+                const pickMeta = genIds[Math.floor(Math.random() * genIds.length)];
+                const g = window.MathProblems.generate(pickMeta.id);
+                if (g) {
+                    g.chapter = pickMeta.chapter;
+                    g.section = pickMeta.section;
+                    queue.push(g);
+                }
+            }
+
+            return shuffle(queue);
+        }
+
+        function startQuizSession() {
+            state.isCloudMistakeMode = false;
+            const qList = buildQuizQueue();
+            if (qList.length === 0) {
+                showModal({
+                    title: '尚未選擇測驗範圍',
+                    desc: '請至少勾選一個包含題型的章節或課綱題型。'
+                });
+                return;
+            }
+            launchQueue(qList);
+        }
+
+        function startCloudMistakesQuiz() {
+            if (state.cloudMistakes.length === 0) return;
+            state.isCloudMistakeMode = true;
+            const qList = [];
+            state.cloudMistakes.forEach((m, idx) => {
+                if (m.generator_id) {
+                    const g = window.MathProblems.generate(m.generator_id);
+                    if (g) {
+                        g.cloudMistakeRef = m;
+                        qList.push(g);
+                    }
+                }
+            });
+            if (qList.length === 0) {
+                showModal({ title: '無可重練題目', desc: '目前錯題紀錄無可重新生成的題型，請改用章節綜合測驗。' });
+                return;
+            }
+            launchQueue(shuffle(qList).slice(0, 15));
+        }
+
+        function startSessionMistakesRetry() {
+            if (state.sessionMistakes.length === 0) return;
+            const retryList = state.sessionMistakes.map(m => {
+                if (m.rawQ.id && !String(m.rawQ.id).startsWith('static')) {
+                    return window.MathProblems.generate(m.rawQ.id) || m.rawQ;
+                }
+                return m.rawQ;
+            });
+            launchQueue(shuffle(retryList));
+        }
+
+        function launchQueue(qList) {
+            clearInterval(state.timer);
+            state.queue = qList;
+            state.idx = 0;
+            state.score = 0;
+            state.correctCount = 0;
+            state.combo = 0;
+            state.maxCombo = 0;
+            state.totalElapsedSec = 0;
+            state.sessionMistakes = [];
+
+            document.getElementById('setup-view').style.display = 'none';
+            document.getElementById('result-view').style.display = 'none';
+            document.getElementById('quiz-stage').style.display = 'flex';
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            clearInterval(state.timer);
+            state.answered = false;
+
+            if (state.idx >= state.queue.length) {
+                showResults();
+                return;
+            }
+
+            const q = state.queue[state.idx];
+            state.questionStartedAt = Date.now();
+
+            document.getElementById('hud-progress-text').textContent = `${state.idx + 1} / ${state.queue.length}`;
+            document.getElementById('hud-score-text').textContent = `${state.score.toString().padStart(4, '0')} 分`;
+            document.getElementById('hud-bar').style.width = `${(state.idx / state.queue.length) * 100}%`;
+
+            const comboEl = document.getElementById('hud-combo');
+            comboEl.classList.toggle('show', state.combo >= 2);
+            comboEl.textContent = `Combo ×${state.combo}`;
+
+            document.getElementById('stage-q-topic').textContent = q.topicLabel || '綜合演練';
+            document.getElementById('stage-q-prompt').innerHTML = MathEngine.richTextToHtml(q.prompt);
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.className = 'feedback-box';
+            fb.innerHTML = '';
+
+            const hintBox = document.getElementById('quiz-hint-box');
+            hintBox.classList.remove('show');
+            hintBox.innerHTML = MathEngine.richTextToHtml(q.hint || '請觀察題目條件與對應公式。');
+
+            const solBox = document.getElementById('quiz-sol-box');
+            solBox.classList.remove('show');
+            solBox.innerHTML = (q.solutionSteps || []).map((st, i) => `
+                <div class="sol-step-row">
+                    <div style="font-size:12.5px; font-weight:800; color:#0b76d1;">${MathEngine.escapeHtml(st.title || `步驟 ${i + 1}`)}</div>
+                    ${st.tex ? `<div style="overflow-x:auto;">${MathEngine.renderTexString(st.tex, true)}</div>` : ''}
+                    ${st.note ? `<div style="font-size:12.5px; color:var(--color-text-secondary);">${MathEngine.richTextToHtml(st.note)}</div>` : ''}
+                </div>
+            `).join('') + `<div style="font-size:14px; font-weight:850; color:#166534;">標準答案：${MathEngine.renderTexString(q.displayAnswerTex, false)}</div>`;
+
+            document.getElementById('btn-next-q').style.display = 'none';
+
+            const inputArea = document.getElementById('input-answer-area');
+            const choiceArea = document.getElementById('choice-answer-area');
+
+            if (q.options && Array.isArray(q.options)) {
+                inputArea.style.display = 'none';
+                choiceArea.style.display = 'grid';
+                const keys = ['A', 'B', 'C', 'D'];
+                choiceArea.innerHTML = q.options.map((opt, i) => `
+                    <button type="button" class="option-tile" data-val="${MathEngine.escapeHtml(opt.value ?? i)}" onclick="submitChoiceAnswer(this)">
+                        <span class="option-text">${MathEngine.richTextToHtml(opt.label || opt)}</span>
+                        <span class="option-key">${keys[i] || ''}</span>
+                    </button>
+                `).join('');
+            } else {
+                choiceArea.style.display = 'none';
+                inputArea.style.display = 'block';
+                const inp = document.getElementById('quiz-input');
+                inp.value = '';
+                inp.disabled = false;
+                document.getElementById('btn-submit-ans').disabled = false;
+                if (!state.keypadController) {
+                    state.keypadController = MathEngine.attachKeypad(inp, document.getElementById('quiz-keypad-root'));
+                } else {
+                    state.keypadController.updatePreview();
+                }
+                setTimeout(() => inp.focus(), 50);
+            }
+
+            const timerPill = document.getElementById('hud-timer');
+            timerPill.classList.remove('danger');
+            if (state.timeLimit > 0) {
+                timerPill.style.display = 'inline-flex';
+                state.timeLeft = state.timeLimit;
+                document.getElementById('timer-text').textContent = `${state.timeLeft}s`;
+                startTimer();
+            } else {
+                timerPill.style.display = 'none';
+                state.timeLeft = 0;
+            }
+        }
+
+        function startTimer() {
+            clearInterval(state.timer);
+            const pill = document.getElementById('hud-timer');
+            const txt = document.getElementById('timer-text');
+
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                txt.textContent = `${state.timeLeft}s`;
+                if (state.timeLeft <= 3) pill.classList.add('danger');
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timer);
+                    finalizeAnswer(false, '（逾時）', null, '作答時間已到。');
+                }
+            }, 1000);
+        }
+
+        function submitInputAnswer() {
+            if (state.answered) return;
+            const q = state.queue[state.idx];
+            const raw = document.getElementById('quiz-input').value.trim();
+            const res = window.MathProblems.evaluate(q, raw);
+
+            if (!res.correct && !raw) {
+                const fb = document.getElementById('quiz-feedback');
+                fb.className = 'feedback-box show err';
+                fb.innerHTML = '請先輸入答案後再送出核對。';
+                return;
+            }
+
+            document.getElementById('quiz-input').disabled = true;
+            document.getElementById('btn-submit-ans').disabled = true;
+            finalizeAnswer(res.correct, raw, null, res.partialHint);
+        }
+
+        function submitChoiceAnswer(btn) {
+            if (state.answered) return;
+            const q = state.queue[state.idx];
+            const val = btn.dataset.val;
+            const res = window.MathProblems.evaluate(q, val);
+
+            document.querySelectorAll('#choice-answer-area .option-tile').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.val === String(q.answerSpec.answer)) b.classList.add('correct');
+            });
+            if (!res.correct) btn.classList.add('wrong');
+
+            finalizeAnswer(res.correct, btn.querySelector('.option-text').textContent.trim(), btn, res.partialHint);
+        }
+
+        function finalizeAnswer(isCorrect, userRaw, clickedBtn, hintMsg) {
+            if (state.answered) return;
+            state.answered = true;
+            clearInterval(state.timer);
+
+            const q = state.queue[state.idx];
+            const elapsed = Math.min(state.timeLimit || 120, (Date.now() - state.questionStartedAt) / 1000);
+            state.totalElapsedSec += elapsed;
+
+            const fb = document.getElementById('quiz-feedback');
+
+            if (isCorrect) {
+                state.correctCount++;
+                const speedBonus = state.timeLimit > 0 ? Math.round((state.timeLeft / state.timeLimit) * 300) : 0;
+                state.score += 500 + speedBonus + state.combo * 50;
+                state.combo++;
+                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+                fb.className = 'feedback-box show ok';
+                fb.innerHTML = `<strong>答對了！</strong>標準答案：${MathEngine.renderTexString(q.displayAnswerTex, false)}`;
+
+                // 若在雲端錯題特訓中答對，從雲端錯題庫移除此題型
+                if (state.isCloudMistakeMode && q.cloudMistakeRef && state.isLoggedIn) {
+                    state.cloudMistakes = state.cloudMistakes.filter(m => m.generator_id !== q.cloudMistakeRef.generator_id);
+                    syncMistakesToCloud();
+                }
+            } else {
+                state.combo = 0;
+                fb.className = 'feedback-box show err';
+                fb.innerHTML = `<strong>答錯了！</strong>${MathEngine.escapeHtml(hintMsg || '請展開下方「查看步驟詳解」比對算式。')}<br>標準答案：${MathEngine.renderTexString(q.displayAnswerTex, false)}`;
+
+                state.sessionMistakes.push({ rawQ: q, userAnswer: userRaw });
+                document.getElementById('quiz-sol-box').classList.add('show');
+
+                if (state.isLoggedIn && q.id && !String(q.id).startsWith('static')) {
+                    const entry = {
+                        chapter_id: q.chapter?.id || null,
+                        chapter_title: q.chapter?.title || q.topicLabel || '綜合測驗',
+                        section_id: q.section?.id || 'quiz',
+                        section_title: q.section?.title || '',
+                        generator_id: q.id,
+                        prompt: q.prompt,
+                        user_answer: userRaw,
+                        correct_tex: q.displayAnswerTex,
+                        created_at: new Date().toISOString()
+                    };
+                    state.cloudMistakes = [
+                        entry,
+                        ...state.cloudMistakes.filter(m => m.generator_id !== entry.generator_id)
+                    ].slice(0, 50);
+                    syncMistakesToCloud();
+                }
+            }
+
+            document.getElementById('hud-score-text').textContent = `${state.score.toString().padStart(4, '0')} 分`;
+            const comboEl = document.getElementById('hud-combo');
+            comboEl.classList.toggle('show', state.combo >= 2);
+            comboEl.textContent = `Combo ×${state.combo}`;
+
+            const nextBtn = document.getElementById('btn-next-q');
+            nextBtn.textContent = (state.idx >= state.queue.length - 1) ? '查看測驗結算' : '下一題';
+            nextBtn.style.display = 'inline-flex';
+        }
+
+        async function syncMistakesToCloud() {
+            if (!state.isLoggedIn || !window.LogicDB) return;
+            try {
+                await window.LogicDB.updateProgress({ math_mistakes: state.cloudMistakes });
+                updateCloudMistakesButton();
+            } catch (e) {}
+        }
+
+        function toggleQuizHint() { document.getElementById('quiz-hint-box').classList.toggle('show'); }
+        function toggleQuizSol() { document.getElementById('quiz-sol-box').classList.toggle('show'); }
+
+        function nextQuestion() {
+            state.idx++;
+            renderQuestion();
+        }
+
+        function openExitModal() {
+            clearInterval(state.timer);
+            showModal({
+                title: '確認結束測驗',
+                desc: '確定要提前結束本次數學測驗並結算目前成績嗎？',
+                showCancel: true,
+                confirmText: '結束並結算',
+                onConfirm: showResults,
+                onCancel: () => {
+                    if (!state.answered && state.timeLimit > 0 && state.timeLeft > 0) startTimer();
+                }
+            });
+        }
+
+        function showResults() {
+            clearInterval(state.timer);
+            document.getElementById('quiz-stage').style.display = 'none';
+            document.getElementById('result-view').style.display = 'flex';
+
+            const answeredCount = Math.max(1, state.answered ? state.idx + 1 : state.idx);
+            const pct = Math.round((state.correctCount / answeredCount) * 100);
+            const avg = (state.totalElapsedSec / answeredCount).toFixed(1);
+
+            document.getElementById('res-ring').textContent = `${pct}%`;
+            document.getElementById('res-title').textContent = pct === 100 ? '滿分通關！' : (pct >= 80 ? '表現優秀' : '測驗完成');
+            document.getElementById('res-desc').textContent = state.sessionMistakes.length === 0
+                ? '本輪所有數學題型皆完全掌握！'
+                : `本次共有 ${state.sessionMistakes.length} 題待複習，可立即點擊下方錯題訂正練習新題。`;
+
+            document.getElementById('res-correct').textContent = `${state.correctCount} / ${answeredCount}`;
+            document.getElementById('res-score').textContent = state.score;
+            document.getElementById('res-max-combo').textContent = state.maxCombo;
+            document.getElementById('res-avg-time').textContent = `${avg}s`;
+
+            const retryBtn = document.getElementById('btn-retry-mistakes');
+            const reviewCard = document.getElementById('mistake-review-card');
+
+            if (state.sessionMistakes.length > 0) {
+                retryBtn.style.display = 'inline-flex';
+                retryBtn.textContent = `錯題訂正 (${state.sessionMistakes.length} 題)`;
+                reviewCard.style.display = 'block';
+
+                document.getElementById('mistake-review-body').innerHTML = state.sessionMistakes.map(m => `
+                    <tr>
+                        <td>${MathEngine.escapeHtml(m.rawQ.topicLabel || '數學')}</td>
+                        <td style="min-width:240px;">${MathEngine.richTextToHtml(m.rawQ.prompt)}</td>
+                        <td style="color:#991b1b; font-weight:750;">${MathEngine.escapeHtml(m.userAnswer)}</td>
+                        <td style="color:#166534; font-weight:800;">${MathEngine.renderTexString(m.rawQ.displayAnswerTex, false)}</td>
+                    </tr>
+                `).join('');
+            } else {
+                retryBtn.style.display = 'none';
+                reviewCard.style.display = 'none';
+            }
+        }
+
+        function backToSetup() {
+            clearInterval(state.timer);
+            document.getElementById('quiz-stage').style.display = 'none';
+            document.getElementById('result-view').style.display = 'none';
+            document.getElementById('setup-view').style.display = 'flex';
+        }
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+    </script>
+</body>
+</html>

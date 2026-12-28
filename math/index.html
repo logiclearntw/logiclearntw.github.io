@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="樂知學高中數學 108 課綱互動教科書，涵蓋高一必修、高二數A/數B、高三數甲/數乙完整章節、動態證明與無限題庫演練。">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.json">
+    <title>高中數學 108 課綱｜樂知學</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components/header.css">
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <style>
+        /* =========================================================
+           樂知學 - 高中數學 108 課綱大廳 (math/index.html)
+           ========================================================= */
+
+        :root {
+            --math-color: #8a6bb8;
+            --math-dark: #6b4d9a;
+            --math-light: #f4f0fa;
+            --math-border: #ddd1ef;
+
+            --success-color: #2e9b62;
+            --success-light: #eaf8f0;
+            --success-border: #bbf7d0;
+        }
+
+        .page-container {
+            max-width: var(--content-width);
+            margin: 0 auto;
+            padding: 24px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* --- 1. Hero 概覽卡 (簽到卡 DNA) --- */
+        .math-hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--math-border);
+            border-radius: var(--radius-large);
+            padding: 32px 34px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .math-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -65px;
+            right: -48px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(138, 107, 184, 0.06);
+            pointer-events: none;
+        }
+
+        .math-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -85px;
+            left: -55px;
+            width: 205px;
+            height: 205px;
+            border-radius: 50%;
+            background: rgba(138, 107, 184, 0.035);
+            pointer-events: none;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 1;
+            max-width: 580px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hero-pill-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 11px;
+            border-radius: 999px;
+            background: var(--math-light);
+            color: var(--math-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        .cloud-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--math-border);
+            color: var(--color-text-secondary);
+            font-size: 11.5px;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .cloud-status-pill.logged-in {
+            background: var(--success-light);
+            border-color: var(--success-border);
+            color: #166534;
+        }
+
+        .hero-left h1 {
+            margin: 2px 0 4px;
+            font-size: 27px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-left p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.65;
+        }
+
+        .hero-right-col {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 14px;
+        }
+
+        .hero-stats-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--math-border);
+            border-radius: 13px;
+            padding: 11px 16px;
+            min-width: 96px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--math-dark);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+
+        .hero-actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-math {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border-radius: 11px;
+            font-size: 13.5px;
+            font-weight: 800;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .btn-math svg {
+            width: 17px !important;
+            height: 17px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .btn-math-primary {
+            background: var(--math-color);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(138, 107, 184, 0.25);
+        }
+
+        .btn-math-primary:hover {
+            background: var(--math-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(138, 107, 184, 0.34);
+        }
+
+        .btn-math-outline {
+            background: #fff;
+            color: var(--color-text);
+            border-color: var(--color-border);
+        }
+
+        .btn-math-outline:hover {
+            border-color: var(--math-color);
+            color: var(--math-dark);
+            background: var(--math-light);
+        }
+
+        /* --- 2. 軌道切換與搜尋工具列 --- */
+        .toolbar-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 12px 16px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .track-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .track-tabs::-webkit-scrollbar { display: none; }
+
+        .btn-track-tab {
+            border: none;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-track-tab:hover { color: var(--color-text); }
+
+        .btn-track-tab.active {
+            background: #fff;
+            color: var(--math-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .search-box {
+            position: relative;
+            width: min(100%, 280px);
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 13px;
+            width: 16px !important;
+            height: 16px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2.2px;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 38px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .search-input:focus {
+            border-color: var(--math-color);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(138, 107, 184, 0.14);
+        }
+
+        /* --- 3. 冊別群組與章節卡片 --- */
+        .books-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .book-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .book-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .book-heading-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .book-accent {
+            width: 4px;
+            height: 44px;
+            border-radius: 999px;
+            background: var(--math-color);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .book-accent.grade-11 { background: #0b76d1; }
+        .book-accent.grade-12 { background: #4f9b72; }
+
+        .book-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.3;
+        }
+
+        .book-desc {
+            margin: 3px 0 0;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .book-badge {
+            padding: 4px 11px;
+            border-radius: 8px;
+            background: var(--math-light);
+            border: 1px solid var(--math-border);
+            color: var(--math-dark);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .chapters-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .chapter-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-large);
+            padding: 24px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .chapter-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--math-border);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .chap-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chap-unit-pill {
+            font-size: 11.5px;
+            font-weight: 850;
+            padding: 3px 9px;
+            border-radius: 7px;
+            background: var(--math-light);
+            color: var(--math-dark);
+        }
+
+        .chap-tracks-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .track-mini-tag {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+        }
+
+        .track-mini-tag.t-a { background: #eaf5ff; color: #0b76d1; }
+        .track-mini-tag.t-b { background: #fdf6ec; color: #9c6c2d; }
+        .track-mini-tag.t-jia { background: #eef8f2; color: #357a55; }
+        .track-mini-tag.t-yi { background: #fef2f2; color: #b54f43; }
+
+        .chap-title {
+            margin: 0 0 5px;
+            font-size: 19px;
+            font-weight: 850;
+            color: var(--color-text);
+            line-height: 1.35;
+        }
+
+        .chap-summary {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.55;
+        }
+
+        .sections-pills-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding-top: 4px;
+        }
+
+        .sec-pill-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+        }
+
+        .sec-pill-link:hover {
+            border-color: var(--math-color);
+            background: var(--math-light);
+            color: var(--math-dark);
+        }
+
+        .sec-pill-link.done {
+            border-color: var(--success-border);
+            background: var(--success-light);
+            color: #166534;
+        }
+
+        .sec-pill-link svg {
+            width: 13px !important;
+            height: 13px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5px;
+            flex-shrink: 0;
+        }
+
+        .chap-footer {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .chap-progress-wrap {
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .chap-progress-text {
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-muted);
+        }
+
+        .chap-progress-track {
+            height: 6px;
+            background: #e9eef4;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .chap-progress-bar {
+            height: 100%;
+            background: var(--math-color);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .empty-book-box {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 20px 22px;
+            font-size: 13.5px;
+            font-weight: 650;
+            color: var(--color-text-muted);
+        }
+
+        .status-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+            gap: 12px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .empty-search-state {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffffff 0%, #f6f3fc 100%);
+            border: 1px solid var(--math-border);
+            border-radius: var(--radius-large);
+            padding: 60px 24px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .empty-search-state h3 { margin: 0; font-size: 18px; font-weight: 850; color: var(--color-text); }
+        .empty-search-state p { margin: 0; font-size: 13.5px; color: var(--color-text-secondary); }
+
+        @media (max-width: 860px) {
+            .chapters-grid { grid-template-columns: 1fr; }
+            .hero-right-col { align-items: flex-start; width: 100%; }
+        }
+
+        @media (max-width: 650px) {
+            .page-container { padding: 14px 14px 80px; }
+            .math-hero-card { padding: 24px 20px; }
+            .hero-left h1 { font-size: 22px; }
+            .search-box { width: 100%; }
+            .chapter-card { padding: 18px; }
+            .hero-stat-box { flex: 1; min-width: 0; padding: 10px 8px; }
+            .stat-num { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header" data-subtitle="高中數學 108 課綱" data-back-url="../index.html"></header>
+
+    <main class="page-container">
+        <!-- 1. Hero 概覽與統計 -->
+        <section class="math-hero-card">
+            <div class="hero-left">
+                <div class="hero-pill-row">
+                    <span class="hero-pill">108 課綱高中數學互動教科書</span>
+                    <a href="../auth/login.html" class="cloud-status-pill" id="cloud-status-pill">訪客瀏覽模式（登入可同步進度）</a>
+                </div>
+                <h1>從直覺圖解到推導演練</h1>
+                <p>依照高一必修、高二數A／數B、高三數甲／數乙完整課綱編排，結合 2D/3D 動態連動、步驟式證明與無限參數化類題演練。</p>
+            </div>
+
+            <div class="hero-right-col">
+                <div class="hero-stats-row">
+                    <div class="hero-stat-box">
+                        <div class="stat-num" id="stat-chapters">0</div>
+                        <div class="stat-label">已上線章節</div>
+                    </div>
+                    <div class="hero-stat-box">
+                        <div class="stat-num" id="stat-completed">0</div>
+                        <div class="stat-label">已精熟小節</div>
+                    </div>
+                    <div class="hero-stat-box">
+                        <div class="stat-num" id="stat-mistakes">0</div>
+                        <div class="stat-label">待複習錯題</div>
+                    </div>
+                </div>
+
+                <div class="hero-actions-row">
+                    <a href="lab.html" class="btn-math btn-math-outline">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 15c4-7 7-7 10 0s5 4 8-3"></path></svg>
+                        <span>自由數學實驗室</span>
+                    </a>
+                    <a href="quiz.html" class="btn-math btn-math-primary">
+                        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span>跨章節綜合測驗</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 軌道切換與關鍵字檢索 -->
+        <div class="toolbar-card">
+            <div class="track-tabs" role="tablist" aria-label="數學課綱軌道篩選">
+                <button type="button" class="btn-track-tab active" data-track="all" onclick="setTrackFilter('all')">全部課綱</button>
+                <button type="button" class="btn-track-tab" data-track="required" onclick="setTrackFilter('required')">高一必修</button>
+                <button type="button" class="btn-track-tab" data-track="math_a" onclick="setTrackFilter('math_a')">高二數A</button>
+                <button type="button" class="btn-track-tab" data-track="math_b" onclick="setTrackFilter('math_b')">高二數B</button>
+                <button type="button" class="btn-track-tab" data-track="math_jia" onclick="setTrackFilter('math_jia')">高三數甲</button>
+                <button type="button" class="btn-track-tab" data-track="math_yi" onclick="setTrackFilter('math_yi')">高三數乙</button>
+            </div>
+
+            <div class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="math-search" class="search-input" placeholder="搜尋章節、小節或公式關鍵字..." autocomplete="off">
+            </div>
+        </div>
+
+        <!-- 載入中 -->
+        <div id="loading-state" class="status-state">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <div>正在載入 108 課綱高中數學資料庫...</div>
+        </div>
+
+        <!-- 查無搜尋結果 -->
+        <div id="empty-search-state" class="empty-search-state">
+            <h3>查無符合條件的數學章節</h3>
+            <p>請嘗試更換搜尋關鍵字，或切換回「全部課綱」瀏覽所有冊別。</p>
+        </div>
+
+        <!-- 3. 冊別與章節目錄區 -->
+        <div class="books-stack" id="books-stack" style="display: none;"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-config.js"></script>
+    <script src="../js/components.js"></script>
+    <script>
+        const TRACK_META = {
+            required: { label: '必修', cls: '' },
+            math_a: { label: '數A', cls: 't-a' },
+            math_b: { label: '數B', cls: 't-b' },
+            math_jia: { label: '數甲', cls: 't-jia' },
+            math_yi: { label: '數乙', cls: 't-yi' }
+        };
+
+        const ICON_CHECK = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        const ICON_ARROW = `<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+
+        const state = {
+            books: [],
+            chapters: [],
+            mathProgress: {},
+            mathMistakes: [],
+            trackFilter: 'all',
+            searchQuery: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            const urlTrack = new URLSearchParams(window.location.search).get('track');
+            const savedTrack = localStorage.getItem('setting_math_track');
+            if (urlTrack && ['all', 'required', 'math_a', 'math_b', 'math_jia', 'math_yi'].includes(urlTrack)) {
+                state.trackFilter = urlTrack;
+            } else if (savedTrack && ['all', 'required', 'math_a', 'math_b', 'math_jia', 'math_yi'].includes(savedTrack)) {
+                state.trackFilter = savedTrack;
+            }
+
+            syncTrackTabUI();
+
+            document.getElementById('math-search').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                renderCatalog();
+            });
+
+            try {
+                const auth = await window.LogicAuth.ready();
+                if (!auth.supabase) throw new Error('資料庫連線尚未就緒');
+
+                const statusPill = document.getElementById('cloud-status-pill');
+                if (auth.user) {
+                    statusPill.textContent = '雲端學習進度同步中';
+                    statusPill.classList.add('logged-in');
+                    statusPill.href = '../profile.html';
+                }
+
+                const [booksRes, chaptersRes, progressData] = await Promise.all([
+                    auth.supabase
+                        .from('math_books')
+                        .select('*')
+                        .eq('is_published', true)
+                        .order('grade', { ascending: true })
+                        .order('sort_order', { ascending: true }),
+                    auth.supabase
+                        .from('math_chapters')
+                        .select('id, code, book_id, chapter_number, unit_name, title, summary, tracks, sections')
+                        .eq('is_published', true)
+                        .order('chapter_number', { ascending: true }),
+                    auth.user ? window.LogicDB.getProgress().catch(() => null) : Promise.resolve(null)
+                ]);
+
+                if (booksRes.error) throw booksRes.error;
+                if (chaptersRes.error) throw chaptersRes.error;
+
+                state.books = booksRes.data || [];
+                state.chapters = chaptersRes.data || [];
+
+                if (progressData) {
+                    state.mathProgress = (progressData.math_progress && typeof progressData.math_progress === 'object')
+                        ? progressData.math_progress
+                        : {};
+                    state.mathMistakes = Array.isArray(progressData.math_mistakes) ? progressData.math_mistakes : [];
+                }
+
+                updateHeroStats();
+                document.getElementById('loading-state').style.display = 'none';
+                document.getElementById('books-stack').style.display = 'flex';
+                renderCatalog();
+
+            } catch (err) {
+                console.error('載入高中數學課綱失敗:', err);
+                document.getElementById('loading-state').innerHTML =
+                    `<span style="color:var(--color-danger)">${escapeHtml(err.message || '資料庫連線失敗。')}</span>`;
+            }
+        }
+
+        function updateHeroStats() {
+            let completedCount = 0;
+            Object.values(state.mathProgress).forEach(item => {
+                if (item && Array.isArray(item.completed_sections)) {
+                    completedCount += item.completed_sections.length;
+                }
+            });
+
+            document.getElementById('stat-chapters').textContent = state.chapters.length;
+            document.getElementById('stat-completed').textContent = completedCount;
+            document.getElementById('stat-mistakes').textContent = state.mathMistakes.length;
+        }
+
+        function setTrackFilter(track) {
+            state.trackFilter = track;
+            try { localStorage.setItem('setting_math_track', track); } catch (e) {}
+            syncTrackTabUI();
+            renderCatalog();
+        }
+
+        function syncTrackTabUI() {
+            document.querySelectorAll('.btn-track-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.track === state.trackFilter);
+            });
+        }
+
+        function chapterMatchesFilter(chap, book) {
+            if (state.trackFilter !== 'all') {
+                const tracks = Array.isArray(chap.tracks) ? chap.tracks : [book.track];
+                if (book.track !== state.trackFilter && !tracks.includes(state.trackFilter)) {
+                    return false;
+                }
+            }
+            if (state.searchQuery) {
+                const sectionsText = (Array.isArray(chap.sections) ? chap.sections : [])
+                    .map(s => `${s.id || ''} ${s.title || ''}`)
+                    .join(' ');
+                const hay = `${book.title} ${chap.unit_name} ${chap.title} ${chap.summary || ''} ${sectionsText}`.toLowerCase();
+                if (!hay.includes(state.searchQuery)) return false;
+            }
+            return true;
+        }
+
+        function renderCatalog() {
+            const stack = document.getElementById('books-stack');
+            const emptySearch = document.getElementById('empty-search-state');
+            stack.innerHTML = '';
+
+            let visibleBookCount = 0;
+
+            state.books.forEach(book => {
+                const bookMatchesTrack = state.trackFilter === 'all' || book.track === state.trackFilter;
+                const bookChapters = state.chapters.filter(c => c.book_id === book.id);
+                const matchedChapters = bookChapters.filter(c => chapterMatchesFilter(c, book));
+
+                // 若搜尋中且該冊沒有任何符合的章節則隱藏該冊；若未搜尋且符合軌道條件，空冊也顯示「建置中」以完整呈現 10 冊課綱藍圖
+                if (state.searchQuery && matchedChapters.length === 0) return;
+                if (!bookMatchesTrack && matchedChapters.length === 0) return;
+
+                visibleBookCount++;
+
+                const secEl = document.createElement('section');
+                secEl.className = 'book-section';
+
+                const accentCls = book.grade === 11 ? 'grade-11' : (book.grade === 12 ? 'grade-12' : '');
+                const trackTag = TRACK_META[book.track]?.label || '數學';
+
+                let bodyHtml = '';
+                if (matchedChapters.length === 0) {
+                    bodyHtml = `<div class="empty-book-box">本冊（${escapeHtml(book.title)}）章節內容正在逐章建置中，已上線章節會即時同步顯示於此。</div>`;
+                } else {
+                    bodyHtml = `<div class="chapters-grid">` + matchedChapters.map(chap => renderChapterCard(chap)).join('') + `</div>`;
+                }
+
+                secEl.innerHTML = `
+                    <div class="book-header">
+                        <div class="book-heading-left">
+                            <span class="book-accent ${accentCls}" aria-hidden="true"></span>
+                            <div>
+                                <h2 class="book-title">${escapeHtml(book.title)}</h2>
+                                <p class="book-desc">${escapeHtml(book.description || '')}</p>
+                            </div>
+                        </div>
+                        <span class="book-badge">${escapeHtml(trackTag)} · ${matchedChapters.length} 章</span>
+                    </div>
+                    ${bodyHtml}
+                `;
+
+                stack.appendChild(secEl);
+            });
+
+            emptySearch.style.display = visibleBookCount === 0 ? 'flex' : 'none';
+        }
+
+        function renderChapterCard(chap) {
+            const sections = Array.isArray(chap.sections) ? chap.sections : [];
+            const prog = state.mathProgress[chap.id] || {};
+            const completedSet = new Set(Array.isArray(prog.completed_sections) ? prog.completed_sections : []);
+            const totalSecs = sections.length;
+            const doneSecs = sections.filter(s => completedSet.has(s.id)).length;
+            const pct = totalSecs > 0 ? Math.round((doneSecs / totalSecs) * 100) : 0;
+
+            const trackTagsHtml = (Array.isArray(chap.tracks) ? chap.tracks : []).map(t => {
+                const m = TRACK_META[t] || { label: t, cls: '' };
+                return `<span class="track-mini-tag ${m.cls}">${escapeHtml(m.label)}</span>`;
+            }).join('');
+
+            const secPillsHtml = sections.map(s => {
+                const isDone = completedSet.has(s.id);
+                const url = `lesson.html?chapter=${encodeURIComponent(chap.id)}&sec=${encodeURIComponent(s.id)}`;
+                return `
+                    <a href="${url}" class="sec-pill-link ${isDone ? 'done' : ''}">
+                        ${isDone ? ICON_CHECK : ''}
+                        <span>${escapeHtml(s.title || s.id)}</span>
+                    </a>
+                `;
+            }).join('');
+
+            const firstUrl = `lesson.html?chapter=${encodeURIComponent(chap.id)}${prog.last_section ? `&sec=${encodeURIComponent(prog.last_section)}` : ''}`;
+
+            return `
+                <article class="chapter-card">
+                    <div class="chap-top">
+                        <span class="chap-unit-pill">${escapeHtml(chap.unit_name)}</span>
+                        <div class="chap-tracks-row">${trackTagsHtml}</div>
+                    </div>
+
+                    <div>
+                        <h3 class="chap-title">${escapeHtml(chap.title)}</h3>
+                        <p class="chap-summary">${escapeHtml(chap.summary || '')}</p>
+                    </div>
+
+                    ${sections.length > 0 ? `<div class="sections-pills-wrap">${secPillsHtml}</div>` : ''}
+
+                    <div class="chap-footer">
+                        <div class="chap-progress-wrap">
+                            <span class="chap-progress-text">熟練進度：${doneSecs} / ${totalSecs} 節（${pct}%）</span>
+                            <div class="chap-progress-track">
+                                <div class="chap-progress-bar" style="width: ${pct}%;"></div>
+                            </div>
+                        </div>
+
+                        <a href="${firstUrl}" class="btn-math btn-math-primary" style="padding: 8px 16px;">
+                            <span>${prog.last_section ? '繼續學習' : '開始上課'}</span>
+                            ${ICON_ARROW}
+                        </a>
+                    </div>
+                </article>
+            `;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
