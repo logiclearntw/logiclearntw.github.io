@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="管理您的國文個人化書架與課文教材，支援多書架切換與多元學習模組。">
+    <meta name="description" content="管理您的國文個人化書架與課文教材，支援多書架切換、自訂排序與多元學習模組。">
     <meta name="theme-color" content="#0b76d1">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 國文教材與書架 (100% 純雲端資料庫版)
+           樂知學 - 國文教材與書架 (支援官方排序 + 學員自訂排序)
            ========================================================= */
 
         :root {
@@ -74,6 +74,8 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .shelf-nav-title {
@@ -85,6 +87,39 @@
             gap: 8px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
+        }
+
+        .shelf-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sort-mode-seg {
+            display: none;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 9px;
+            gap: 2px;
+        }
+        .sort-mode-seg.show { display: inline-flex; }
+
+        .btn-sort-mode {
+            border: none;
+            background: transparent;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        .btn-sort-mode.active {
+            background: #fff;
+            color: var(--subject-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         }
 
         .shelf-tabs-wrapper {
@@ -131,6 +166,31 @@
             background: var(--subject-light);
         }
         .shelf-tab.add-tab:hover { background: #fee2e2; }
+
+        .btn-tab-move {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            cursor: pointer;
+        }
+        .shelf-tab.active .btn-tab-move {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+        }
+        .btn-tab-move svg {
+            width: 12px !important;
+            height: 12px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5px;
+        }
 
         /* --- 教材群組與網格 --- */
         .materials-container { padding-bottom: 140px; }
@@ -251,7 +311,7 @@
 
         .manage-card-actions {
             display: none; position: absolute; top: -10px; right: -8px;
-            align-items: center; gap: 6px; z-index: 10;
+            align-items: center; gap: 5px; z-index: 10;
         }
         .lesson-card.manage-mode .manage-card-actions { display: flex; }
 
@@ -259,8 +319,18 @@
             display: flex; width: 24px; height: 24px; background: var(--color-danger); color: #fff;
             border-radius: 50%; border: 2px solid #fff; align-items: center; justify-content: center;
             cursor: pointer; font-size: 12px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            padding: 0;
         }
         .manage-add-btn { background: var(--subject-color); font-size: 16px; }
+        .manage-move-btn { background: #334155; }
+        .manage-move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .manage-move-btn svg {
+            width: 12px !important;
+            height: 12px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.6px;
+        }
         
         .shelf-picker {
             display: none; position: absolute; top: 20px; right: 12px; z-index: 20;
@@ -479,7 +549,7 @@
         <div class="page-header">
             <div class="page-title">
                 <h1>我的國文書架</h1>
-                <p>管理您的雲端國文書架；開啟管理模式，可將已下載課次加入任意書架。</p>
+                <p>管理您的雲端國文書架；開啟管理模式，可調整書架與課次順序並將課次加入任意書架。</p>
             </div>
             <a href="materials/download.html" class="btn-download" id="top-dl-link">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -493,9 +563,15 @@
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                     書架分類與管理
                 </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 12px; font-weight: 700; color: var(--color-text-secondary);">管理模式</span>
-                    <label class="switch"><input type="checkbox" id="manage-toggle" onchange="toggleManageMode(this)"><span class="slider"></span></label>
+                <div class="shelf-header-right">
+                    <div class="sort-mode-seg" id="sort-mode-seg">
+                        <button type="button" class="btn-sort-mode active" id="sort-official-btn" onclick="setActiveShelfSortMode('official')">課本順序</button>
+                        <button type="button" class="btn-sort-mode" id="sort-custom-btn" onclick="setActiveShelfSortMode('custom')">自訂順序</button>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="font-size: 12px; font-weight: 700; color: var(--color-text-secondary);">管理模式</span>
+                        <label class="switch"><input type="checkbox" id="manage-toggle" onchange="toggleManageMode(this)"><span class="slider"></span></label>
+                    </div>
                 </div>
             </div>
             <div id="shelf-tabs" class="shelf-tabs-wrapper"></div>
@@ -581,6 +657,9 @@
     <script src="../js/components.js"></script>
 
     <script>
+        const ICON_LEFT = `<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
+        const ICON_RIGHT = `<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+
         const LogicModal = {
             show: function(options) {
                 const overlay = document.getElementById('logic-modal-overlay');
@@ -692,8 +771,17 @@
 
                 const [progress, sourcesRes, lessonsRes] = await Promise.all([
                     window.LogicDB.getProgress(),
-                    auth.supabase.from('chinese_sources').select('id, name').order('name', { ascending: true }),
-                    auth.supabase.from('chinese_lessons').select('*').eq('is_published', true).order('sort', { ascending: true })
+                    auth.supabase
+                        .from('chinese_sources')
+                        .select('id, name, sort_order')
+                        .order('sort_order', { ascending: true })
+                        .order('name', { ascending: true }),
+                    auth.supabase
+                        .from('chinese_lessons')
+                        .select('*')
+                        .eq('is_published', true)
+                        .order('sort_order', { ascending: true })
+                        .order('unit_name', { ascending: true })
                 ]);
 
                 if (sourcesRes.error) throw sourcesRes.error;
@@ -704,10 +792,11 @@
 
                 const rawShelves = Array.isArray(progress?.chinese_shelves) ? progress.chinese_shelves : [];
                 if (rawShelves.length === 0) {
-                    state.shelves = [{ id: 's_default', name: '預設書架', courses: [] }];
+                    state.shelves = [{ id: 's_default', name: '預設書架', sort_mode: 'official', courses: [] }];
                 } else {
                     state.shelves = rawShelves.map(s => ({
                         ...s,
+                        sort_mode: s.sort_mode === 'custom' ? 'custom' : 'official',
                         courses: Array.isArray(s.courses) ? s.courses : []
                     }));
                 }
@@ -726,39 +815,40 @@
                     return;
                 }
 
-                const sourceNames = new Map((sourcesRes.data || []).map(source => [source.id, source.name]));
-                const dbLessons = (lessonsRes.data || []).map(lesson => {
-                    const author = lesson.author_data && typeof lesson.author_data === 'object' ? lesson.author_data : {};
-                    return {
-                        ...lesson,
-                        source: sourceNames.get(lesson.source_id) || lesson.source_id,
-                        lesson_num: lesson.id,
-                        author_name: author.author_name || author.name || author.author || '',
-                        author_intro: author.author_intro || author.intro || author.biography || author.bio || author.life || ''
-                    };
+                const sortedSources = (sourcesRes.data || []).sort((a, b) => {
+                    const diff = (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+                    return diff !== 0 ? diff : (a.name || '').localeCompare(b.name || '', 'zh-Hant');
                 });
-
-                const sourceOrderList = (sourcesRes.data || []).map(s => s.name);
+                const sourceNames = new Map(sortedSources.map(s => [s.id, s.name]));
+                const sourceRankMap = new Map(sortedSources.map((s, idx) => [s.id, idx]));
 
                 state.mergedCourses = [];
-                sourceOrderList.forEach(sourceName => {
-                    const lessonsInSource = dbLessons.filter(l => l.source === sourceName);
-                    lessonsInSource.forEach(l => {
-                        if (downloadedIdSet.has(l.id)) {
-                            state.mergedCourses.push({
-                                id: l.id,
-                                source_id: l.source_id,
-                                source: l.source,
-                                lessonNum: l.lesson_num,
-                                unitName: l.unit_name || '',
-                                title: l.title || l.unit_name || '',
-                                hasAnno: (Array.isArray(l.annotations) && l.annotations.length > 0),
-                                hasContent: (Array.isArray(l.content) && l.content.length > 0),
-                                hasAuthor: Boolean(l.author_name || l.author_intro),
-                                hasAppr: Boolean(l.appreciation)
-                            });
-                        }
-                    });
+                (lessonsRes.data || []).forEach(l => {
+                    if (downloadedIdSet.has(l.id)) {
+                        const author = l.author_data && typeof l.author_data === 'object' ? l.author_data : {};
+                        const authorName = author.author_name || author.name || author.author || '';
+                        const authorIntro = author.author_intro || author.intro || author.biography || author.bio || author.life || '';
+                        state.mergedCourses.push({
+                            id: l.id,
+                            source_id: l.source_id,
+                            source: sourceNames.get(l.source_id) || l.source_id,
+                            sourceRank: sourceRankMap.get(l.source_id) ?? 999,
+                            sort_order: Number(l.sort_order) || 0,
+                            lessonNum: l.id,
+                            unitName: l.unit_name || '',
+                            title: l.title || l.unit_name || '',
+                            hasAnno: (Array.isArray(l.annotations) && l.annotations.length > 0),
+                            hasContent: (Array.isArray(l.content) && l.content.length > 0),
+                            hasAuthor: Boolean(authorName || authorIntro),
+                            hasAppr: Boolean(l.appreciation)
+                        });
+                    }
+                });
+
+                state.mergedCourses.sort((a, b) => {
+                    if (a.sourceRank !== b.sourceRank) return a.sourceRank - b.sourceRank;
+                    if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+                    return a.unitName.localeCompare(b.unitName, undefined, { numeric: true });
                 });
 
                 renderTabs();
@@ -771,6 +861,33 @@
             }
         }
 
+        function updateSortModeControl() {
+            const seg = document.getElementById('sort-mode-seg');
+            if (state.activeShelfId === 'all') {
+                seg.classList.remove('show');
+                return;
+            }
+            const shelf = state.shelves.find(s => s.id === state.activeShelfId);
+            if (!shelf) {
+                seg.classList.remove('show');
+                return;
+            }
+            seg.classList.add('show');
+            const isCustom = shelf.sort_mode === 'custom';
+            document.getElementById('sort-official-btn').classList.toggle('active', !isCustom);
+            document.getElementById('sort-custom-btn').classList.toggle('active', isCustom);
+        }
+
+        async function setActiveShelfSortMode(mode) {
+            if (state.activeShelfId === 'all') return;
+            const shelf = state.shelves.find(s => s.id === state.activeShelfId);
+            if (!shelf || shelf.sort_mode === mode) return;
+            shelf.sort_mode = mode;
+            updateSortModeControl();
+            renderUI();
+            await persistToCloud(false);
+        }
+
         function renderTabs() {
             const root = document.getElementById('shelf-tabs');
             root.innerHTML = '';
@@ -781,10 +898,35 @@
             allTab.onclick = () => { if(!state.isManageMode) switchShelf('all'); };
             root.appendChild(allTab);
 
-            state.shelves.forEach(s => {
+            state.shelves.forEach((s, sIdx) => {
                 const tab = document.createElement('div');
                 tab.className = `shelf-tab ${state.activeShelfId === s.id ? 'active' : ''}`;
-                tab.innerHTML = `<span>${escapeHtml(s.name)}</span>${state.isManageMode ? ' <small style="opacity:0.7">編輯</small>' : ''}`;
+
+                if (state.isManageMode && state.shelves.length > 1) {
+                    const leftBtn = document.createElement('button');
+                    leftBtn.type = 'button';
+                    leftBtn.className = 'btn-tab-move';
+                    leftBtn.title = '左移書架';
+                    leftBtn.disabled = sIdx === 0;
+                    leftBtn.innerHTML = ICON_LEFT;
+                    leftBtn.onclick = (e) => { e.stopPropagation(); moveShelfTab(s.id, -1); };
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.innerHTML = `${escapeHtml(s.name)} <small style="opacity:0.7">編輯</small>`;
+
+                    const rightBtn = document.createElement('button');
+                    rightBtn.type = 'button';
+                    rightBtn.className = 'btn-tab-move';
+                    rightBtn.title = '右移書架';
+                    rightBtn.disabled = sIdx === state.shelves.length - 1;
+                    rightBtn.innerHTML = ICON_RIGHT;
+                    rightBtn.onclick = (e) => { e.stopPropagation(); moveShelfTab(s.id, 1); };
+
+                    tab.append(leftBtn, nameSpan, rightBtn);
+                } else {
+                    tab.innerHTML = `<span>${escapeHtml(s.name)}</span>${state.isManageMode ? ' <small style="opacity:0.7">編輯</small>' : ''}`;
+                }
+
                 tab.onclick = () => state.isManageMode ? editShelfName(s) : switchShelf(s.id);
                 root.appendChild(tab);
             });
@@ -800,7 +942,7 @@
                     confirmText: '建立',
                     onConfirm: async (name) => {
                         if (name && name.trim()) {
-                            state.shelves.push({ id: 's_' + Date.now(), name: name.trim(), courses: [] });
+                            state.shelves.push({ id: 's_' + Date.now(), name: name.trim(), sort_mode: 'official', courses: [] });
                             await persistToCloud(false);
                             renderTabs();
                         }
@@ -808,6 +950,16 @@
                 });
             };
             root.appendChild(addTab);
+            updateSortModeControl();
+        }
+
+        async function moveShelfTab(shelfId, dir) {
+            const idx = state.shelves.findIndex(s => s.id === shelfId);
+            const target = idx + dir;
+            if (idx < 0 || target < 0 || target >= state.shelves.length) return;
+            [state.shelves[idx], state.shelves[target]] = [state.shelves[target], state.shelves[idx]];
+            renderTabs();
+            await persistToCloud(false);
         }
 
         function switchShelf(id) {
@@ -850,6 +1002,103 @@
             renderUI();
         }
 
+        function buildLessonCardElement(data, customOrderCtx = null) {
+            const isSelected = state.selectedIds.has(data.id);
+            const card = document.createElement('div');
+            card.className = `lesson-card ${isSelected ? 'selected' : ''} ${state.isManageMode ? 'manage-mode' : ''}`;
+            card.id = `card-${data.id}`;
+            card.onclick = () => { if(!state.isManageMode) toggleLesson(data.id); };
+
+            const unitDisplay = customOrderCtx
+                ? `${escapeHtml(data.source)} · ${escapeHtml(data.unitName || '')}`
+                : escapeHtml(data.unitName || '');
+
+            card.innerHTML = `
+                <div>
+                    <div class="lesson-unit">${unitDisplay}</div>
+                    <h3 class="lesson-title">${escapeHtml(data.title || data.unitName || '')}</h3>
+                </div>
+                <div class="content-pills">
+                    <span class="pill ${data.hasAuthor ? 'active' : ''}">作者</span>
+                    <span class="pill ${data.hasAnno ? 'active' : ''}">註釋</span>
+                    <span class="pill ${data.hasContent ? 'active' : ''}">課文</span>
+                    <span class="pill ${data.hasAppr ? 'active' : ''}">賞析</span>
+                </div>
+            `;
+
+            const cardActions = document.createElement('div');
+            cardActions.className = 'manage-card-actions';
+
+            if (customOrderCtx) {
+                const prevBtn = document.createElement('button');
+                prevBtn.className = 'manage-card-btn manage-move-btn';
+                prevBtn.type = 'button';
+                prevBtn.title = '往前移動';
+                prevBtn.disabled = customOrderCtx.idx === 0;
+                prevBtn.innerHTML = ICON_LEFT;
+                prevBtn.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    moveCourseInShelf(data.id, -1);
+                });
+
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'manage-card-btn manage-move-btn';
+                nextBtn.type = 'button';
+                nextBtn.title = '往後移動';
+                nextBtn.disabled = customOrderCtx.idx === customOrderCtx.total - 1;
+                nextBtn.innerHTML = ICON_RIGHT;
+                nextBtn.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    moveCourseInShelf(data.id, 1);
+                });
+
+                cardActions.append(prevBtn, nextBtn);
+            }
+
+            if (state.activeShelfId === 'all') {
+                const addButton = document.createElement('button');
+                addButton.className = 'manage-card-btn manage-add-btn';
+                addButton.type = 'button';
+                addButton.title = '加入書架';
+                addButton.textContent = '+';
+                addButton.addEventListener('click', event => {
+                    event.stopPropagation();
+                    showShelfPicker(data, card);
+                });
+                cardActions.appendChild(addButton);
+            }
+
+            const removeButton = document.createElement('button');
+            removeButton.className = 'manage-card-btn';
+            removeButton.type = 'button';
+            removeButton.title = state.activeShelfId === 'all' ? '刪除下載課程' : '從此書架移除';
+            removeButton.textContent = '×';
+            removeButton.addEventListener('click', event => removeCourse(data, event));
+            cardActions.appendChild(removeButton);
+
+            card.append(cardActions);
+            return card;
+        }
+
+        async function moveCourseInShelf(courseId, dir) {
+            if (state.activeShelfId === 'all') return;
+            const shelf = state.shelves.find(s => s.id === state.activeShelfId);
+            if (!shelf) return;
+
+            const lessonMap = new Map(state.mergedCourses.map(c => [c.id, c]));
+            const validEntries = (shelf.courses || []).filter(entry => lessonMap.has(extractLessonId(entry)));
+            const idx = validEntries.findIndex(entry => extractLessonId(entry) === courseId);
+            const target = idx + dir;
+            if (idx < 0 || target < 0 || target >= validEntries.length) return;
+
+            [validEntries[idx], validEntries[target]] = [validEntries[target], validEntries[idx]];
+            shelf.courses = validEntries;
+            shelf.sort_mode = 'custom';
+            updateSortModeControl();
+            renderUI();
+            await persistToCloud(false);
+        }
+
         function renderUI() {
             document.getElementById('loading-state').style.display = 'none';
             const container = document.getElementById('materials-container');
@@ -863,11 +1112,21 @@
 
             emptyState.style.display = 'none';
 
+            const currentShelf = state.activeShelfId !== 'all'
+                ? state.shelves.find(s => s.id === state.activeShelfId)
+                : null;
+
+            const lessonMap = new Map(state.mergedCourses.map(c => [c.id, c]));
             let activeCourses = state.mergedCourses;
-            if (state.activeShelfId !== 'all') {
-                const currentShelf = state.shelves.find(s => s.id === state.activeShelfId);
-                const shelfIds = new Set((currentShelf?.courses || []).map(extractLessonId));
-                activeCourses = state.mergedCourses.filter(c => shelfIds.has(c.id));
+
+            if (currentShelf) {
+                const shelfIds = (currentShelf.courses || []).map(extractLessonId).filter(id => lessonMap.has(id));
+                if (currentShelf.sort_mode === 'custom') {
+                    activeCourses = shelfIds.map(id => lessonMap.get(id));
+                } else {
+                    const idSet = new Set(shelfIds);
+                    activeCourses = state.mergedCourses.filter(c => idSet.has(c.id));
+                }
             }
 
             if (activeCourses.length === 0) {
@@ -879,6 +1138,47 @@
             container.style.display = 'block';
             container.innerHTML = '';
 
+            // 自訂排序模式：依學員書架自訂順序平鋪呈現（可跨版本排列）
+            if (currentShelf && currentShelf.sort_mode === 'custom') {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'version-group';
+
+                const header = document.createElement('div');
+                header.className = 'version-heading';
+                header.style.cursor = 'default';
+                header.innerHTML = `
+                    <div class="version-heading-left">
+                        <span>${escapeHtml(currentShelf.name)} · 自訂順序</span>
+                        <span class="version-count-badge">${activeCourses.length}</span>
+                    </div>
+                `;
+                const selectAllBtn = document.createElement('button');
+                selectAllBtn.className = 'btn-select-group';
+                selectAllBtn.type = 'button';
+                selectAllBtn.textContent = '全選此書架';
+                selectAllBtn.addEventListener('click', () => {
+                    const allSel = activeCourses.every(l => state.selectedIds.has(l.id));
+                    activeCourses.forEach(l => {
+                        if (allSel) state.selectedIds.delete(l.id);
+                        else state.selectedIds.add(l.id);
+                        updateCardVisual(l.id);
+                    });
+                    updateActionBar();
+                });
+                header.appendChild(selectAllBtn);
+                groupDiv.appendChild(header);
+
+                const grid = document.createElement('div');
+                grid.className = 'lesson-grid';
+                activeCourses.forEach((data, idx) => {
+                    grid.appendChild(buildLessonCardElement(data, { idx, total: activeCourses.length }));
+                });
+                groupDiv.appendChild(grid);
+                container.appendChild(groupDiv);
+                return;
+            }
+
+            // 課本預設排序模式：依官方 sort_order 分版本呈現
             const groupedMap = new Map();
             activeCourses.forEach(c => {
                 if (!groupedMap.has(c.source)) groupedMap.set(c.source, []);
@@ -920,53 +1220,8 @@
 
                 const grid = document.createElement('div');
                 grid.className = 'lesson-grid';
-
                 lessons.forEach(data => {
-                    const isSelected = state.selectedIds.has(data.id);
-                    const card = document.createElement('div');
-                    card.className = `lesson-card ${isSelected ? 'selected' : ''} ${state.isManageMode ? 'manage-mode' : ''}`;
-                    card.id = `card-${data.id}`;
-                    card.onclick = () => { if(!state.isManageMode) toggleLesson(data.id); };
-
-                    card.innerHTML = `
-                        <div>
-                            <div class="lesson-unit">${escapeHtml(data.unitName || '')}</div>
-                            <h3 class="lesson-title">${escapeHtml(data.title || data.unitName || '')}</h3>
-                        </div>
-                        <div class="content-pills">
-                            <span class="pill ${data.hasAuthor ? 'active' : ''}">作者</span>
-                            <span class="pill ${data.hasAnno ? 'active' : ''}">註釋</span>
-                            <span class="pill ${data.hasContent ? 'active' : ''}">課文</span>
-                            <span class="pill ${data.hasAppr ? 'active' : ''}">賞析</span>
-                        </div>
-                    `;
-
-                    const cardActions = document.createElement('div');
-                    cardActions.className = 'manage-card-actions';
-
-                    if (state.activeShelfId === 'all') {
-                        const addButton = document.createElement('button');
-                        addButton.className = 'manage-card-btn manage-add-btn';
-                        addButton.type = 'button';
-                        addButton.title = '加入書架';
-                        addButton.textContent = '+';
-                        addButton.addEventListener('click', event => {
-                            event.stopPropagation();
-                            showShelfPicker(data, card);
-                        });
-                        cardActions.appendChild(addButton);
-                    }
-
-                    const removeButton = document.createElement('button');
-                    removeButton.className = 'manage-card-btn';
-                    removeButton.type = 'button';
-                    removeButton.title = state.activeShelfId === 'all' ? '刪除下載課程' : '從此書架移除';
-                    removeButton.textContent = '×';
-                    removeButton.addEventListener('click', event => removeCourse(data, event));
-                    cardActions.appendChild(removeButton);
-
-                    card.append(cardActions);
-                    grid.appendChild(card);
+                    grid.appendChild(buildLessonCardElement(data, null));
                 });
 
                 groupDiv.appendChild(grid);

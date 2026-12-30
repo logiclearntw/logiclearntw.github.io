@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="單字背誦與精讀，包含詳細例句、說明與語音朗讀。">
+    <meta name="description" content="單字背誦與精讀，包含多筆用法補充說明、同反義詞、片語用法、多例句與語音朗讀。">
     <meta name="theme-color" content="#0b76d1">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,13 +15,20 @@
     <link rel="icon" type="image/x-icon" href="../../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 單字學習 (100% 純雲端資料庫版)
+           樂知學 - 單字學習 (100% 純雲端資料庫版・完整擴充欄位)
            ========================================================= */
 
         :root {
             --subject-color: #0b76d1;
+            --subject-dark: #075da8;
             --subject-light: #eaf5ff;
             --subject-border: #bfdbfe;
+            --syn-bg: #eaf8f0;
+            --syn-text: #166534;
+            --syn-border: #bbf7d0;
+            --ant-bg: #fff1ef;
+            --ant-text: #991b1b;
+            --ant-border: #fecaca;
         }
 
         .page-container {
@@ -80,10 +87,45 @@
             color: var(--color-text);
             outline: none;
             padding: 4px 0;
+            min-width: 0;
         }
 
         .search-input::placeholder {
             color: var(--color-text-muted);
+        }
+
+        .btn-clear-search {
+            display: none;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: none;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: var(--color-text-secondary);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-clear-search.show {
+            display: inline-flex;
+        }
+
+        .btn-clear-search:hover {
+            background: #e2e8f0;
+            color: var(--color-text);
+        }
+
+        .btn-clear-search svg {
+            width: 14px !important;
+            height: 14px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.4px;
+            flex-shrink: 0;
         }
 
         .tool-actions {
@@ -153,7 +195,7 @@
             margin-left: 4px;
         }
         .btn-tool-icon.btn-quiz-jump:hover {
-            background: var(--color-primary-dark);
+            background: var(--subject-dark);
         }
 
         /* --- 單字卡片列表 --- */
@@ -167,7 +209,7 @@
             background: var(--color-surface);
             border: 1px solid var(--color-border);
             border-radius: var(--radius-medium);
-            padding: 16px 20px;
+            padding: 18px 20px;
             box-shadow: var(--shadow-small);
             transition: all var(--transition-fast);
             position: relative;
@@ -210,7 +252,7 @@
             color: var(--color-text);
             line-height: 1.25;
             letter-spacing: -0.01em;
-            word-break: break-all;
+            word-break: break-word;
         }
 
         .word-pos {
@@ -287,17 +329,18 @@
             font-weight: 700;
             color: var(--subject-color);
             margin-top: 6px;
-            line-height: 1.4;
+            line-height: 1.45;
         }
-        .word-chinese.hidden-mode { display: none; }
+        .hidden-mode { display: none !important; }
 
+        /* --- 單字展開詳情區塊 --- */
         .word-detail-section {
-            margin-top: 10px;
-            padding-top: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
             border-top: 1px solid #f1f5f9;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 12px;
             transition: var(--transition-fast);
         }
 
@@ -305,26 +348,204 @@
             display: none !important;
         }
 
-        .detail-desc {
-            font-size: 13px;
-            color: var(--color-text-secondary);
+        /* 多筆用法補充說明（每條獨立換行） */
+        .detail-desc-list {
             background: #f8fafc;
-            border-left: 3px solid #cbd5e1;
-            padding: 6px 10px;
-            border-radius: 0 6px 6px 0;
-            line-height: 1.5;
+            border-left: 3px solid #94a3b8;
+            padding: 8px 12px;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
 
-        .detail-example {
+        .detail-desc-line {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .detail-desc-line.multi {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+        }
+
+        .desc-bullet-num {
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 10.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            flex-shrink: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* 同義詞 / 反義詞膠囊列 */
+        .relations-block {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            align-items: center;
+        }
+
+        .relation-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .rel-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            letter-spacing: 0.03em;
+        }
+
+        .rel-chip {
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            line-height: 1.4;
+        }
+
+        .rel-chip.syn {
+            background: var(--syn-bg);
+            color: var(--syn-text);
+            border-color: var(--syn-border);
+        }
+
+        .rel-chip.syn:hover {
+            background: #dcfce7;
+            transform: translateY(-1px);
+        }
+
+        .rel-chip.ant {
+            background: var(--ant-bg);
+            color: var(--ant-text);
+            border-color: var(--ant-border);
+        }
+
+        .rel-chip.ant:hover {
+            background: #fee2e2;
+            transform: translateY(-1px);
+        }
+
+        /* 子區塊標題（片語用法／例句） */
+        .detail-sub-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .detail-sub-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--color-text-muted);
+            letter-spacing: 0.03em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .detail-sub-label svg {
+            width: 14px !important;
+            height: 14px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1px;
+            flex-shrink: 0;
+        }
+
+        /* 片語用法清單 */
+        .phrases-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .phrase-usage-card {
+            background: #f5f9ff;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .phrase-head-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .phrase-head-text {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .phrase-term {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--subject-dark);
+            word-break: break-word;
+        }
+
+        .phrase-meaning {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+        }
+
+        .phrase-example-wrap {
+            margin-top: 3px;
+            padding-top: 5px;
+            border-top: 1px solid rgba(191, 219, 254, 0.7);
             display: flex;
             flex-direction: column;
             gap: 2px;
-            margin-top: 4px;
+        }
+
+        /* 多筆例句清單 */
+        .examples-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .detail-example {
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 9px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .ex-en-row {
             display: flex;
-            align-items: baseline;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 8px;
         }
@@ -334,6 +555,9 @@
             color: #334155;
             line-height: 1.55;
             font-weight: 500;
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
         }
 
         .btn-speak-ex {
@@ -341,23 +565,34 @@
             border: none;
             color: var(--color-text-muted);
             cursor: pointer;
-            padding: 2px 4px;
-            border-radius: 4px;
+            padding: 3px 5px;
+            border-radius: 6px;
             display: flex;
             align-items: center;
+            justify-content: center;
             flex-shrink: 0;
+            transition: var(--transition-fast);
         }
-        .btn-speak-ex:hover { color: var(--subject-color); }
+        .btn-speak-ex:hover {
+            color: var(--subject-color);
+            background: var(--subject-light);
+        }
         .btn-speak-ex svg {
-            width: 14px !important;
-            height: 14px !important;
+            width: 16px !important;
+            height: 16px !important;
             stroke: currentColor;
             fill: none;
             stroke-width: 2px;
+            flex-shrink: 0;
+            pointer-events: none;
         }
 
-        .ex-ch { font-size: 12.5px; color: #64748b; }
-        .ex-ch.hidden-mode { display: none; }
+        .ex-ch {
+            font-size: 12.5px;
+            color: #64748b;
+            line-height: 1.5;
+            word-break: break-word;
+        }
 
         /* --- 底部懸浮播放列 --- */
         .audio-dock {
@@ -401,8 +636,8 @@
         .btn-dock-action:hover { color: var(--subject-color); background: var(--subject-light); }
         .btn-dock-action.active { color: var(--subject-color); background: var(--subject-light); border-color: var(--subject-border); }
         .btn-dock-action svg {
-            width: 15px !important;
-            height: 15px !important;
+            width: 16px !important;
+            height: 16px !important;
             stroke: currentColor;
             fill: none;
             stroke-width: 2.2px;
@@ -424,13 +659,14 @@
             box-shadow: 0 4px 12px rgba(11, 118, 209, 0.3);
             transition: var(--transition-fast);
         }
-        .btn-play-trigger:hover { background: var(--color-primary-dark); transform: scale(1.05); }
+        .btn-play-trigger:hover { background: var(--subject-dark); transform: scale(1.05); }
         .btn-play-trigger svg {
             width: 18px !important;
             height: 18px !important;
             stroke: currentColor;
             fill: currentColor;
             stroke-width: 0;
+            flex-shrink: 0;
         }
 
         .dock-select {
@@ -489,7 +725,22 @@
             text-decoration: none;
             transition: var(--transition-fast);
         }
-        .btn-return-shelf:hover { background: var(--color-primary-dark); transform: translateY(-1px); }
+        .btn-return-shelf:hover { background: var(--subject-dark); transform: translateY(-1px); }
+
+        .empty-filter-box {
+            background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #dce7f0;
+            border-radius: var(--radius-large);
+            padding: 52px 20px;
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
 
         .status-state {
             display: flex;
@@ -521,24 +772,35 @@
             transform: scale(0.95) translateY(10px);
             transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
+        .logic-modal-card::before {
+            content: ""; position: absolute; top: -50px; right: -45px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.055); pointer-events: none;
+        }
+        .logic-modal-card::after {
+            content: ""; position: absolute; bottom: -60px; left: -50px;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: rgba(11, 118, 209, 0.035); pointer-events: none;
+        }
         .logic-modal-overlay.show .logic-modal-card { transform: scale(1) translateY(0); }
         .logic-modal-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
         .logic-modal-icon {
             width: 52px; height: 52px; border-radius: 16px;
-            background: var(--color-primary-light); color: var(--color-primary);
+            background: var(--subject-light); color: var(--subject-color);
             display: flex; align-items: center; justify-content: center;
             margin-bottom: 16px; transform: rotate(-5deg);
         }
-        .logic-modal-icon svg { width: 26px; height: 26px; stroke-width: 2.2px; stroke: currentColor; fill: none; }
+        .logic-modal-icon svg { width: 26px !important; height: 26px !important; stroke-width: 2.2px; stroke: currentColor; fill: none; flex-shrink: 0; }
         .logic-modal-title { font-size: 19px; font-weight: 800; color: var(--color-text); margin: 0 0 8px; }
         .logic-modal-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 24px; line-height: 1.6; }
         .logic-modal-actions { display: flex; gap: 10px; width: 100%; }
         .btn-logic-cancel { flex: 1; padding: 11px; border-radius: 10px; border: none; background: #f1f5f9; color: var(--color-text-secondary); font-size: 14px; font-weight: 750; cursor: pointer; }
-        .btn-logic-confirm { flex: 1; padding: 11px; border-radius: 10px; border: none; background: var(--color-primary); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2); }
+        .btn-logic-confirm { flex: 1; padding: 11px; border-radius: 10px; border: none; background: var(--subject-color); color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; box-shadow: 0 4px 12px rgba(11, 118, 209, 0.2); }
 
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        @media (max-width: 650px) {
+        @media (max-width: 700px) {
+            .toolbar-sticky { top: 60px; padding: 8px 0 12px; }
             .page-container { padding: 12px 14px 120px; }
             .toolbar-inner { padding: 6px 10px; }
             .word-card { padding: 14px 16px; }
@@ -575,20 +837,23 @@
             <div class="toolbar-inner">
                 <div class="search-wrap">
                     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" id="search-input" class="search-input" placeholder="搜尋單字或中文..." autocomplete="off">
+                    <input type="text" id="search-input" class="search-input" placeholder="搜尋單字、中文、同反義或片語..." autocomplete="off">
+                    <button type="button" class="btn-clear-search" id="btn-clear-search" onclick="clearSearch()" title="清除搜尋">
+                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
                 </div>
 
                 <div class="tool-actions">
-                    <button class="btn-tool-icon" id="btn-filter-fav" onclick="toggleFilter('fav')" title="僅顯示最愛單字">
+                    <button type="button" class="btn-tool-icon" id="btn-filter-fav" onclick="toggleFilter('fav')" title="僅顯示最愛單字">
                         <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                     </button>
-                    <button class="btn-tool-icon" id="btn-filter-mistake" onclick="toggleFilter('mistake')" title="僅顯示常錯單字">
+                    <button type="button" class="btn-tool-icon" id="btn-filter-mistake" onclick="toggleFilter('mistake')" title="僅顯示常錯單字">
                         <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     </button>
-                    <button class="btn-tool-icon active" id="btn-toggle-details" onclick="toggleDetails()" title="切換顯示詳細說明與例句">
+                    <button type="button" class="btn-tool-icon active" id="btn-toggle-details" onclick="toggleDetails()" title="切換顯示詳細說明與例句">
                         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="16" y2="16"></line></svg>
                     </button>
-                    <button class="btn-tool-icon active" id="btn-toggle-ch" onclick="toggleChinese()" title="顯示/隱藏中文翻譯">
+                    <button type="button" class="btn-tool-icon active" id="btn-toggle-ch" onclick="toggleChinese()" title="顯示/隱藏中文翻譯">
                         <svg viewBox="0 0 24 24"><path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path></svg>
                     </button>
                     <a href="quiz.html" class="btn-tool-icon btn-quiz-jump" title="前往單字測驗">
@@ -611,18 +876,18 @@
     <!-- 底部懸浮語音播放列 -->
     <div class="audio-dock" id="audio-dock" style="display: none;">
         <div class="dock-left-slot">
-            <button class="btn-dock-action" id="btn-loop-all" onclick="toggleLoopAll()" title="循環播放">
+            <button type="button" class="btn-dock-action" id="btn-loop-all" onclick="toggleLoopAll()" title="循環播放">
                 <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                 <span>循環</span>
             </button>
-            <button class="btn-dock-action btn-dock-stop" onclick="stopAndResetAudio()" title="終止播放並歸零">
+            <button type="button" class="btn-dock-action btn-dock-stop" onclick="stopAndResetAudio()" title="終止播放並歸零">
                 <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
                 <span>終止</span>
             </button>
         </div>
 
         <div class="dock-center-slot">
-            <button class="btn-play-trigger" id="btn-play-toggle" onclick="togglePlayPause()" title="播放 / 暫停">
+            <button type="button" class="btn-play-trigger" id="btn-play-toggle" onclick="togglePlayPause()" title="播放 / 暫停">
                 <svg id="icon-play" viewBox="0 0 24 24"><polygon points="6 4 18 12 6 20 6 4"></polygon></svg>
                 <svg id="icon-pause" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
             </button>
@@ -650,8 +915,8 @@
                 <h3 class="logic-modal-title" id="logic-modal-title">提示</h3>
                 <p class="logic-modal-desc" id="logic-modal-desc"></p>
                 <div class="logic-modal-actions">
-                    <button class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
-                    <button class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
+                    <button type="button" class="btn-logic-cancel" id="logic-modal-cancel">取消</button>
+                    <button type="button" class="btn-logic-confirm" id="logic-modal-confirm">確定</button>
                 </div>
             </div>
         </div>
@@ -702,7 +967,7 @@
             displayedWords: [],
             favs: new Set(),
             mistakes: new Set(),
-            
+
             filterMode: 'all',
             showDetails: true,
             showChinese: true,
@@ -720,8 +985,77 @@
         const SVG_SPEAKER = `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
         const SVG_STAR = `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
         const SVG_ALERT = `<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
+        const SVG_PHRASE = `<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`;
+        const SVG_EXAMPLE = `<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
 
         document.addEventListener('DOMContentLoaded', init);
+
+        function normalizeWordList(val) {
+            if (Array.isArray(val)) {
+                return Array.from(new Set(val.map(x => String(x || '').trim()).filter(Boolean)));
+            }
+            if (typeof val === 'string' && val.trim()) {
+                return Array.from(new Set(val.split(/[,，、;；]+/).map(x => x.trim()).filter(Boolean)));
+            }
+            return [];
+        }
+
+        function normalizeVocabRecord(v, lesson) {
+            // 多筆用法補充說明（向下相容舊欄位 desc 以換行切分）
+            let descs = [];
+            if (Array.isArray(v.descs)) {
+                descs = v.descs.map(d => String(d ?? '').trim()).filter(Boolean);
+            } else if (typeof v.desc === 'string' && v.desc.trim()) {
+                descs = v.desc.replace(/\r\n/g, '\n').split('\n').map(s => s.trim()).filter(Boolean);
+            }
+
+            // 多筆例句（向下相容舊欄位 sentence_en / sentence_ch 或 sentences）
+            let examples = [];
+            if (Array.isArray(v.examples)) {
+                examples = v.examples.map(ex => ({
+                    en: String(ex?.en ?? ex?.sentence_en ?? '').trim(),
+                    ch: String(ex?.ch ?? ex?.sentence_ch ?? '').trim()
+                })).filter(ex => ex.en || ex.ch);
+            } else if (Array.isArray(v.sentences)) {
+                examples = v.sentences.map(ex => ({
+                    en: String(ex?.en ?? ex?.sentence_en ?? '').trim(),
+                    ch: String(ex?.ch ?? ex?.sentence_ch ?? '').trim()
+                })).filter(ex => ex.en || ex.ch);
+            } else if ((v.sentence_en && String(v.sentence_en).trim()) || (v.sentence_ch && String(v.sentence_ch).trim())) {
+                examples = [{
+                    en: String(v.sentence_en || '').trim(),
+                    ch: String(v.sentence_ch || '').trim()
+                }];
+            }
+
+            // 片語用法清單
+            const phrases = Array.isArray(v.phrases)
+                ? v.phrases.map(p => {
+                    if (typeof p === 'string') return { phrase: p.trim(), meaning: '', en: '', ch: '' };
+                    return {
+                        phrase: String(p?.phrase ?? p?.text ?? '').trim(),
+                        meaning: String(p?.meaning ?? p?.ch_meaning ?? '').trim(),
+                        en: String(p?.en ?? p?.sentence_en ?? '').trim(),
+                        ch: String(p?.ch ?? p?.sentence_ch ?? '').trim()
+                    };
+                }).filter(p => p.phrase || p.meaning || p.en || p.ch)
+                : [];
+
+            return {
+                ...v,
+                word: String(v.word || ''),
+                pos: String(v.pos || ''),
+                chinese: String(v.chinese || ''),
+                descs,
+                syn: normalizeWordList(v.syn),
+                ant: normalizeWordList(v.ant),
+                phrases,
+                examples,
+                lesson_id: lesson.id,
+                unit_name: lesson.unit_name,
+                title: lesson.title
+            };
+        }
 
         async function init() {
             const sessionRaw = sessionStorage.getItem('logic_learn_active_selection');
@@ -762,16 +1096,13 @@
                     state.mistakes = new Set(rawMistakes);
                 }
 
+                const fetchedMap = new Map((lessonsRes.data || []).map(l => [l.id, l]));
                 state.rawWords = [];
-                (lessonsRes.data || []).forEach(l => {
-                    if (Array.isArray(l.vocabulary)) {
+                targetIds.forEach(id => {
+                    const l = fetchedMap.get(id);
+                    if (l && Array.isArray(l.vocabulary)) {
                         l.vocabulary.forEach(v => {
-                            state.rawWords.push({
-                                ...v,
-                                lesson_id: l.id,
-                                unit_name: l.unit_name,
-                                title: l.title
-                            });
+                            state.rawWords.push(normalizeVocabRecord(v, l));
                         });
                     }
                 });
@@ -783,6 +1114,7 @@
 
                 document.getElementById('search-input').addEventListener('input', (e) => {
                     state.searchQuery = e.target.value.trim().toLowerCase();
+                    document.getElementById('btn-clear-search').classList.toggle('show', state.searchQuery.length > 0);
                     applyFilters();
                 });
 
@@ -813,22 +1145,54 @@
             document.getElementById('toolbar-sticky').style.display = 'none';
             document.getElementById('audio-dock').style.display = 'none';
             document.getElementById('words-container').style.display = 'none';
-            
+
             const promptEl = document.getElementById('no-selection-state');
             document.getElementById('no-selection-title').innerText = title;
             document.getElementById('no-selection-desc').innerText = desc;
             promptEl.style.display = 'flex';
         }
 
+        function clearSearch() {
+            const inp = document.getElementById('search-input');
+            inp.value = '';
+            state.searchQuery = '';
+            document.getElementById('btn-clear-search').classList.remove('show');
+            applyFilters();
+        }
+
+        function jumpSearch(term, e) {
+            if (e) e.stopPropagation();
+            if (!term) return;
+            state.filterMode = 'all';
+            document.getElementById('btn-filter-fav').classList.remove('active-star');
+            document.getElementById('btn-filter-mistake').classList.remove('active-mistake');
+
+            const inp = document.getElementById('search-input');
+            inp.value = term;
+            state.searchQuery = term.trim().toLowerCase();
+            document.getElementById('btn-clear-search').classList.add('show');
+            applyFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function applyFilters() {
+            const q = state.searchQuery;
+
             state.displayedWords = state.rawWords.filter(w => {
                 if (state.filterMode === 'fav' && !state.favs.has(w.word)) return false;
                 if (state.filterMode === 'mistake' && !state.mistakes.has(w.word)) return false;
 
-                if (state.searchQuery) {
-                    const matchWord = (w.word || '').toLowerCase().includes(state.searchQuery);
-                    const matchChinese = (w.chinese || '').includes(state.searchQuery);
-                    if (!matchWord && !matchChinese) return false;
+                if (q) {
+                    const haystack = [
+                        w.word,
+                        w.chinese,
+                        ...w.descs,
+                        ...w.syn,
+                        ...w.ant,
+                        ...w.phrases.map(p => `${p.phrase} ${p.meaning} ${p.en} ${p.ch}`),
+                        ...w.examples.map(ex => `${ex.en} ${ex.ch}`)
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
                 }
                 return true;
             });
@@ -841,9 +1205,16 @@
             container.innerHTML = '';
 
             if (state.displayedWords.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:60px 20px; color:var(--color-text-muted); font-size:14px; font-weight:700;">查無符合條件的單字。</div>`;
+                container.innerHTML = `
+                    <div class="empty-filter-box">
+                        <div>查無符合條件的單字。</div>
+                        ${state.searchQuery ? `<button type="button" class="btn-dock-action active" onclick="clearSearch()">清除搜尋條件</button>` : ''}
+                    </div>
+                `;
                 return;
             }
+
+            const chHiddenClass = state.showChinese ? '' : 'hidden-mode';
 
             state.displayedWords.forEach((w, index) => {
                 const card = document.createElement('div');
@@ -858,37 +1229,134 @@
                 card.id = `card-word-${index}`;
 
                 card.onclick = (e) => {
-                    if (e.target.closest('.btn-card-action') || e.target.closest('.btn-speak-ex')) return;
+                    if (
+                        e.target.closest('.btn-card-action') ||
+                        e.target.closest('.btn-speak-ex') ||
+                        e.target.closest('.rel-chip') ||
+                        window.getSelection().toString().trim().length > 0
+                    ) return;
                     stopAndResetAudio();
                     state.currentIndex = index;
                     highlightCard(index);
                     playAudio(w.word);
                 };
 
-                let sentenceHtml = '';
-                if (w.sentence_en) {
-                    sentenceHtml = `
-                        <div class="detail-example">
-                            <div class="ex-en-row">
-                                <span class="ex-en">${escapeHtml(w.sentence_en)}</span>
-                                <button class="btn-speak-ex" data-text="${escapeHtml(w.sentence_en)}" onclick="playAudio(this.dataset.text)" title="朗讀例句">
-                                    ${SVG_SPEAKER}
-                                </button>
-                            </div>
-                            ${w.sentence_ch ? `<span class="ex-ch ${state.showChinese ? '' : 'hidden-mode'}">${escapeHtml(w.sentence_ch)}</span>` : ''}
+                // 1. 多筆用法補充說明（不同補充說明逐條換行顯示）
+                let descsHtml = '';
+                if (w.descs.length === 1) {
+                    descsHtml = `
+                        <div class="detail-desc-list">
+                            <div class="detail-desc-line">${escapeHtml(w.descs[0])}</div>
+                        </div>
+                    `;
+                } else if (w.descs.length > 1) {
+                    descsHtml = `
+                        <div class="detail-desc-list">
+                            ${w.descs.map((line, i) => `
+                                <div class="detail-desc-line multi">
+                                    <span class="desc-bullet-num">${i + 1}</span>
+                                    <span>${escapeHtml(line)}</span>
+                                </div>
+                            `).join('')}
                         </div>
                     `;
                 }
 
-                let detailSectionHtml = '';
-                if (w.desc || w.sentence_en) {
-                    detailSectionHtml = `
-                        <div class="word-detail-section">
-                            ${w.desc ? `<div class="detail-desc">${escapeHtml(w.desc)}</div>` : ''}
-                            ${sentenceHtml}
+                // 2. 同義詞與反義詞膠囊
+                let relationsHtml = '';
+                if (w.syn.length > 0 || w.ant.length > 0) {
+                    relationsHtml = `
+                        <div class="relations-block">
+                            ${w.syn.length > 0 ? `
+                                <div class="relation-group">
+                                    <span class="rel-label">同義</span>
+                                    ${w.syn.map(s => `<button type="button" class="rel-chip syn" data-term="${escapeHtml(s)}" onclick="jumpSearch(this.dataset.term, event)" title="搜尋此同義詞">${escapeHtml(s)}</button>`).join('')}
+                                </div>
+                            ` : ''}
+                            ${w.ant.length > 0 ? `
+                                <div class="relation-group">
+                                    <span class="rel-label">反義</span>
+                                    ${w.ant.map(a => `<button type="button" class="rel-chip ant" data-term="${escapeHtml(a)}" onclick="jumpSearch(this.dataset.term, event)" title="搜尋此反義詞">${escapeHtml(a)}</button>`).join('')}
+                                </div>
+                            ` : ''}
                         </div>
                     `;
                 }
+
+                // 3. 片語用法清單
+                let phrasesHtml = '';
+                if (w.phrases.length > 0) {
+                    phrasesHtml = `
+                        <div class="detail-sub-group">
+                            <span class="detail-sub-label">${SVG_PHRASE}<span>片語用法</span></span>
+                            <div class="phrases-list">
+                                ${w.phrases.map(p => `
+                                    <div class="phrase-usage-card">
+                                        <div class="phrase-head-row">
+                                            <div class="phrase-head-text">
+                                                ${p.phrase ? `<span class="phrase-term">${escapeHtml(p.phrase)}</span>` : ''}
+                                                ${p.meaning ? `<span class="phrase-meaning ${chHiddenClass}">${escapeHtml(p.meaning)}</span>` : ''}
+                                            </div>
+                                            ${p.phrase ? `
+                                                <button type="button" class="btn-speak-ex" data-text="${escapeHtml(p.phrase)}" onclick="playInlineAudio(this.dataset.text, event)" title="朗讀片語">
+                                                    ${SVG_SPEAKER}
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                        ${(p.en || p.ch) ? `
+                                            <div class="phrase-example-wrap">
+                                                ${p.en ? `
+                                                    <div class="ex-en-row">
+                                                        <span class="ex-en">${escapeHtml(p.en)}</span>
+                                                        <button type="button" class="btn-speak-ex" data-text="${escapeHtml(p.en)}" onclick="playInlineAudio(this.dataset.text, event)" title="朗讀片語例句">
+                                                            ${SVG_SPEAKER}
+                                                        </button>
+                                                    </div>
+                                                ` : ''}
+                                                ${p.ch ? `<span class="ex-ch ${chHiddenClass}">${escapeHtml(p.ch)}</span>` : ''}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 4. 多筆例句清單
+                let examplesHtml = '';
+                if (w.examples.length > 0) {
+                    examplesHtml = `
+                        <div class="detail-sub-group">
+                            ${(w.examples.length > 1 || w.phrases.length > 0) ? `<span class="detail-sub-label">${SVG_EXAMPLE}<span>例句</span></span>` : ''}
+                            <div class="examples-list">
+                                ${w.examples.map(ex => `
+                                    <div class="detail-example">
+                                        ${ex.en ? `
+                                            <div class="ex-en-row">
+                                                <span class="ex-en">${escapeHtml(ex.en)}</span>
+                                                <button type="button" class="btn-speak-ex" data-text="${escapeHtml(ex.en)}" onclick="playInlineAudio(this.dataset.text, event)" title="朗讀例句">
+                                                    ${SVG_SPEAKER}
+                                                </button>
+                                            </div>
+                                        ` : ''}
+                                        ${ex.ch ? `<span class="ex-ch ${chHiddenClass}">${escapeHtml(ex.ch)}</span>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const hasAnyDetail = Boolean(descsHtml || relationsHtml || phrasesHtml || examplesHtml);
+                const detailSectionHtml = hasAnyDetail ? `
+                    <div class="word-detail-section">
+                        ${descsHtml}
+                        ${relationsHtml}
+                        ${phrasesHtml}
+                        ${examplesHtml}
+                    </div>
+                ` : '';
 
                 card.innerHTML = `
                     <div class="card-row-top">
@@ -898,19 +1366,19 @@
                             ${showPhraseBadge ? `<span class="phrase-pill">片語</span>` : ''}
                         </div>
                         <div class="card-btn-group">
-                            <button class="btn-card-action" data-word="${escapeHtml(w.word)}" onclick="playAudio(this.dataset.word)" title="發音">
+                            <button type="button" class="btn-card-action" data-word="${escapeHtml(w.word)}" onclick="playInlineAudio(this.dataset.word, event)" title="發音">
                                 ${SVG_SPEAKER}
                             </button>
-                            <button class="btn-card-action ${isFav ? 'active-star' : ''}" data-word="${escapeHtml(w.word)}" onclick="toggleFav(this.dataset.word)" title="標記為最愛">
+                            <button type="button" class="btn-card-action ${isFav ? 'active-star' : ''}" data-word="${escapeHtml(w.word)}" onclick="toggleFav(this.dataset.word, event)" title="標記為最愛">
                                 ${SVG_STAR}
                             </button>
-                            <button class="btn-card-action ${isMistake ? 'active-mistake' : ''}" data-word="${escapeHtml(w.word)}" onclick="toggleMistake(this.dataset.word)" title="標記為常錯">
+                            <button type="button" class="btn-card-action ${isMistake ? 'active-mistake' : ''}" data-word="${escapeHtml(w.word)}" onclick="toggleMistake(this.dataset.word, event)" title="標記為常錯">
                                 ${SVG_ALERT}
                             </button>
                         </div>
                     </div>
 
-                    <div class="word-chinese ${state.showChinese ? '' : 'hidden-mode'}">${escapeHtml(w.chinese)}</div>
+                    <div class="word-chinese ${chHiddenClass}">${escapeHtml(w.chinese)}</div>
                     ${detailSectionHtml}
                 `;
 
@@ -945,12 +1413,13 @@
             const btn = document.getElementById('btn-toggle-ch');
             btn.classList.toggle('active', state.showChinese);
 
-            document.querySelectorAll('.word-chinese, .ex-ch').forEach(el => {
+            document.querySelectorAll('.word-chinese, .ex-ch, .phrase-meaning').forEach(el => {
                 el.classList.toggle('hidden-mode', !state.showChinese);
             });
         }
 
-        async function toggleFav(word) {
+        async function toggleFav(word, e) {
+            if (e) e.stopPropagation();
             if (!word) return;
             if (!state.isLoggedIn) {
                 LogicModal.show({
@@ -969,7 +1438,7 @@
 
             try {
                 await window.LogicDB.updateProgress({ my_favs: Array.from(state.favs) });
-            } catch (e) {
+            } catch (err) {
                 if (wasFav) state.favs.add(word);
                 else state.favs.delete(word);
                 applyFilters();
@@ -977,7 +1446,8 @@
             }
         }
 
-        async function toggleMistake(word) {
+        async function toggleMistake(word, e) {
+            if (e) e.stopPropagation();
             if (!word) return;
             if (!state.isLoggedIn) {
                 LogicModal.show({
@@ -996,7 +1466,7 @@
 
             try {
                 await window.LogicDB.updateProgress({ english_mistakes: Array.from(state.mistakes) });
-            } catch (e) {
+            } catch (err) {
                 if (wasMistake) state.mistakes.add(word);
                 else state.mistakes.delete(word);
                 applyFilters();
@@ -1007,6 +1477,10 @@
         // =========================================================
         // 底部語音播放引擎
         // =========================================================
+        function playInlineAudio(text, e) {
+            if (e) e.stopPropagation();
+            playAudio(text);
+        }
 
         function playAudio(text) {
             if (!('speechSynthesis' in window) || !text) return;

@@ -15,7 +15,7 @@
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
     <style>
         /* =========================================================
-           樂知學 - 全科測驗中心 (100% 純雲端資料庫版)
+           樂知學 - 全科測驗中心 (100% 純雲端資料庫版 + 支援自訂排序)
            ========================================================= */
 
         :root {
@@ -1028,15 +1028,23 @@
                     : (progress?.english_mistakes && typeof progress.english_mistakes === 'object' ? Object.values(progress.english_mistakes) : []);
 
                 const queries = [
-                    auth.supabase.from('english_sources').select('id, name'),
-                    auth.supabase.from('chinese_sources').select('id, name')
+                    auth.supabase
+                        .from('english_sources')
+                        .select('id, name, sort_order')
+                        .order('sort_order', { ascending: true })
+                        .order('name', { ascending: true }),
+                    auth.supabase
+                        .from('chinese_sources')
+                        .select('id, name, sort_order')
+                        .order('sort_order', { ascending: true })
+                        .order('name', { ascending: true })
                 ];
 
                 if (enDownloadIds.length > 0) {
                     queries.push(
                         auth.supabase
                             .from('english_lessons')
-                            .select('id, source_id, unit_name, title, vocabulary, cloze_data, translations')
+                            .select('id, source_id, sort_order, unit_name, title, vocabulary, cloze_data, translations')
                             .in('id', enDownloadIds)
                             .eq('is_published', true)
                     );
@@ -1048,7 +1056,7 @@
                     queries.push(
                         auth.supabase
                             .from('chinese_lessons')
-                            .select('id, source_id, unit_name, title, annotations')
+                            .select('id, source_id, sort_order, unit_name, title, annotations')
                             .in('id', cnDownloadIds)
                             .eq('is_published', true)
                     );
@@ -1058,28 +1066,51 @@
 
                 const [enSrcRes, cnSrcRes, enLesRes, cnLesRes] = await Promise.all(queries);
 
-                const enSrcMap = new Map((enSrcRes.data || []).map(s => [s.id, s.name]));
-                const cnSrcMap = new Map((cnSrcRes.data || []).map(s => [s.id, s.name]));
+                const sortedEnSrc = (enSrcRes.data || []).sort((a, b) => {
+                    const diff = (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+                    return diff !== 0 ? diff : (a.name || '').localeCompare(b.name || '', 'zh-Hant');
+                });
+                const sortedCnSrc = (cnSrcRes.data || []).sort((a, b) => {
+                    const diff = (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+                    return diff !== 0 ? diff : (a.name || '').localeCompare(b.name || '', 'zh-Hant');
+                });
+
+                const enSrcMap = new Map(sortedEnSrc.map(s => [s.id, s.name]));
+                const cnSrcMap = new Map(sortedCnSrc.map(s => [s.id, s.name]));
+                const enRankMap = new Map(sortedEnSrc.map((s, idx) => [s.id, idx]));
+                const cnRankMap = new Map(sortedCnSrc.map((s, idx) => [s.id, idx]));
 
                 state.enLessons = (enLesRes.data || []).map(l => ({
                     id: l.id,
                     source_id: l.source_id,
                     sourceName: enSrcMap.get(l.source_id) || '英文教材',
+                    sourceRank: enRankMap.get(l.source_id) ?? 999,
+                    sort_order: Number(l.sort_order) || 0,
                     unit_name: l.unit_name || '',
                     title: l.title || l.unit_name || '',
                     vocabulary: Array.isArray(l.vocabulary) ? l.vocabulary : [],
                     hasCloze: Boolean(l.cloze_data && Array.isArray(l.cloze_data.blanks) && l.cloze_data.blanks.length > 0),
                     translationsCount: Array.isArray(l.translations) ? l.translations.length : 0
-                })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
+                })).sort((a, b) => {
+                    if (a.sourceRank !== b.sourceRank) return a.sourceRank - b.sourceRank;
+                    if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+                    return a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true });
+                });
 
                 state.cnLessons = (cnLesRes.data || []).map(l => ({
                     id: l.id,
                     source_id: l.source_id,
                     sourceName: cnSrcMap.get(l.source_id) || '國文教材',
+                    sourceRank: cnRankMap.get(l.source_id) ?? 999,
+                    sort_order: Number(l.sort_order) || 0,
                     unit_name: l.unit_name || '',
                     title: l.title || l.unit_name || '',
                     annotations: Array.isArray(l.annotations) ? l.annotations.filter(a => a && a.term && a.meaning) : []
-                })).sort((a, b) => a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true }));
+                })).sort((a, b) => {
+                    if (a.sourceRank !== b.sourceRank) return a.sourceRank - b.sourceRank;
+                    if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+                    return a.unit_name.localeCompare(b.unit_name, undefined, { numeric: true });
+                });
 
                 document.getElementById('stat-en-count').textContent = state.enLessons.length;
                 document.getElementById('stat-cn-count').textContent = state.cnLessons.length;
